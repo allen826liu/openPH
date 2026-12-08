@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>意见 · OpenPH</title>
+  <script>
+    (function(){
+      var t = localStorage.getItem("openph_v2_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/library.css">
+</head>
+<body data-page="board" data-default-lang="zh">
+
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="index.html" aria-label="OpenPH">
+        <span class="brand-mark" aria-hidden="true">PH</span>
+        <span>OpenPH</span>
+      </a>
+      <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-zh="图书馆" data-en="Library">图书馆</span></a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" class="active" aria-current="page" data-zh="意见" data-en="Feedback">意见</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn kbd-trigger" type="button" data-open-cmd aria-label="Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+        <button class="icon-btn" type="button" data-lang-toggle>EN</button>
+        <button class="auth-btn" type="button" data-auth-btn data-zh="登录" data-en="Sign in">登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="page-head page-head-lib">
+        <div>
+          <h1><span data-zh="意见" data-en="Feedback">意见</span><span class="h1-sub" data-zh="许愿池" data-en="Wishing well">许愿池</span></h1>
+          <p class="page-sub" data-zh="校园里不顺手的事写下来；票数高的，由学生社团做成工具。" data-en="Write down what's annoying on campus — the most-voted wishes get built into tools by student clubs.">校园里不顺手的事写下来；票数高的，由学生社团做成工具。</p>
+        </div>
+      </section>
+
+      <div class="lib-layout">
+        <div class="lib-main">
+          <div class="pipeline" id="wish-status-tabs" role="tablist" aria-label="Status">
+            <button type="button" class="pipe-stage pipe-all active" data-status="all">
+              <span class="pipe-count" data-status-count="all"></span>
+              <span class="pipe-name" data-zh="全部" data-en="All">全部</span>
+            </button>
+            <span class="pipe-divider" aria-hidden="true"></span>
+            <button type="button" class="pipe-stage" data-status="open">
+              <span class="pipe-count" data-status-count="open"></span>
+              <span class="pipe-name status-dot s-open" data-zh="待认领" data-en="Open">待认领</span>
+            </button>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <button type="button" class="pipe-stage" data-status="adopted">
+              <span class="pipe-count" data-status-count="adopted"></span>
+              <span class="pipe-name status-dot s-adopted" data-zh="已立项" data-en="Adopted">已立项</span>
+            </button>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <button type="button" class="pipe-stage" data-status="building">
+              <span class="pipe-count" data-status-count="building"></span>
+              <span class="pipe-name status-dot s-building" data-zh="开发中" data-en="Building">开发中</span>
+            </button>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <button type="button" class="pipe-stage" data-status="shipped">
+              <span class="pipe-count" data-status-count="shipped"></span>
+              <span class="pipe-name status-dot s-shipped" data-zh="已解决" data-en="Shipped">已解决</span>
+            </button>
+          </div>
+
+          <div class="result-head">
+            <span class="result-count" id="wish-result-count"></span>
+            <label class="sort-pick">
+              <span class="lib-label" data-zh="排序" data-en="Sort">排序</span>
+              <select class="select-clean" id="wish-sort" aria-label="Sort">
+                <option value="verified" data-zh="按认证票" data-en="Verified votes">按认证票</option>
+                <option value="total" data-zh="按总热度" data-en="Total votes">按总热度</option>
+                <option value="newest" data-zh="最新" data-en="Newest">最新</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="wish-group wish-list-roomy" id="board-wish-list"></div>
+        </div>
+
+        <aside class="lib-aside" aria-label="How it works">
+          <section class="aside-block">
+            <div class="aside-label" data-zh="怎么运作" data-en="How it works">怎么运作</div>
+            <ol class="how-steps">
+              <li><b data-zh="提出痛点" data-en="Post a wish">提出痛点</b><span data-zh="写下一件校园里不顺手的事。" data-en="Describe something on campus that's a hassle.">写下一件校园里不顺手的事。</span></li>
+              <li><b data-zh="同学投票" data-en="Students vote">同学投票</b><span data-zh="认同就点 ▲，票越多越靠前。" data-en="Tap ▲ if you agree — top votes rise.">认同就点 ▲，票越多越靠前。</span></li>
+              <li><b data-zh="社团立项" data-en="A club adopts it">社团立项</b><span data-zh="高票痛点由学生社团认领开发。" data-en="Student clubs pick up the top wishes.">高票痛点由学生社团认领开发。</span></li>
+              <li><b data-zh="做成工具上线" data-en="It ships">做成工具上线</b><span data-zh="上线后会出现在首页书架上。" data-en="Finished tools land on the home shelf.">上线后会出现在首页书架上。</span></li>
+            </ol>
+          </section>
+          <section class="aside-block">
+            <div class="aside-label" data-zh="投票规则" data-en="Voting">投票规则</div>
+            <ul class="vote-legend">
+              <li><span class="legend-btn legend-anon">▲</span><span data-zh="不登录也能投，先记为普通票。" data-en="Anyone can vote without signing in.">不登录也能投，先记为普通票。</span></li>
+              <li><span class="legend-btn legend-verified">▲</span><span data-zh="用 PH 邮箱登录后变成认证票，只有认证票计入立项。" data-en="Sign in with a PH email to make it verified — only verified votes count toward adoption.">用 PH 邮箱登录后变成认证票，只有认证票计入立项。</span></li>
+            </ul>
+          </section>
+          <section class="aside-block">
+            <h2 class="aside-title" data-zh="有不顺手的事？" data-en="Something bugging you?">有不顺手的事？</h2>
+            <p class="aside-text" data-zh="提之前先在左边找找，有人提过就投一票。" data-en="Check the list first — if someone already posted it, just vote.">提之前先在左边找找，有人提过就投一票。</p>
+            <button type="button" class="btn btn-primary btn-sm aside-cta" id="btn-submit-wish" data-zh="+ 提痛点" data-en="+ Post a wish">+ 提痛点</button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Submit Wish Modal -->
+  <div class="modal-backdrop" id="submit-wish-modal" aria-hidden="true">
+    <div class="modal-card wide-modal" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
+      <div class="modal-head">
+        <h2 id="wish-modal-title" data-zh="提一个校园痛点" data-en="Submit a Pain Point">提一个校园痛点</h2>
+        <button type="button" class="modal-close" data-close-wish aria-label="Close">×</button>
+      </div>
+      <form id="submit-wish-form">
+        <div class="form-group">
+          <label for="wish-title-in" data-zh="问题" data-en="Summary">问题</label>
+          <input class="input-field" id="wish-title-in" required maxlength="90" placeholder="体育馆羽毛球场预约总要手写登记">
+        </div>
+        <div class="form-group">
+          <label for="wish-cat-in" data-zh="分类" data-en="Category">分类</label>
+          <select class="select-clean" id="wish-cat-in">
+            <option value="campus" data-zh="校园" data-en="Campus">校园</option>
+            <option value="study" data-zh="学习" data-en="Study">学习</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="wish-desc-in" data-zh="场景补充" data-en="Context">场景补充</label>
+          <textarea class="textarea-field" id="wish-desc-in" required placeholder="什么时候遇到，希望怎么解决"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-wish data-zh="取消" data-en="Cancel">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm" data-zh="发布" data-en="Post">发布</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <span>OpenPH · <span data-zh="预览版" data-en="Preview">预览版</span></span>
+      <div class="footer-links">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h3v15"/><path d="M9 4h4v15"/><path d="M14.5 5.2l3.6-1 3 13.5-3.6 1z"/><path d="M3 20h18"/></svg>
+      <span data-zh="图书馆" data-en="Library">图书馆</span>
+    </a>
+    <a href="study.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-zh="资料" data-en="Study">资料</span>
+    </a>
+    <a href="clubs.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+      <span data-zh="社团" data-en="Clubs">社团</span>
+    </a>
+    <a href="tools.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span data-zh="工具" data-en="Tools">工具</span>
+    </a>
+    <a href="board.html" class="active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span data-zh="意见" data-en="Feedback">意见</span>
+    </a>
+  </nav>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/board.js"></script>
+</body>
+</html>
