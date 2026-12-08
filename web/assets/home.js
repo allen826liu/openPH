@@ -12,7 +12,6 @@
       href: "study.html",
       zh: "学习资料", en: "Study",
       coverEn: "Study",
-      descZh: "学长讲义和国内能打开的好外链", descEn: "Upperclassmen guides & links that open in China",
       count: (t) => {
         const n = window.OpenPH.getAllResources().length;
         return t(`${n} 份资料`, `${n} resources`);
@@ -23,7 +22,6 @@
       href: "clubs.html",
       zh: "社团", en: "Clubs",
       coverEn: "Clubs",
-      descZh: "社团介绍、招新与活动", descEn: "Club profiles, recruiting & events",
       soon: true,
       count: (t) => t("整理中", "In progress")
     },
@@ -32,7 +30,6 @@
       href: "tools.html",
       zh: "工具", en: "Tools",
       coverEn: "Tools",
-      descZh: "算分、选课、复习的小工具", descEn: "Grades, schedules & revision tools",
       count: (t) => {
         const tools = window.OPENPH_DATA.tools;
         const live = tools.filter((x) => x.live).length;
@@ -44,7 +41,6 @@
       href: "board.html",
       zh: "意见", en: "Feedback",
       coverEn: "Wishes",
-      descZh: "许愿池：提出不顺手的事，大家投票", descEn: "Wishing well: raise a pain point, vote it up",
       count: (t) => {
         const n = window.OpenPH.getAllWishes().length;
         return t(`${n} 条意见`, `${n} wishes`);
@@ -72,7 +68,6 @@
           ${s.soon ? `<span class="book-ribbon">${t("即将上架", "SOON")}</span>` : ""}
         </div>
         <div class="book-title">${t(s.zh, s.en)}</div>
-        <div class="section-desc">${t(s.descZh, s.descEn)}</div>
         <div class="book-foot">
           <span class="book-status">${s.count(t)}</span>
           <span class="book-open">${t("翻开", "Open")}</span>
