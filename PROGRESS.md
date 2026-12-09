@@ -11,3 +11,8 @@
 - 本地库：`_migrations` 表三行文件名同步改掉（备份在 scratchpad 的 pb_data.bak），新增迁移 `1765200003_openph_rename.js` 把已落库的 appName/senderName/OTP 邮件文案改成 openPH。
 - 验证：`npm test` 57/57；8090 起后端，资料页无报错、资料接口 200。
 - 还剩：预览面板起 `openph-dev` 会被 macOS 拦（bash 读桌面目录 Operation not permitted），目前要在终端里跑 `bash backend/dev.sh`；外部写死旧环境变量名 `PHUB_*` 或旧接口 `/api/phub/` 的地方需要一起换（目前仓库内已无）。
+
+## 2026-12-09 · 局域网试用 + 推送
+- 同学在自己设备上传不了：原因是服务器只监听 127.0.0.1。config.json 改成 0.0.0.0:8090，dev.sh 启动时打印局域网地址；同学连同一 Wi-Fi 用，验证码要从本机 Mailpit 转告。
+- 阶段 1 全部提交为 6bb8053，已推到 origin/platform-phase1（未开 PR、未合并 main）。
+- 还剩：阶段 0 人工事项（学校邮箱后缀、域名、香港服务器、DirectMail、管理员人选）；OTP 频率限制改存数据库；curriculum "general"/"通用" 统一。
