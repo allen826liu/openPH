@@ -1297,7 +1297,7 @@ body[data-page="tools"] #workbench { padding-top: 56px; }
   font-family: var(--font-display);
   font-size: 25px;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 18px;
 }
 .club-empty p { font-size: 16px; }
 .club-empty .nudge-btn { height: 36px; padding: 0 18px; font-size: 14px; }

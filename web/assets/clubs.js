@@ -23,7 +23,6 @@
           <span class="book-ribbon">${t("即将上架", "SOON")}</span>
         </div>
         <h2 class="club-empty-title">${t("社团目录即将上架", "The club directory is coming soon")}</h2>
-        <p>${t("我们正在收集各社团的介绍和招新信息。", "We're collecting profiles and recruiting info from every club.")}</p>
         <button type="button" class="tool-pill nudge-btn ${wanted ? "nudged" : ""}" id="club-want-btn" aria-pressed="${wanted}">
           ${t("想要", "Want")} ▲ ${count}
         </button>
