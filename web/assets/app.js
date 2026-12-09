@@ -261,6 +261,7 @@
           <div class="acct-menu-head"><strong>${name}</strong><span>${u.campus ? t("校内认证", "Verified PH") : t("普通账号", "Standard account")}</span></div>
           <a href="me.html" role="menuitem">${t("我的借阅证", "My reader card")}</a>
           <a href="upload.html" role="menuitem">${t("上传资料", "Upload")}</a>
+          ${u.role === "moderator" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a>` : ""}
           <button type="button" class="danger" role="menuitem" data-logout>${t("退出登录", "Sign out")}</button>
         </div>
       </div>`;
@@ -278,6 +279,20 @@
         el.title = t("用邮箱验证码登录或注册", "Sign in or sign up with an email code");
       }
     });
+    refreshReviewBadge();
+  }
+
+  // Moderators: show how many uploads are waiting, on the avatar and in the menu
+  function refreshReviewBadge() {
+    const api = window.OpenPHApi;
+    if (!state.user || state.user.role !== "moderator" || !api || !api.pendingCount) return;
+    api.pendingCount().then((n) => {
+      document.querySelectorAll("[data-review-count]").forEach((el) => {
+        el.textContent = n;
+        el.hidden = n === 0;
+      });
+      document.querySelectorAll(".acct-btn").forEach((b) => b.classList.toggle("has-pending", n > 0));
+    }).catch(() => {});
   }
 
   function closeAcctMenus() {
@@ -762,8 +777,6 @@
         closeModal("cmd-modal");
         closeModal("submit-wish-modal");
         closeAcctMenus();
-        const drawer = document.getElementById("study-drawer");
-        if (drawer) drawer.classList.remove("open");
       }
     });
   }
@@ -892,7 +905,7 @@
     requestAnimationFrame(() => updateNavIndicator(false));
   }
 
-  const FULL_LOAD_PAGES = ["me", "upload"];
+  const FULL_LOAD_PAGES = ["me", "upload", "review"];
   function needsFullLoad(url) {
     const file = url.pathname.split("/").pop();
     return FULL_LOAD_PAGES.some((p) => file === p + ".html") || FULL_LOAD_PAGES.includes(document.body.dataset.page);
@@ -921,6 +934,7 @@
 
     isNavigating = true;
     closeModal("cmd-modal");
+    if (window.OpenPHViewer) window.OpenPHViewer.close();
     closeModal("auth-modal");
 
     const mainEl = document.querySelector("main");
@@ -943,7 +957,7 @@
       }
 
       // Remove old page-specific overlays before mounting new ones
-      ["study-drawer", "submit-wish-modal"].forEach((id) => {
+      ["submit-wish-modal"].forEach((id) => {
         const old = document.getElementById(id);
         if (old) old.remove();
       });
@@ -955,7 +969,7 @@
       mainEl.innerHTML = nextMain.innerHTML;
 
       // Mount page-specific modals/drawers from target doc
-      ["study-drawer", "submit-wish-modal"].forEach((id) => {
+      ["submit-wish-modal"].forEach((id) => {
         const overlay = doc.getElementById(id);
         if (overlay) document.body.appendChild(document.importNode(overlay, true));
       });
@@ -1098,6 +1112,7 @@
     syncSegmented,
     coverRecipe,
     coverStyle,
+    refreshReviewBadge,
     registerPage(name, initFn) {
       pageRegistry[name] = initFn;
     },

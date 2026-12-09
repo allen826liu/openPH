@@ -113,6 +113,33 @@
     return materials().update(id, { status: "removed" }, OPTS);
   }
 
+  /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
+  function isModerator() {
+    const me = currentUser();
+    return !!(me && me.role === "moderator");
+  }
+
+  function listPending() {
+    return materials().getList(1, 200, { filter: 'status = "pending"', sort: "created", expand: "author", requestKey: null })
+      .then((res) => res.items);
+  }
+
+  function pendingCount() {
+    return materials().getList(1, 1, { filter: 'status = "pending"', requestKey: null }).then((res) => res.totalItems);
+  }
+
+  function listReviewed() {
+    return materials().getList(1, 40, {
+      filter: '(status = "approved" || status = "rejected") && reviewed_by != ""',
+      sort: "-reviewed_at", expand: "author,reviewed_by", requestKey: null
+    }).then((res) => res.items);
+  }
+
+  // status: "approved" | "rejected" | "pending" (undo)
+  function reviewMaterial(id, status, reason) {
+    return materials().update(id, { status, reject_reason: status === "rejected" ? String(reason || "").trim() : "" }, OPTS);
+  }
+
   function addView(id) {
     return fetch(`${BASE}/api/openph/materials/${encodeURIComponent(id)}/view`, { method: "POST" })
       .then((r) => (r.ok ? r.json() : null))
@@ -177,6 +204,11 @@
     createMaterial,
     removeMaterial,
     addView,
+    isModerator,
+    listPending,
+    pendingCount,
+    listReviewed,
+    reviewMaterial,
     friendlyError,
     isOffline
   };
