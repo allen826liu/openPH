@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>我的借阅证 — OpenPH</title>
+  <script>
+    (function(){
+      var t = localStorage.getItem("openph_v2_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/library.css">
+  <link rel="stylesheet" href="assets/platform.css">
+</head>
+<body data-page="me" data-default-lang="zh">
+
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="index.html" aria-label="OpenPH">
+        <span class="brand-mark" aria-hidden="true">PH</span>
+        <span>OpenPH</span>
+      </a>
+      <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-zh="图书馆" data-en="Library">图书馆</span></a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn kbd-trigger" type="button" data-open-cmd aria-label="Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+        <button class="icon-btn" type="button" data-lang-toggle>EN</button>
+        <button class="auth-btn" type="button" data-auth-btn data-zh="登录" data-en="Sign in">登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- Shown when visiting me.html signed out (and no ?u=) -->
+      <section class="gate" id="me-gate" hidden>
+        <h2 data-zh="先办一张借阅证" data-en="Get a reader card first">先办一张借阅证</h2>
+        <p data-zh="用邮箱登录后，这里会显示你的头像、昵称和上传记录。没有账号会自动注册。" data-en="Sign in with your email to see your avatar, name and uploads. New emails are registered automatically.">用邮箱登录后，这里会显示你的头像、昵称和上传记录。没有账号会自动注册。</p>
+        <button type="button" class="btn btn-primary" data-open-auth data-zh="登录 / 注册" data-en="Sign in / Sign up">登录 / 注册</button>
+      </section>
+
+      <div class="reader-layout" id="me-profile">
+        <!-- Reader card -->
+        <aside class="reader-card" aria-label="Reader card">
+          <div class="reader-card-band">
+            <span data-zh="借阅证" data-en="Reader card">借阅证</span>
+            <span class="card-no" id="me-card-no">No. 0042</span>
+          </div>
+          <div class="reader-card-body">
+            <span class="avatar avatar-xl" id="me-avatar" style="--c1:#c9d8ef;--c2:#e8eef8;--band:9px;--cover-ink:#1d2a44">A</span>
+            <h1 class="reader-name" id="me-name">Allen</h1>
+            <div class="reader-tags" id="me-tags">
+              <span class="tag tag-brand" data-zh="校内认证" data-en="Verified PH">校内认证</span>
+              <span class="tag tag-neutral">G10</span>
+            </div>
+            <p class="reader-bio" id="me-bio">把 AP 化学刷成热血漫画的人。</p>
+            <dl class="reader-fields">
+              <div><dt data-zh="办证日期" data-en="Joined">办证日期</dt><dd id="me-joined">2026-12-08</dd></div>
+              <div><dt data-zh="最近上传" data-en="Last upload">最近上传</dt><dd id="me-last">2026-12-08</dd></div>
+            </dl>
+          </div>
+          <div class="reader-actions" id="me-actions">
+            <!-- Own profile only -->
+            <a class="btn btn-primary btn-sm" href="upload.html" data-zh="+ 上传资料" data-en="+ Upload">+ 上传资料</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-edit-profile" data-zh="编辑资料" data-en="Edit profile">编辑资料</button>
+          </div>
+        </aside>
+
+        <div class="lib-main">
+          <div class="ledger-stats" id="me-stats">
+            <div class="ledger-stat"><span class="ledger-num" data-stat="total">7</span><span class="ledger-label" data-zh="上传总数" data-en="Uploads">上传总数</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="approved">5</span><span class="ledger-label" data-zh="已上架" data-en="Live">已上架</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="pending">1</span><span class="ledger-label" data-zh="审核中" data-en="In review">审核中</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="views">318</span><span class="ledger-label" data-zh="被翻阅" data-en="Views">被翻阅</span></div>
+          </div>
+
+          <div class="ledger-head">
+            <h2 class="ledger-title" data-zh="上传记录" data-en="Upload history">上传记录</h2>
+            <!-- Own profile only; other people's profiles show approved items only, no tabs -->
+            <div class="segmented seg-sm" id="me-status-tabs" role="tablist" aria-label="Status">
+              <button type="button" class="active" data-status="all" data-zh="全部" data-en="All">全部</button>
+              <button type="button" data-status="approved" data-zh="已上架" data-en="Live">已上架</button>
+              <button type="button" data-status="pending" data-zh="审核中" data-en="In review">审核中</button>
+              <button type="button" data-status="rejected" data-zh="未通过" data-en="Rejected">未通过</button>
+            </div>
+          </div>
+
+          <div class="history" id="me-history">
+            <!-- DEMO rows: replaced by JS. One per status to show every state. -->
+            <div class="history-row">
+              <span class="mini-cover" style="--c1:#d7c9ef;--c2:#efe9f8;--c3:#fff;--band:6px;--cover-ink:#2c2340">Ch</span>
+              <div class="history-main">
+                <a class="history-title" href="study.html?open=demo1">AP Chemistry · 3rd MT 模拟复习卷</a>
+                <div class="history-meta"><span>AP · Chemistry</span><span>PDF</span><span>2026-12-05</span><span>96 次翻阅</span></div>
+              </div>
+              <div class="history-side"><span class="stamp stamp-approved" data-zh="已上架" data-en="LIVE">已上架</span><button type="button" class="text-btn" data-remove>撤下</button></div>
+            </div>
+            <div class="history-row">
+              <span class="mini-cover" style="--c1:#efd9c9;--c2:#f8eee8;--c3:#fff;--band:7px;--cover-ink:#40291c">Ph</span>
+              <div class="history-main">
+                <span class="history-title">Forces · Work · Energy 交互复习</span>
+                <div class="history-meta"><span>AP · Physics</span><span>交互 HTML</span><span>2026-12-03</span></div>
+              </div>
+              <div class="history-side"><span class="stamp stamp-pending" data-zh="审核中" data-en="IN REVIEW">审核中</span><button type="button" class="text-btn" data-remove>撤下</button></div>
+            </div>
+            <div class="history-row">
+              <span class="mini-cover" style="--c1:#c9efd9;--c2:#e8f8ee;--c3:#fff;--band:5px;--cover-ink:#1c4029">En</span>
+              <div class="history-main">
+                <span class="history-title">某网盘合集链接</span>
+                <div class="history-meta"><span>通用 · English</span><span>链接</span><span>2026-12-01</span></div>
+                <div class="history-note"><span data-zh="未通过：" data-en="Rejected: ">未通过：</span>链接需要登录才能打开，换一个公开链接再投。</div>
+              </div>
+              <div class="history-side"><span class="stamp stamp-rejected" data-zh="未通过" data-en="REJECTED">未通过</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit profile modal (own profile) -->
+  <div class="modal-backdrop" id="profile-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <div class="modal-head">
+        <h2 id="profile-modal-title" data-zh="编辑借阅证" data-en="Edit reader card">编辑借阅证</h2>
+        <button type="button" class="modal-close" data-close-profile aria-label="Close">×</button>
+      </div>
+      <form id="profile-form">
+        <div class="form-group" style="display:flex;align-items:center;gap:16px">
+          <span class="avatar avatar-xl" id="pf-avatar-preview" style="width:72px;height:72px;font-size:28px">A</span>
+          <div>
+            <label class="btn btn-ghost btn-sm" for="pf-avatar-in" style="cursor:pointer" data-zh="换头像" data-en="Change photo">换头像</label>
+            <input type="file" id="pf-avatar-in" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="field-hint" data-zh="JPG / PNG / WebP，1 MB 以内" data-en="JPG / PNG / WebP, up to 1 MB">JPG / PNG / WebP，1 MB 以内</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pf-name-in"><span data-zh="昵称" data-en="Display name">昵称</span><span class="field-count" data-count-for="pf-name-in">0/24</span></label>
+          <input class="input-field" id="pf-name-in" maxlength="24" required>
+        </div>
+        <div class="form-group">
+          <label for="pf-grade-in" data-zh="年级" data-en="Grade">年级</label>
+          <select class="select-clean" id="pf-grade-in">
+            <option value="" data-zh="不显示" data-en="Hidden">不显示</option>
+            <option value="G9">G9</option><option value="G10">G10</option><option value="G11">G11</option><option value="G12">G12</option>
+            <option value="teacher" data-zh="老师" data-en="Teacher">老师</option>
+            <option value="alumni" data-zh="校友" data-en="Alumni">校友</option>
+            <option value="other" data-zh="其他" data-en="Other">其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pf-bio-in"><span data-zh="一句话介绍" data-en="Bio">一句话介绍</span><span class="field-count" data-count-for="pf-bio-in">0/200</span></label>
+          <textarea class="textarea-field" id="pf-bio-in" maxlength="200" rows="3"></textarea>
+        </div>
+        <div class="form-error" id="pf-error" hidden></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px">
+          <span class="field-hint" style="margin:0" data-zh="邮箱不会公开显示" data-en="Your email is never shown publicly">邮箱不会公开显示</span>
+          <span style="display:flex;gap:8px">
+            <button type="button" class="btn btn-secondary btn-sm" data-close-profile data-zh="取消" data-en="Cancel">取消</button>
+            <button type="submit" class="btn btn-primary btn-sm" data-zh="保存" data-en="Save">保存</button>
+          </span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <span>OpenPH · <span data-zh="仅收录原创笔记与合法公开资源" data-en="Student notes & legal public links only">仅收录原创笔记与合法公开资源</span></span>
+      <div class="footer-links">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h3v15"/><path d="M9 4h4v15"/><path d="M14.5 5.2l3.6-1 3 13.5-3.6 1z"/><path d="M3 20h18"/></svg>
+      <span data-zh="图书馆" data-en="Library">图书馆</span>
+    </a>
+    <a href="study.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-zh="资料" data-en="Study">资料</span>
+    </a>
+    <a href="clubs.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+      <span data-zh="社团" data-en="Clubs">社团</span>
+    </a>
+    <a href="tools.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span data-zh="工具" data-en="Tools">工具</span>
+    </a>
+    <a href="board.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span data-zh="意见" data-en="Feedback">意见</span>
+    </a>
+  </nav>
+
+  <script src="assets/pocketbase.umd.js"></script>
+  <script src="assets/openph-api.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/me.js"></script>
+</body>
+</html>

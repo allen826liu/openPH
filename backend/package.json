@@ -1,0 +1,14 @@
+{
+  "name": "openph-backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "openPH PocketBase backend (local dev + smoke tests)",
+  "type": "module",
+  "scripts": {
+    "test": "bash tests/run.sh",
+    "dev": "bash dev.sh"
+  },
+  "devDependencies": {
+    "pocketbase": "0.28.1"
+  }
+}

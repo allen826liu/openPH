@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>工具 · OpenPH</title>
+  <meta name="description" content="PH 学生自制校园工具、学习资料库与校园痛点许愿池。">
+  <script>
+    (function(){
+      var t = localStorage.getItem("openph_v2_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/library.css">
+  <link rel="stylesheet" href="assets/platform.css">
+</head>
+<body data-page="tools" data-default-lang="zh">
+
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="index.html" aria-label="OpenPH">
+        <span class="brand-mark" aria-hidden="true">PH</span>
+        <span>OpenPH</span>
+      </a>
+      <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-zh="图书馆" data-en="Library">图书馆</span></a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" class="active" aria-current="page" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn kbd-trigger" type="button" data-open-cmd aria-label="Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+        <button class="icon-btn" type="button" data-lang-toggle>EN</button>
+        <button class="auth-btn" type="button" data-auth-btn data-zh="登录" data-en="Sign in">登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="page-head page-head-lib">
+        <div>
+          <h1 data-zh="工具" data-en="Tools">工具</h1>
+          <p class="page-sub" data-zh="同学自己做的小工具：算分、选课、复习，打开就能用。" data-en="Small tools built by students — grades, schedules, revision. Open and use.">同学自己做的小工具：算分、选课、复习，打开就能用。</p>
+        </div>
+      </section>
+
+      <div class="section-tools-top">
+        <div class="search-shell" id="home-search-shell">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input
+              class="search-input"
+              id="home-search-input"
+              type="search"
+              autocomplete="off"
+              data-ph-zh="搜索工具、资料或意见"
+              data-ph-en="Search tools, study guides, or wishes"
+              placeholder="搜索工具、资料或意见"
+              aria-label="Search">
+            <button class="search-clear" id="home-search-clear" type="button" aria-label="Clear">×</button>
+            <span class="kbd" aria-hidden="true">⌘K</span>
+          </div>
+          <div class="search-results" id="home-search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <div class="filter-step">
+          <div class="step-label"><span data-zh="筛选" data-en="Filter">筛选</span></div>
+          <div class="chip-row" id="tool-filter-chips" role="tablist" aria-label="Filter">
+              <button class="chip active" type="button" data-filter="all" data-zh="全部" data-en="All">全部</button>
+              <button class="chip" type="button" data-filter="IB">IB</button>
+              <button class="chip" type="button" data-filter="AP">AP</button>
+              <button class="chip" type="button" data-filter="A-Level">A-Level</button>
+              <button class="chip" type="button" data-filter="算分" data-zh="算分" data-en="Grades">算分</button>
+              <button class="chip" type="button" data-filter="选课" data-zh="选课" data-en="Schedule">选课</button>
+              <button class="chip" type="button" data-filter="复习" data-zh="复习" data-en="Revision">复习</button>
+              <button class="chip" type="button" data-filter="校园生活" data-zh="校园" data-en="Campus">校园</button>
+            </div>
+        </div>
+      </div>
+
+      <div class="result-head">
+        <span class="result-count" id="tool-result-count"></span>
+      </div>
+      <div class="tool-grid book-grid" id="tool-dock-grid"></div>
+    </div>
+
+    <!-- Live Flagship Workbench -->
+    <section class="section-tight" id="workbench">
+      <div class="wrap">
+        <div class="workbench">
+          <div class="wb-bar">
+            <span class="wb-title" id="wb-active-title" data-zh="IB 预估分" data-en="IB Predicted Score">IB 预估分</span>
+            <div class="segmented" role="tablist" aria-label="Tool mode">
+              <button type="button" class="active" data-wb-tab="ib">IB (45)</button>
+              <button type="button" data-wb-tab="ap">AP</button>
+              <button type="button" data-wb-tab="gpa">GPA</button>
+              <button type="button" data-wb-tab="schedule" data-zh="选课冲突" data-en="Schedule">选课冲突</button>
+            </div>
+          </div>
+
+          <!-- IB 45 -->
+          <div class="wb-panel active" id="panel-ib">
+            <div class="wb-left">
+              <ul class="calc-list" id="ib-subject-list"></ul>
+            </div>
+            <div class="wb-right">
+              <div>
+                <div class="score-kicker">
+                  <span data-zh="预估总分" data-en="Predicted Total">预估总分</span>
+                  <label class="target-pick">
+                    <span data-zh="目标" data-en="Target">目标</span>
+                    <select id="ib-target-select" aria-label="Target score">
+                      <option value="36">36</option>
+                      <option value="38">38</option>
+                      <option value="40" selected>40</option>
+                      <option value="42">42</option>
+                      <option value="44">44</option>
+                      <option value="45">45</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="score-hero">
+                  <span class="score-num" id="ib-total-num">39</span>
+                  <span class="score-denom">/ 45</span>
+                </div>
+                <div class="meter" aria-hidden="true">
+                  <div class="meter-fill" id="ib-meter-fill" style="width:86.7%"></div>
+                  <div class="meter-target" id="ib-meter-target" style="left:88.9%"></div>
+                </div>
+                <div class="advice-box" id="ib-advice"></div>
+              </div>
+              <div class="wb-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="ib-copy-btn" data-zh="复制摘要" data-en="Copy">复制摘要</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="ib-reset-btn" data-zh="重置" data-en="Reset">重置</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AP Curve -->
+          <div class="wb-panel" id="panel-ap">
+            <div class="ap-controls">
+              <div>
+                <select class="select-clean" id="ap-subject-select" aria-label="AP Subject"></select>
+              </div>
+              <div>
+                <div class="field-label">
+                  <label for="ap-mcq-slider">MCQ</label>
+                  <span id="ap-mcq-readout"></span>
+                </div>
+                <input class="slider" id="ap-mcq-slider" type="range" min="0" max="45" value="31">
+              </div>
+              <div>
+                <div class="field-label">
+                  <label for="ap-frq-slider">FRQ</label>
+                  <span id="ap-frq-readout"></span>
+                </div>
+                <input class="slider" id="ap-frq-slider" type="range" min="0" max="54" value="36">
+              </div>
+              <div class="ap-curve-bars" id="ap-curve-bars"></div>
+            </div>
+            <div class="wb-right">
+              <div>
+                <div class="score-kicker">
+                  <span data-zh="预估分数" data-en="Estimated Score">预估分数</span>
+                  <span id="ap-pct-badge" class="tag tag-brand"></span>
+                </div>
+                <div class="score-hero">
+                  <span class="score-num" id="ap-score-num">5</span>
+                  <span class="score-denom">/ 5</span>
+                </div>
+                <div class="meter" aria-hidden="true">
+                  <div class="meter-fill" id="ap-meter-fill" style="width:70%"></div>
+                  <div class="meter-target" id="ap-meter-target" style="left:62%"></div>
+                </div>
+                <div class="advice-box" id="ap-advice"></div>
+              </div>
+              <div class="wb-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="ap-copy-btn" data-zh="复制结果" data-en="Copy">复制结果</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GPA -->
+          <div class="wb-panel" id="panel-gpa">
+            <div class="gpa-list">
+              <div id="gpa-rows"></div>
+              <div style="margin-top:4px">
+                <button type="button" class="btn btn-ghost btn-xs" id="gpa-add-btn" data-zh="+ 添加课程" data-en="+ Add course">+ 添加课程</button>
+              </div>
+            </div>
+            <div class="wb-right">
+              <div>
+                <div class="gpa-dual">
+                  <div class="gpa-stat">
+                    <small data-zh="加权 Weighted" data-en="Weighted">加权 Weighted</small>
+                    <strong id="gpa-weighted" style="color:var(--brand)">4.38</strong>
+                  </div>
+                  <div class="gpa-stat">
+                    <small data-zh="未加权 Unweighted" data-en="Unweighted">未加权 Unweighted</small>
+                    <strong id="gpa-unweighted">3.88</strong>
+                  </div>
+                </div>
+                <div class="advice-box" id="gpa-advice" style="margin-top:14px"></div>
+              </div>
+              <div class="wb-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="gpa-copy-btn" data-zh="复制" data-en="Copy">复制</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="gpa-reset-btn" data-zh="重置" data-en="Reset">重置</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schedule Conflict Checker -->
+          <div class="wb-panel" id="panel-schedule">
+            <div class="sched-panel">
+              <div class="sched-picks" id="sched-picks"></div>
+              <div class="sched-grid" id="sched-grid"></div>
+            </div>
+            <div class="wb-right">
+              <div>
+                <div class="score-kicker">
+                  <span data-zh="冲突检测" data-en="Conflicts">冲突检测</span>
+                  <span id="sched-count-tag" class="tag tag-brand"></span>
+                </div>
+                <div class="score-hero">
+                  <span class="score-num" id="sched-conflict-num">1</span>
+                  <span class="score-denom" data-zh="处冲突" data-en="overlap">处冲突</span>
+                </div>
+                <div class="advice-box" id="sched-advice" style="margin-top:12px"></div>
+              </div>
+              <div class="wb-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="sched-fix-btn" data-zh="一键消除冲突" data-en="Auto-resolve">一键消除冲突</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <span>OpenPH · <span data-zh="预览版" data-en="Preview">预览版</span></span>
+      <div class="footer-links">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h3v15"/><path d="M9 4h4v15"/><path d="M14.5 5.2l3.6-1 3 13.5-3.6 1z"/><path d="M3 20h18"/></svg>
+      <span data-zh="图书馆" data-en="Library">图书馆</span>
+    </a>
+    <a href="study.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-zh="资料" data-en="Study">资料</span>
+    </a>
+    <a href="clubs.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+      <span data-zh="社团" data-en="Clubs">社团</span>
+    </a>
+    <a href="tools.html" class="active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span data-zh="工具" data-en="Tools">工具</span>
+    </a>
+    <a href="board.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span data-zh="意见" data-en="Feedback">意见</span>
+    </a>
+  </nav>
+
+  <script src="assets/pocketbase.umd.js"></script>
+  <script src="assets/openph-api.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/tools.js"></script>
+</body>
+</html>

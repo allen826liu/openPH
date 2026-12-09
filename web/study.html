@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>学习资料 — OpenPH</title>
+  <script>
+    (function(){
+      var t = localStorage.getItem("openph_v2_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/library.css">
+  <link rel="stylesheet" href="assets/platform.css">
+</head>
+<body data-page="study" data-default-lang="zh">
+
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="index.html" aria-label="OpenPH">
+        <span class="brand-mark" aria-hidden="true">PH</span>
+        <span>OpenPH</span>
+      </a>
+      <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-zh="图书馆" data-en="Library">图书馆</span></a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="study.html" class="active" aria-current="page" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn kbd-trigger" type="button" data-open-cmd aria-label="Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+        <button class="icon-btn" type="button" data-lang-toggle>EN</button>
+        <button class="auth-btn" type="button" data-auth-btn data-zh="登录" data-en="Sign in">登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="page-head page-head-lib">
+        <div>
+          <h1 data-zh="学习资料" data-en="Study Hub">学习资料</h1>
+          <p class="page-sub" data-zh="学长整理的讲义，和在国内能直接打开的好外链。" data-en="Guides written by upperclassmen, plus great links that open fine in China.">学长整理的讲义，和在国内能直接打开的好外链。</p>
+        </div>
+      </section>
+
+      <div class="lib-layout">
+        <div class="lib-main">
+          <div class="filter-step">
+            <div class="step-label"><span class="step-num">1</span><span data-zh="课程体系" data-en="Curriculum">课程体系</span></div>
+            <div class="segmented seg-lg" id="study-curr-tabs" role="tablist" aria-label="Curriculum">
+              <button type="button" class="active" data-curr="all"><span data-zh="全部" data-en="All">全部</span><span class="tab-count" data-curr-count="all"></span></button>
+              <button type="button" data-curr="IB">IB<span class="tab-count" data-curr-count="IB"></span></button>
+              <button type="button" data-curr="AP">AP<span class="tab-count" data-curr-count="AP"></span></button>
+              <button type="button" data-curr="A-Level">A-Level<span class="tab-count" data-curr-count="A-Level"></span></button>
+              <button type="button" data-curr="general" id="study-curr-general" style="display:none"><span data-zh="通用" data-en="General">通用</span><span class="tab-count" data-curr-count="general"></span></button>
+            </div>
+          </div>
+
+          <div class="filter-step">
+            <div class="step-label"><span class="step-num">2</span><span data-zh="学科" data-en="Subject">学科</span></div>
+            <div class="subj-row">
+              <div class="chip-row subj-chips" id="study-subj-chips" role="tablist" aria-label="Subject"></div>
+              <div class="inline-search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="color:var(--ink-3)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input id="study-search-input" type="search" data-ph-zh="搜标题或关键词" data-ph-en="Search titles or keywords" placeholder="搜标题或关键词" aria-label="Search">
+              </div>
+            </div>
+          </div>
+
+          <div class="result-head">
+            <span class="result-count" id="study-result-count"></span>
+            <div class="segmented seg-sm" id="study-type-tabs" role="tablist" aria-label="Source">
+              <button type="button" class="active" data-rtype="all" data-zh="全部来源" data-en="All sources">全部来源</button>
+              <button type="button" data-rtype="internal" data-zh="站内" data-en="In-site">站内</button>
+              <button type="button" data-rtype="external" data-zh="外链" data-en="Links">外链</button>
+            </div>
+          </div>
+
+          <div id="study-list"></div>
+        </div>
+
+        <aside class="lib-aside" aria-label="My shelf">
+          <section class="aside-block">
+            <div class="aside-label"><span data-zh="我的收藏" data-en="My bookmarks">我的收藏</span> <span id="study-saved-count"></span></div>
+            <ul class="saved-list" id="study-saved-list"></ul>
+            <label class="aside-toggle">
+              <input type="checkbox" id="study-saved-only">
+              <span data-zh="列表里只看收藏" data-en="Show only bookmarks">列表里只看收藏</span>
+            </label>
+          </section>
+          <section class="aside-block">
+            <h2 class="aside-title" data-zh="有好资料？" data-en="Know a great resource?">有好资料？</h2>
+            <p class="aside-text" data-zh="讲义、真题、外链都可以，校内认证账号直接上架，其他账号审核后上架。" data-en="Notes, past papers and links are all welcome. Verified PH accounts go live right away; other accounts are reviewed first.">讲义、真题、外链都可以，校内认证账号直接上架，其他账号审核后上架。</p>
+            <a class="btn btn-primary btn-sm aside-cta" id="btn-submit-resource" href="upload.html" data-zh="+ 投稿" data-en="+ Submit">+ 投稿</a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Slide-Over Reader Drawer -->
+  <div class="drawer-backdrop" id="study-drawer" aria-hidden="true">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="modal-head" style="margin-bottom:0">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="drawer-tags"></div>
+          <h2 id="drawer-title" style="font-size:20px;line-height:1.3"></h2>
+        </div>
+        <button type="button" class="modal-close" id="drawer-close" aria-label="Close">×</button>
+      </div>
+      <div class="drawer-content" id="drawer-body"></div>
+      <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--line-1);display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span style="font-size:12.5px;color:var(--ink-3)" id="drawer-curator"></span>
+        <button type="button" class="btn btn-primary btn-sm" id="drawer-bookmark-btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <span>OpenPH · <span data-zh="仅收录原创笔记与合法公开资源" data-en="Student notes & legal public links only">仅收录原创笔记与合法公开资源</span></span>
+      <div class="footer-links">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h3v15"/><path d="M9 4h4v15"/><path d="M14.5 5.2l3.6-1 3 13.5-3.6 1z"/><path d="M3 20h18"/></svg>
+      <span data-zh="图书馆" data-en="Library">图书馆</span>
+    </a>
+    <a href="study.html" class="active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-zh="资料" data-en="Study">资料</span>
+    </a>
+    <a href="clubs.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+      <span data-zh="社团" data-en="Clubs">社团</span>
+    </a>
+    <a href="tools.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span data-zh="工具" data-en="Tools">工具</span>
+    </a>
+    <a href="board.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span data-zh="意见" data-en="Feedback">意见</span>
+    </a>
+  </nav>
+
+  <script src="assets/pocketbase.umd.js"></script>
+  <script src="assets/openph-api.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/study.js"></script>
+</body>
+</html>

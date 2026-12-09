@@ -1,0 +1,113 @@
+# openPH 后端（PocketBase 0.40.6）
+
+阶段 1：只在本地跑。数据表、权限、钩子、本地发信、冒烟测试都在这里。设计见 `../docs/plans/2026-12-08-openph-platform-backend.md`。
+
+```
+backend/
+├─ bin/pocketbase        二进制（不进 git，版本 0.40.6）
+├─ pb_migrations/        JS 迁移：应用设置、users 扩展、materials 表
+├─ pb_hooks/             JS 钩子：校内认证 / 注册发码 / 上传校验 / 限额 / 审核记录 / 浏览数
+├─ dev.sh                本地一键启动
+├─ config.example.json   配置项说明（config.json 由 dev.sh 自动生成，不进 git）
+└─ tests/                run.sh + smoke.mjs（npm test）
+```
+
+## 本地启动
+
+```bash
+cd backend
+./dev.sh
+```
+
+- 站点（前端 `../web` 由 PocketBase 直接托管）：http://127.0.0.1:8090
+- 管理后台 / 审核台：http://127.0.0.1:8090/_/ ，账号密码在 `backend/config.json`（第一次运行时自动生成）
+- 收验证码邮件（Mailpit）：http://127.0.0.1:8025
+- 本地校内域名默认 `campus.test`：用 `xxx@campus.test` 注册就是校内认证账号
+
+dev.sh 会先 `superuser upsert` 再 `serve`（所以不会弹出 PocketBase 的安装页），然后起 Mailpit 和 PocketBase。Ctrl+C 一起退出。
+
+**设 moderator**：后台 `users` 表里把某人的 `role` 改成 `moderator`。审核资料：后台 `materials` 筛 `status = "pending"`，或用 moderator 账号通过 API 改 status。
+
+## 跑测试
+
+```bash
+cd backend
+npm install
+npm test
+```
+
+`tests/run.sh` 用临时数据目录 + 另外的端口（PocketBase 18091、Mailpit SMTP 11025 / 网页 18025，可用 `TEST_PB_PORT` / `TEST_SMTP_PORT` / `TEST_MAIL_PORT` 改）起一套独立服务，先建好一次性 superuser，再跑 `tests/smoke.mjs`，结束后清理，不碰 `pb_data/`。测试里关闭了内置的按 IP 限流（同一 IP 要注册很多账号），其它规则全开。
+
+## 前端调用约定
+
+SDK：`pocketbase@0.28.1`。`pb = new PocketBase(location.origin)`（本地 8090 同源）。错误是 `ClientResponseError`，`err.status` 是 HTTP 状态码，**`err.response.message` 就是可直接显示的中文提示**（`err.message` 同样是它）。
+
+### 注册 / 登录（同一个流程，不设密码）
+
+0.40 原生支持：邮箱不存在时钩子会先建号再发码，所以**不需要自定义的 request-code 接口**，注册和登录完全一样：
+
+```js
+const { otpId } = await pb.collection("users").requestOTP(email)   // 1. 发码（新邮箱自动注册）
+// 用户在邮箱里收到 6 位码，10 分钟内有效
+const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录；SDK 自动保存登录状态
+// auth.record 是用户；pb.authStore.isValid / pb.authStore.record 判断是否登录
+```
+
+- 对不存在的邮箱也会返回 `otpId`（PocketBase 防止探测邮箱是否注册），所以**不能靠这一步判断是新用户**；是否新用户看登录后 `record.name === ""`（没昵称就弹「设置昵称」）。
+- 登录保持 30 天；`pb.collection("users").authRefresh()` 续期；退出 `pb.authStore.clear()`。
+- 错误：邮箱格式不对 → 400；同一邮箱 10 分钟内第 4 次 → 429「这个邮箱请求验证码太频繁了…」；同一 IP 一分钟超过 3 次 → 429 `Too Many Requests.`（内置限流，英文，前端自己写中文提示）；验证码错/过期 → 400。
+- 登录后 `record.campus` 是校内认证，`record.role` 是 `user`/`moderator`。
+
+### 用户
+
+| 操作 | 调用 |
+|---|---|
+| 看某人（公开） | `pb.collection("users").getOne(id)`（不含邮箱；没有公开列表） |
+| 改自己的昵称/简介/年级/头像 | `pb.collection("users").update(id, formData或对象)`。字段：`name ≤24`、`bio ≤200`、`grade`（G9/G10/G11/G12/teacher/alumni/other 或空）、`avatar`（jpeg/png/webp ≤1MB） |
+| 头像地址 | `pb.files.getURL(user, user.avatar, { thumb: "100x100" })` |
+| 删除自己的账号 | `pb.collection("users").delete(id)`（其资料会级联删除） |
+
+改 `campus`/`role`/`email`/`emailVisibility` 一律失败。
+
+### 资料（`materials`）
+
+字段：`title(≤80)` `summary(≤500)` `kind(pdf|image|link|html)` `file` `url` `curriculum(IB|AP|A-Level|通用)` `subject` `tags(JSON 字符串数组，≤6 个、每个≤20 字)` `author` `status(pending|approved|rejected|removed)` `reject_reason` `reviewed_by` `reviewed_at` `views` `created` `updated`。
+
+- **上传**：`pb.collection("materials").create(formData)`，formData 里放 `title/kind/curriculum/subject/summary/tags(JSON.stringify)` 以及 `file`（pdf/image/html）或 `url`（link）。返回的 `status` 告诉你「已公开」(`approved`) 还是「等待审核」(`pending`)。
+  - 规则：普通账号 PDF/图片/链接 → `pending`，HTML → 403「只有校内认证账号可以上传 HTML 资料」；校内账号 PDF/图片/链接 → `approved`，HTML → `pending`。
+  - 客户端传的 `status/author/views/reviewed_*/reject_reason` 一律被覆盖。
+  - 校验失败 400：文件内容必须和 `kind` 一致（按文件头判断，不看扩展名；图片 jpeg/png/gif/webp）；大小 PDF ≤20MB、图片 ≤5MB、HTML ≤2MB；link 的 url 必须 http(s)；文件类不能带 url，link 不能带文件。
+  - 限额 429：每个账号每天（Asia/Shanghai 自然日）最多 10 条（含已删除的）；非校内账号同时 pending 最多 5 条。
+- **列表/详情**：`getList(page, perPage, { filter, sort: "-created", expand: "author" })`。未登录只返回 `approved`；登录者额外能看到自己的所有状态；moderator 看到全部。「我的上传历史」：`filter: 'author = "<me>"'`。
+- **文件地址**：`pb.files.getURL(record, record.file)`（HTML 资料阶段 2 会走独立子域名）。
+- **作者修改**：`pending` 时可改 `title/summary/tags/curriculum/subject`；任何状态可 `update(id, { status: "removed" })`（这就是「删除」），不能改成别的状态，也不能复活；其它字段不可改。违规 403/400/404（规则拦截时是 404）。
+- **没有 DELETE**：真删只有 superuser。
+- **浏览数**：`fetch("/api/openph/materials/<id>/view", { method: "POST" })` → `{ views }`；只对 approved 生效，其它返回 404（不需要登录）。
+- **moderator**：可改任何字段；改 `status` 时服务端自动写 `reviewed_by`（本人）和 `reviewed_at`，不能伪造；驳回时可同时写 `reject_reason`，作者能看到。
+
+### 错误格式
+
+`{ "status": 429, "message": "今天已经上传了 10 条资料…", "data": {} }`。字段级校验（标题过长等）是 `data.<字段>.message`（PocketBase 英文），自定义校验是顶层 `message`（中文）。
+
+## 环境变量
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `OPENPH_CAMPUS_DOMAINS` | 空（dev.sh 默认 `campus.test`） | 校内邮箱域名，逗号分隔。**完整域名匹配**：`a@campus.test` 算，`a@x.campus.test` 不算（子域名不算，要算就把子域名也列上）；大小写不敏感；每次用户保存都重算 `campus` |
+| `OPENPH_SMTP_HOST` / `OPENPH_SMTP_PORT` | `127.0.0.1` / `1025` | SMTP（本地 Mailpit）；端口 465 自动用隐式 TLS |
+| `OPENPH_SMTP_USER` / `OPENPH_SMTP_PASS` | 空 | SMTP 账号密码（上线用，别提交） |
+| `OPENPH_SMTP_SENDER` | `no-reply@openph.local` | 发件地址 |
+| `OPENPH_APP_URL` | `http://127.0.0.1:8090` | 对外网址 |
+| `OPENPH_RATE_LIMIT` | `on` | `off` 关闭内置限流（仅测试用） |
+
+dev.sh 还会读 `config.json`（见 `config.example.json`），同名环境变量优先。SMTP/appURL/限流开关每次启动同步进数据库。
+
+## 实现说明 / 和计划不同的地方
+
+- **应用限流**：`POST /api/collections/users/request-otp` 同 IP 每分钟 3 次；`*:auth` 3 秒 5 次；`*:create` 10 秒 20 次；`/api/` 10 秒 300 次。
+- **同邮箱 10 分钟 3 次**记在进程内存里（`$app.store()`），重启清零；对标准 `requestOTP` 接口生效。
+- **users 不开放直接创建**（`createRule = null`）：注册只能走 OTP 钩子在服务端建号，否则任何人可以不验证邮箱就批量建号占用别人的邮箱。
+- **作者字段级限制写在钩子里**（`pb_hooks/materials.pb.js`），API 规则只做「作者或 moderator」的粗粒度限制，这样能给出中文错误信息。
+- 文件类型按文件头判断，字段上不设 `mimeTypes`（PocketBase 对 HTML 的探测不稳定）。
+- 全新数据库首次启动时 `pb_hooks/settings.pb.js` 先于迁移执行（0.40 JSVM 没有 `onServe`），所以迁移里也读了 `OPENPH_RATE_LIMIT`。
+- JSVM 钩子文件里顶层函数在 handler 里不可见，共用代码放 `pb_hooks/lib.js`，在 handler 内 `require(`${__hooks}/lib.js`)`。
