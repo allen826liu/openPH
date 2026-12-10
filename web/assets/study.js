@@ -218,6 +218,12 @@
   }
 
   function openSubmitResModal() {
+    const cfg = window.OPENPH_CONFIG || {};
+    if (!cfg.authEnabled) {
+      // No real accounts yet: send people to the external form instead of a local-only mock.
+      if (cfg.submitResourceUrl) window.open(cfg.submitResourceUrl, "_blank", "noopener");
+      return;
+    }
     if (!window.OpenPH.state.user) {
       window.OpenPH.showToast(window.OpenPH.t("推荐或投稿资料需先验证 PH 学校邮箱", "Please sign in with your PH school email to submit a resource."));
       window.OpenPH.openAuthModal(openSubmitResModal);
@@ -286,7 +292,10 @@
       }
     });
 
-    document.getElementById("btn-submit-resource").addEventListener("click", openSubmitResModal);
+    const submitBtn = document.getElementById("btn-submit-resource");
+    const subCfg = window.OPENPH_CONFIG || {};
+    if (!subCfg.authEnabled && !subCfg.submitResourceUrl) submitBtn.hidden = true;
+    submitBtn.addEventListener("click", openSubmitResModal);
 
     const modal = document.getElementById("submit-res-modal");
     modal.addEventListener("click", (e) => {

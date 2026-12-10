@@ -1245,3 +1245,9 @@ input[type="range"].slider::-webkit-slider-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/* Launch switches (see OPENPH_CONFIG in data.js) */
+html[data-no-auth] [data-auth-btn] { display: none !important; }
+html[data-no-clubs] a[href="clubs.html"] { display: none !important; }
+.aside-cta[hidden] { display: none !important; }
+.ap-disclaimer { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--ink-3); }

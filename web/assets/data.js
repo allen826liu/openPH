@@ -3,6 +3,17 @@
    Clearly marked as sample preview data; zero internal/private information.
    ========================================================================== */
 
+/* Launch switches — flip these when each piece is real, not a local mock. */
+window.OPENPH_CONFIG = {
+  // Email-code sign-in is only simulated in localStorage; hide it until a real backend exists.
+  authEnabled: false,
+  // clubs.html has no content yet; keep it out of navigation.
+  clubsEnabled: false,
+  // External form links (腾讯问卷 / 飞书表单). Empty = the submit button stays hidden.
+  submitResourceUrl: "",
+  submitWishUrl: ""
+};
+
 window.OPENPH_DATA = {
   tools: [
     {
@@ -506,30 +517,35 @@ window.OPENPH_DATA = {
       name: "AP Calculus BC",
       mcqMax: 45,
       frqMax: 54,
+      mcqWeight: 0.5, // share of the composite from MCQ; FRQ gets the rest
       cuts: [0, 28, 41, 53, 62] // % for 1,2,3,4,5
     },
     phys_c: {
       name: "AP Physics C: Mechanics",
       mcqMax: 35,
       frqMax: 45,
+      mcqWeight: 0.5,
       cuts: [0, 26, 39, 50, 61]
     },
     chem: {
       name: "AP Chemistry",
       mcqMax: 60,
       frqMax: 46,
+      mcqWeight: 0.5,
       cuts: [0, 32, 46, 61, 74]
     },
     econ: {
       name: "AP Microeconomics",
       mcqMax: 60,
       frqMax: 30,
+      mcqWeight: 2 / 3,
       cuts: [0, 36, 51, 66, 78]
     },
     csa: {
       name: "AP Computer Science A",
       mcqMax: 40,
       frqMax: 36,
+      mcqWeight: 0.5,
       cuts: [0, 35, 49, 64, 76]
     }
   },

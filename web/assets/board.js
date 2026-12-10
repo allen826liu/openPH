@@ -108,6 +108,12 @@
   }
 
   function openSubmitWishModal() {
+    const cfg = window.OPENPH_CONFIG || {};
+    if (!cfg.authEnabled) {
+      // No real accounts yet: send people to the external form instead of a local-only mock.
+      if (cfg.submitWishUrl) window.open(cfg.submitWishUrl, "_blank", "noopener");
+      return;
+    }
     if (!window.OpenPH.state.user) {
       window.OpenPH.showToast(window.OpenPH.t("提交需先登录 PH 学校邮箱", "Sign in with PH email to submit"));
       window.OpenPH.openAuthModal(openSubmitWishModal);
@@ -137,7 +143,10 @@
       renderBoard();
     });
 
-    document.getElementById("btn-submit-wish").addEventListener("click", openSubmitWishModal);
+    const submitBtn = document.getElementById("btn-submit-wish");
+    const subCfg = window.OPENPH_CONFIG || {};
+    if (!subCfg.authEnabled && !subCfg.submitWishUrl) submitBtn.hidden = true;
+    submitBtn.addEventListener("click", openSubmitWishModal);
 
     const modal = document.getElementById("submit-wish-modal");
     modal.addEventListener("click", (e) => {
