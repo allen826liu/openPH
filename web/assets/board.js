@@ -88,7 +88,7 @@
               <span>${w.grade}</span>
               <span>${w.time[lang]}</span>
             </div>
-            ${counts.userVote === "anon" ? `
+            ${counts.userVote === "anon" && (window.OPENPH_CONFIG || {}).authEnabled ? `
               <div class="upgrade-nudge">
                 <span>${t("已支持 ·", "Supported ·")}</span>
                 <button type="button" data-upgrade-auth>${t("登录升级为认证票", "Verify vote")}</button>
