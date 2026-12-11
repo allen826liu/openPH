@@ -215,7 +215,7 @@
       id, note, created, stage,
       next: stage >= 3 ? "" : isoOr(x.next, addDaysISO(todayISO(), 1)),
       course: str(x.course, 40), unit: str(String(x.unit == null ? "" : x.unit), 6),
-      reason: str(x.reason, 20) || "other", ref: str(x.ref, 200)
+      reason: ["concept", "calc", "read", "memory", "time", "other"].includes(x.reason) ? x.reason : "other", ref: str(x.ref, 200)
     };
   }
 

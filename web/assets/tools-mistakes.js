@@ -112,7 +112,7 @@
       adv.textContent = t("今天的复习都做完了。", "All caught up for today.");
     } else {
       // Most common reason among due items
-      const counts = {};
+      const counts = Object.create(null);
       due.forEach((m) => { counts[m.reason] = (counts[m.reason] || 0) + 1; });
       const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
       adv.className = "advice-box";
