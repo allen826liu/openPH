@@ -138,19 +138,22 @@
 
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
-  // A copy of the real heading that keeps its look outside .page-head
+  // An exact copy of the real heading: every computed property, then only its box is moved into place
   function headingGhost(h1, H) {
     const ghost = h1.cloneNode(true);
     const copy = (from, to) => {
       const cs = getComputedStyle(from);
-      for (const k of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "lineHeight",
-        "textTransform", "color", "display", "marginLeft", "verticalAlign", "fontVariantNumeric"]) to.style[k] = cs[k];
+      for (let i = 0; i < cs.length; i++) to.style.setProperty(cs[i], cs.getPropertyValue(cs[i]));
       [...from.children].forEach((c, i) => to.children[i] && copy(c, to.children[i]));
     };
     copy(h1, ghost);
     ghost.removeAttribute("id");
     ghost.className = "bk-ghost";
-    ghost.style.cssText += `;margin:0;white-space:nowrap;left:${H.left}px;top:${H.top}px;width:${H.width}px`;
+    Object.assign(ghost.style, {
+      position: "absolute", left: `${H.left}px`, top: `${H.top}px`, right: "auto", bottom: "auto",
+      width: `${H.width}px`, height: `${H.height}px`, margin: "0", whiteSpace: "nowrap",
+      transform: "none", opacity: "1", animation: "none", transition: "none", visibility: "visible"
+    });
     return ghost;
   }
 
@@ -161,6 +164,7 @@
     const vw = window.innerWidth, vh = window.innerHeight;
     const frag = document.createDocumentFragment();
     const range = document.createRange();
+    const canvas = getComputedStyle(document.body).backgroundColor;
     let count = 0;
     const clear = (c) => !c || c === "transparent" || /^rgba\(.*,\s*0\)$/.test(c);
     const visible = (b) => b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < vh && b.right > 0 && b.left < vw;
@@ -190,7 +194,7 @@
           return;
         }
         const borders = side(cs, "Top") + side(cs, "Right") + side(cs, "Bottom") + side(cs, "Left");
-        const bg = clear(cs.backgroundColor) ? "" : `background-color:${cs.backgroundColor};`;
+        const bg = clear(cs.backgroundColor) || cs.backgroundColor === canvas ? "" : `background-color:${cs.backgroundColor};`;
         const img = /gradient/.test(cs.backgroundImage) ? `background-image:${cs.backgroundImage};` : "";
         const shadow = cs.boxShadow !== "none" ? `box-shadow:${cs.boxShadow};` : "";
         if (borders || bg || img || shadow) put(b, `${borders}${bg}${img}${shadow}border-radius:${cs.borderRadius};`);
@@ -212,18 +216,25 @@
     return frag;
   }
 
-  // Bring the section in where the sketch was: each block fades in place, one after another
+  // Bring the section in where the sketch was: each block fades in place, one after another.
+  // The heading is never faded: it takes over from the printed one in a single frame.
   function revealSection(main, h1) {
     const vh = window.innerHeight;
+    const ease = "cubic-bezier(0.33, 0, 0.2, 1)";
+    const fadeIn = (el, delay) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay, easing: ease, fill: "backwards" });
+    // Fade everything in el except the heading and the elements that contain it
+    const fadeAround = (el, delay) => {
+      for (const c of el.children) {
+        if (c === h1) continue;
+        if (c.contains(h1)) fadeAround(c, delay); else fadeIn(c, delay);
+      }
+    };
     const blocks = [...main.querySelectorAll(".wrap > *")]
       .filter((el, _, all) => !all.some((o) => o !== el && o.contains(el)))
       .filter((el) => { const b = el.getBoundingClientRect(); return b.height > 0 && b.top < vh; });
     blocks.forEach((el, i) => {
-      const isHead = h1 && el.contains(h1);
-      el.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: isHead ? 260 : 420, delay: isHead ? 0 : 60 + i * 60,
-        easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "backwards"
-      });
+      const delay = 60 + i * 60;
+      if (h1 && el.contains(h1)) fadeAround(el, delay); else fadeIn(el, delay);
     });
     return 60 + blocks.length * 60 + 420;
   }
@@ -312,22 +323,27 @@
       // Print them once the cover has swung clear of the right page
       const delay = Math.max(0, 360 - (performance.now() - t0));
       const show = (el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, easing: "ease-out", fill: "both" }).finished;
-      return Promise.all([show(sketch), show(ink)]).then(() => ({ h1, sketch }));
+      return Promise.all([show(sketch), show(ink)]).then(() => ({ h1, sketch, ink }));
     });
 
-    Promise.all([zoomed, loaded]).then(async ([, { h1, sketch }]) => {
+    Promise.all([zoomed, loaded]).then(async ([, { h1, sketch, ink }]) => {
       if (done) return;
       const main = document.querySelector("main");
+      const footer = document.querySelector(".site-footer");
       main.classList.remove("page-entering", "page-leaving");
+      // One frame swap: the page appears at full opacity (no transition), the paper (now exactly the page
+      // colour) and the printed heading go, and the real heading is already in the same spot
+      [main, footer].forEach((el) => el && (el.style.transition = "none"));
       html.classList.remove("bk-holding");
       const revealMs = revealSection(main, h1);
-      const fade = (el, duration) => el.animate([{ opacity: 1 }, { opacity: 0 }],
-        { duration, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).finished;
-      // Paper goes first, then the sketch dissolves into the real text underneath it
+      root.querySelector(".bk-spread").remove();
+      ink.remove();
+      requestAnimationFrame(() => requestAnimationFrame(() => [main, footer].forEach((el) => el && (el.style.transition = ""))));
+      // The sketch dissolves into the real text underneath it
+      const ms = Math.min(revealMs, 700);
       await Promise.all([
-        fade(root.querySelector(".bk-spread"), 300),
-        fade(sketch, Math.min(revealMs, 700)),
-        wait(Math.min(revealMs, 700))
+        sketch.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).finished,
+        wait(ms)
       ]);
       finish();
     }).catch(finish);
