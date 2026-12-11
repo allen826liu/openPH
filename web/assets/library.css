@@ -1393,7 +1393,6 @@ html:not([lang="zh-CN"]) .cover-en { visibility: hidden; }
 .bk-open {
   position: fixed;
   z-index: 1000;
-  perspective: 2000px;
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -1456,6 +1455,24 @@ html:not([lang="zh-CN"]) .cover-en { visibility: hidden; }
   inset: 0;
   background: var(--bg-canvas);
   opacity: 0;
+}
+.bk-spread { position: absolute; inset: 0; perspective: 2000px; }
+/* The new page printed on the spread: a viewport-sized layer, scaled down by the inverse of the zoom */
+.bk-print {
+  position: absolute;
+  transform-origin: 0 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.bk-print > div { position: absolute; box-sizing: border-box; }
+.bk-ghost { position: absolute; }
+/* While a book opens: the page underneath fades out and stays hidden until the reveal */
+html.bk-holding main,
+html.bk-holding .site-footer {
+  opacity: 0 !important;
+  animation: none !important;
+  transform: none !important;
+  transition: opacity 0.12s linear !important;
 }
 
 /* Front desk: deadlines + tools */
