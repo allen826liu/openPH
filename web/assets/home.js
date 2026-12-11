@@ -125,27 +125,67 @@
       }).join("")}</ul>`;
   }
 
-  /* ---------- Opening a book: the cover swings open into a two-page spread (inside of the cover on
-     the left, a blank page on the right), then the whole spread zooms uniformly to fill the screen and
-     the section loads behind it. Only transform and opacity animate, so it runs on the compositor and
-     stays smooth while the next page is being swapped in. Plain left clicks only; reduced motion skips it. ---------- */
+  /* ---------- Opening a book
+     1. The rest of the home page fades away and the section starts loading behind the scenes.
+     2. The cover swings open into a two-page spread; the section's own heading appears printed on the
+        right page, placed so that when the spread has zoomed to fill the screen it sits exactly on
+        the real heading.
+     3. The paper fades, the heading stays put, and the rest of the section rises in around it.
+     Only transform and opacity animate (compositor-only, so it stays smooth while the page swaps).
+     Plain left clicks only; reduced motion skips it. ---------- */
   const OPEN_MS = 820;
   let opening = false;
 
+  const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
+  // A copy of the real heading that keeps its look outside .page-head
+  function headingGhost(h1) {
+    const ghost = h1.cloneNode(true);
+    const copy = (from, to) => {
+      const cs = getComputedStyle(from);
+      for (const k of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "lineHeight",
+        "textTransform", "color", "display", "marginLeft", "verticalAlign", "fontVariantNumeric"]) to.style[k] = cs[k];
+      [...from.children].forEach((c, i) => to.children[i] && copy(c, to.children[i]));
+    };
+    copy(h1, ghost);
+    ghost.removeAttribute("id");
+    ghost.style.margin = "0";
+    ghost.style.whiteSpace = "nowrap";
+    ghost.className = "bk-ghost";
+    return ghost;
+  }
+
+  // Rise the section in: one block after another, the heading's block only fades (it sits under the ghost)
+  function revealSection(main, h1) {
+    const vh = window.innerHeight;
+    const blocks = [...main.querySelectorAll(".wrap > *")]
+      .filter((el, _, all) => !all.some((o) => o !== el && o.contains(el)))
+      .filter((el) => { const b = el.getBoundingClientRect(); return b.height > 0 && b.top < vh; });
+    blocks.forEach((el, i) => {
+      const isHead = h1 && el.contains(h1);
+      el.animate([
+        { opacity: 0, transform: isHead ? "none" : "translateY(18px)" },
+        { opacity: 1, transform: "none" }
+      ], { duration: isHead ? 300 : 520, delay: isHead ? 0 : 90 + i * 70, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+    });
+  }
+
   function openBook(cover, href) {
     opening = true;
+    const t0 = performance.now();
+    const html = document.documentElement;
     const r = cover.getBoundingClientRect();
     const w = r.width, h = r.height;
     const vw = window.innerWidth, vh = window.innerHeight;
 
-    // The spread: left page = inside of the cover once it has swung over, right page = first blank page
+    // The spread: left page = inside of the cover once it has swung over, right page = first page
     const root = document.createElement("div");
     root.className = "bk-open";
     root.style.cssText = `top:${r.top}px;left:${r.left - w}px;width:${2 * w}px;height:${h}px;--cv:${cover.style.getPropertyValue("--cv")}`;
     root.setAttribute("aria-hidden", "true");
-    root.innerHTML = `<div class="bk-right"><div class="bk-paper"></div></div>
+    root.innerHTML = `<div class="bk-spread"><div class="bk-right"><div class="bk-paper"></div></div>
       <div class="bk-cover"><div class="bk-back"><div class="bk-paper"></div></div></div>
-      <div class="bk-fill"></div>`;
+      <div class="bk-fill"></div></div>`;
     const leaf = root.querySelector(".bk-cover");
     const front = cover.cloneNode(true);
     front.removeAttribute("href");
@@ -154,15 +194,15 @@
     leaf.prepend(front);
     document.body.appendChild(root);
     cover.style.visibility = "hidden";
+    html.classList.add("bk-holding");
 
     // Zoom target: the whole spread on landscape screens, just the right page on portrait ones.
     // Uniform scale ("cover" fit), so nothing stretches.
     const landscape = vw >= vh;
-    const tw = landscape ? 2 * w : w;
-    const cx = landscape ? r.left : r.left + w / 2;
-    const s = Math.max(vw / tw, vh / h) * 1.1;
-    const dx = vw / 2 - cx, dy = vh / 2 - (r.top + h / 2);
-    root.style.transformOrigin = `${landscape ? w : 1.5 * w}px ${h / 2}px`;
+    const ox = landscape ? w : 1.5 * w, oy = h / 2;
+    const s = Math.max(vw / (landscape ? 2 * w : w), vh / h) * 1.1;
+    const dx = vw / 2 - (r.left - w + ox), dy = vh / 2 - (r.top + oy);
+    root.style.transformOrigin = `${ox}px ${oy}px`;
 
     const opts = { duration: OPEN_MS, fill: "forwards" };
     leaf.animate([
@@ -170,7 +210,7 @@
       { transform: "rotateY(-180deg)", offset: 0.5 },
       { transform: "rotateY(-180deg)" }
     ], opts);
-    const zoom = root.animate([
+    const zoomed = root.animate([
       { transform: "translate(0px, 0px) scale(1)" },
       { transform: "translate(0px, -6px) scale(1.015)", offset: 0.34, easing: "cubic-bezier(0.65, 0, 0.15, 1)" },
       { transform: `translate(${dx}px, ${dy}px) scale(${s})` }
@@ -179,18 +219,48 @@
       { opacity: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 }
     ], { ...opts, easing: "ease-in" });
 
-    // Load the section once the page covers most of the screen, so the swap happens out of sight
-    const loaded = new Promise((res) => setTimeout(res, OPEN_MS * 0.7))
-      .then(() => window.OpenPH.navigateTo(href, true));
-
     let done = false;
-    const finish = () => { if (done) return; done = true; root.remove(); opening = false; };
-    Promise.all([zoom, loaded]).catch(() => {}).then(() => {
-      root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" })
-        .finished.then(finish, finish);
+    const finish = () => {
+      if (done) return;
+      done = true;
+      root.remove();
+      html.classList.remove("bk-holding");
+      opening = false;
+    };
+    // Never leave the overlay covering the page, whatever happens to the animations or the network
+    setTimeout(finish, OPEN_MS + 4000);
+
+    // Load the section straight away; it stays hidden (bk-holding) until the reveal
+    const loaded = window.OpenPH.navigateTo(href, true).then(() => {
+      // navigateTo scrolls to the top smoothly; jump there now so the heading is measured where it ends up
+      window.scrollTo({ top: 0, behavior: "instant" });
+      const h1 = document.querySelector("main .page-head h1");
+      const H = h1 && h1.getBoundingClientRect();
+      if (!H || H.bottom < 0 || H.top > vh) return null;
+      // Inverse of the final zoom: where on the unzoomed spread the heading has to be printed
+      const ghost = headingGhost(h1);
+      const qx = ox + (H.left - (r.left - w + ox) - dx) / s;
+      const qy = oy + (H.top - (r.top + oy) - dy) / s;
+      ghost.style.cssText += `;left:${qx}px;top:${qy}px;width:${H.width}px;transform:scale(${1 / s})`;
+      root.appendChild(ghost);
+      // Show it once the cover has swung clear of the right page
+      const delay = Math.max(0, 330 - (performance.now() - t0));
+      return ghost.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay, easing: "ease-out", fill: "both" })
+        .finished.then(() => h1);
     });
-    // Never leave the overlay covering the page, whatever happens to the animations
-    setTimeout(finish, OPEN_MS + 2500);
+
+    Promise.all([zoomed, loaded]).then(async ([, h1]) => {
+      if (done) return;
+      const main = document.querySelector("main");
+      main.classList.remove("page-entering", "page-leaving");
+      html.classList.remove("bk-holding");
+      revealSection(main, h1);
+      // Paper and fill fade; the ghost heading stays until the real one is fully in place underneath
+      await root.querySelector(".bk-spread").animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: 340, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).finished;
+      await wait(20);
+      finish();
+    }).catch(finish);
   }
 
   function bindBooks() {
