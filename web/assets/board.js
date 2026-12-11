@@ -145,7 +145,11 @@
 
     const submitBtn = document.getElementById("btn-submit-wish");
     const subCfg = window.OPENPH_CONFIG || {};
-    if (!subCfg.authEnabled && !subCfg.submitWishUrl) submitBtn.hidden = true;
+    if (!subCfg.authEnabled && !subCfg.submitWishUrl) {
+      submitBtn.hidden = true;
+      const closed = document.getElementById("wish-closed-note");
+      if (closed) closed.hidden = false;
+    }
     submitBtn.addEventListener("click", openSubmitWishModal);
 
     const modal = document.getElementById("submit-wish-modal");

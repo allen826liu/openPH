@@ -77,14 +77,17 @@
   function ruleNoteHTML(t) {
     const r = rules();
     const name = esc(r.name ? t(r.name.zh, r.name.en) : "");
-    return r.isExample
-      ? `<b>${t("示例规则", "Example rules")}</b> · ${name}。${t("学校真实的 GPA 规则还没确认，结果仅供参考。", "PH's real GPA rules are not confirmed yet, so treat results as a rough guide.")}`
-      : name;
+    const table = `<details class="rule-table"><summary>${t("等级和绩点对照", "Letter → points table")}</summary><span>${
+      r.letters.map((l) => `${esc(l.letter)} ≥${l.min}% = ${l.points.toFixed(1)}`).join(" · ")}</span></details>`;
+    return (r.isExample
+      ? `<b>${t("示例规则", "Example rules")}</b> · ${name}${t("。", ". ")}${t("学校真实的 GPA 规则还没确认，结果仅供参考。", "PH's real GPA rules are not confirmed yet, so treat results as a rough guide.")}`
+      : name) + table;
   }
 
   let activeToolFilter = "all";
   let activeTab = "gpa";
   let searchOutsideBound = false;
+  let tabFadeResizeBound = false;
   let ibState = loadJSON(IB_KEY, clone(DEFAULT_IB));
   let gpaRows = loadJSON(GPA_KEY, clone(DEFAULT_GPA));
   let gpaExtra = Object.assign(clone(DEFAULT_GPA_EXTRA), loadJSON(GPA_EXTRA_KEY, {}));
@@ -252,6 +255,15 @@
   }
 
   /* ---------- 3. Workbench Tabs ---------- */
+  // Fade the edge of the tab bar that has more tabs hidden behind it
+  function updateTabFade() {
+    const seg = document.querySelector(".wb-tabs");
+    if (!seg) return;
+    const max = seg.scrollWidth - seg.clientWidth;
+    seg.classList.toggle("has-more-left", seg.scrollLeft > 4);
+    seg.classList.toggle("has-more-right", max - seg.scrollLeft > 4);
+  }
+
   function switchWorkbenchTab(tab) {
     if (!TABS.includes(tab)) return;
     activeTab = tab;
@@ -540,9 +552,10 @@
     return { steps, reached: true, final: (base + tot.wSum + gained) / denom };
   }
 
-  function renderGPA() {
+  function renderGPA(opts) {
     const container = document.getElementById("gpa-rows");
     if (!container) return;
+    const keepRows = opts && opts.keepRows;
     const t = window.OpenPH.t;
     const r = rules();
     const gradeOpts = r.letters.map((l) => l.letter);
@@ -555,7 +568,7 @@
       return b ? `${nm} +${b}` : nm;
     };
 
-    container.innerHTML = gpaRows.map((row, idx) => `
+    if (!keepRows) container.innerHTML = gpaRows.map((row, idx) => `
       <div class="gpa-row">
         <input type="text" value="${esc(row.name)}" maxlength="40" data-gpa-field="name" data-idx="${idx}" aria-label="Course">
         <select data-gpa-field="tier" data-idx="${idx}" aria-label="Level">
@@ -564,7 +577,7 @@
         <select data-gpa-field="grade" data-idx="${idx}" aria-label="Grade">
           ${gradeOpts.map((g) => `<option value="${esc(g)}" ${row.grade === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
         </select>
-        <button type="button" class="gpa-del" data-gpa-del="${idx}" aria-label="Remove">×</button>
+        <button type="button" class="gpa-del" data-gpa-del="${idx}" aria-label="${t("删除这门课", "Remove course")}" ${gpaRows.length <= 1 ? "disabled" : ""}>×</button>
       </div>
     `).join("");
 
@@ -574,13 +587,22 @@
     });
 
     const tot = gpaTotals();
-    document.getElementById("gpa-weighted").textContent = tot.n ? tot.w.toFixed(2) : "–";
-    document.getElementById("gpa-unweighted").textContent = tot.n ? tot.uw.toFixed(2) : "–";
+    // With earlier semesters filled in, the big numbers show the cumulative GPA (that's what the
+    // planner below works towards); this term's numbers move to the line underneath.
+    const setStat = (id, value, zh, en) => {
+      document.getElementById(id).textContent = value;
+      const lab = document.getElementById(`${id}-label`);
+      lab.dataset.zh = zh; lab.dataset.en = en; lab.textContent = t(zh, en);
+    };
+    const fmt = (v) => (tot.n && v !== null ? v.toFixed(2) : "–");
+    if (tot.cumW !== null) setStat("gpa-weighted", fmt(tot.cumW), "累计加权", "Cumulative weighted");
+    else setStat("gpa-weighted", fmt(tot.w), "本学期加权", "Term weighted");
+    if (tot.cumUW !== null) setStat("gpa-unweighted", fmt(tot.cumUW), "累计未加权", "Cumulative unweighted");
+    else setStat("gpa-unweighted", fmt(tot.uw), "本学期未加权", "Term unweighted");
     const cumLine = document.getElementById("gpa-cum-line");
-    const cumParts = (zhW, zhU) => [tot.cumW !== null ? `${zhW} ${tot.cumW.toFixed(2)}` : "", tot.cumUW !== null ? `${zhU} ${tot.cumUW.toFixed(2)}` : ""].filter(Boolean).join(" · ");
     cumLine.textContent = tot.hasPrev
-      ? t(`本学期 ${tot.n} 门。合并以前 ${tot.prevN} 门后：${cumParts("加权", "未加权")}`,
-          `${tot.n} courses this term. With ${tot.prevN} earlier: ${cumParts("weighted", "unweighted")}`)
+      ? t(`含以前 ${tot.prevN} 门。只看本学期 ${tot.n} 门：加权 ${tot.w.toFixed(2)} · 未加权 ${tot.uw.toFixed(2)}`,
+          `Includes ${tot.prevN} earlier courses. This term only (${tot.n}): weighted ${tot.w.toFixed(2)} · unweighted ${tot.uw.toFixed(2)}`)
       : t(`本学期 ${tot.n} 门课程，每门权重相同。`, `${tot.n} courses this term, equally weighted.`);
 
     const sel = document.getElementById("gpa-target-select");
@@ -613,8 +635,14 @@
     } else {
       advice.textContent = t(`按现在的课程，所有课都拿到最高也只能到 ${plan.final.toFixed(2)}，到不了 ${target.toFixed(1)}。`, `With these courses the best possible is ${plan.final.toFixed(2)}, below ${target.toFixed(1)}.`);
     }
+    // One line per course: B → A- (2 steps) rather than one line per single step
+    const grouped = [];
+    plan.steps.forEach((s) => {
+      const g = grouped.find((x) => x.name === s.name);
+      if (g) { g.to = s.to; g.gain += s.gain; g.n += 1; } else grouped.push(Object.assign({ n: 1 }, s));
+    });
     planEl.innerHTML = plan.reached
-      ? plan.steps.map((s) => `<li><span>${esc(s.name)}</span><b>${esc(s.from)} → ${esc(s.to)}</b><i>+${s.gain.toFixed(3)}</i></li>`).join("")
+      ? grouped.map((s) => `<li><span>${esc(s.name)}</span><b>${esc(s.from)} → ${esc(s.to)}${s.n > 1 ? ` <small>${t(`${s.n} 档`, `${s.n} steps`)}</small>` : ""}</b><i>+${s.gain.toFixed(3)}</i></li>`).join("")
       : "";
   }
 
@@ -629,7 +657,8 @@
       if (!row) return;
       row[el.dataset.gpaField] = el.dataset.gpaField === "name" ? el.value.slice(0, 40) : el.value;
       saveJSON(GPA_KEY, gpaRows);
-      renderGPA();
+      // the controls already show the new value; only refresh the totals and plan
+      renderGPA({ keepRows: true });
     });
     container.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-gpa-del]");
@@ -657,13 +686,13 @@
     const tbl = document.getElementById("final-table");
     if (!tbl) return;
     const t = window.OpenPH.t;
-    document.getElementById("final-rule-note").innerHTML = ruleNoteHTML(t);
+    document.getElementById("final-rule-note").innerHTML =
+      `<b>${t("等级线", "Letter cutoffs")}</b> · ${t("用的是常见百分制（A- ≥ 90%、B+ ≥ 87% …）。各科老师的线可能不同，以课程大纲为准。",
+        "Uses the common percentage scale (A- ≥ 90%, B+ ≥ 87% …). Your teacher's cutoffs may differ; check the syllabus.")}`;
 
     const targetSel = document.getElementById("final-target");
     const passing = rules().letters.filter((l) => l.min > 0);
-    if (!targetSel.options.length) {
-      targetSel.innerHTML = passing.map((l) => `<option value="${esc(l.letter)}">${esc(l.letter)}（≥ ${l.min}%）</option>`).join("");
-    }
+    targetSel.innerHTML = passing.map((l) => `<option value="${esc(l.letter)}">${esc(l.letter)} ${t(`（≥ ${l.min}%）`, `(≥ ${l.min}%)`)}</option>`).join("");
     if (!letterRow(finalState.target)) finalState.target = passing[0] ? passing[0].letter : "";
     targetSel.value = finalState.target;
     const fields = { "final-course": "course", "final-current": "current", "final-weight": "weight" };
@@ -679,10 +708,21 @@
     const tag = document.getElementById("final-target-tag");
     tag.textContent = finalState.target;
 
-    if (cur === null || wPct === null || wPct <= 0 || wPct > 100 || cur < 0) {
+    const curBad = cur !== null && (cur < 0 || cur > 120);
+    const wBad = wPct !== null && (wPct <= 0 || wPct > 100);
+    const mark = (id, bad) => {
+      const el = document.getElementById(id);
+      el.classList.toggle("is-invalid", bad);
+      el.setAttribute("aria-invalid", bad ? "true" : "false");
+    };
+    mark("final-current", curBad);
+    mark("final-weight", wBad);
+    if (cur === null || wPct === null || curBad || wBad) {
       need.textContent = "–";
       advice.className = "advice-box";
-      advice.textContent = t("填入平时成绩和期末占比（1–100%）。", "Enter your current grade and the final's weight (1–100%).");
+      advice.textContent = curBad ? t("平时成绩要在 0–120% 之间。", "Current grade should be between 0 and 120%.")
+        : wBad ? t("期末占比要在 1–100% 之间。", "The final's weight should be between 1 and 100%.")
+        : t("填入平时成绩和期末占比。", "Enter your current grade and the final's weight.");
       tbl.innerHTML = "";
       return;
     }
@@ -695,11 +735,12 @@
     const row = letterRow(finalState.target);
     const n = needed(row.min);
     const name = finalState.course ? `${finalState.course} ` : "";
+    const nameEn = finalState.course ? `${finalState.course}: ` : "";
 
     if (n <= 0) {
       need.textContent = "0";
       advice.className = "advice-box reached";
-      advice.textContent = t(`${name}已经稳了：期末就算 0 分，总评也有 ${worst.toFixed(1)}%，能拿 ${finalState.target}。`, `${name}You're safe: even 0 on the final leaves ${worst.toFixed(1)}%, which is ${finalState.target}.`);
+      advice.textContent = t(`${name}已经稳了：期末就算 0 分，总评也有 ${worst.toFixed(1)}%，能拿 ${finalState.target}。`, `${nameEn}You're safe: even 0 on the final leaves ${worst.toFixed(1)}%, which is ${finalState.target}.`);
     } else if (n > 100) {
       need.textContent = ">100";
       advice.className = "advice-box";
@@ -707,7 +748,7 @@
     } else {
       need.textContent = up1(n);
       advice.className = "advice-box";
-      advice.textContent = t(`${name}期末考到 ${up1(n)}% 以上，总评就能拿 ${finalState.target}（≥ ${row.min}%）。`, `${name}Score ${up1(n)}%+ on the final to get ${finalState.target} (≥ ${row.min}%).`);
+      advice.textContent = t(`${name}期末考到 ${up1(n)}% 以上，总评就能拿 ${finalState.target}（≥ ${row.min}%）。`, `${nameEn}Score ${up1(n)}%+ on the final to get ${finalState.target} (≥ ${row.min}%).`);
     }
 
     tbl.innerHTML = `<thead><tr><th>${t("等级", "Letter")}</th><th>${t("总评线", "Cutoff")}</th><th>${t("期末要考", "Final needed")}</th></tr></thead><tbody>` +
@@ -800,6 +841,12 @@
     activeTab = "gpa";
     initSearch();
     initFilterChips();
+    const tabBar = document.querySelector(".wb-tabs");
+    if (tabBar) {
+      tabBar.addEventListener("scroll", updateTabFade, { passive: true });
+      if (!tabFadeResizeBound) { tabFadeResizeBound = true; window.addEventListener("resize", updateTabFade, { passive: true }); }
+      setTimeout(updateTabFade, 0);
+    }
     initAP();
     bindGPA();
     bindFinal();
@@ -853,6 +900,7 @@
     });
 
     function renderAll() {
+      updateTabFade();
       renderToolDock(); renderIB(); fillAPOptions(); renderAP(); renderGPA(); renderFinal(); renderSchedule();
       if (ext.renderDDL) ext.renderDDL();
       if (ext.renderMistakes) ext.renderMistakes();

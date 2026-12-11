@@ -64,7 +64,7 @@
     if (days === 1) return t("明天", "Tomorrow");
     if (days === 2) return t("后天", "In 2 days");
     if (days > 0) return t(`${days} 天后`, `In ${days} days`);
-    return t(`已过 ${-days} 天`, `${-days} days ago`);
+    return t(`已过 ${-days} 天`, -days === 1 ? "1 day ago" : `${-days} days ago`);
   }
   function urgency(days) {
     if (days === null) return "none";
@@ -153,9 +153,12 @@
       lines.push(`UID:${String(d.id).replace(/[^A-Za-z0-9._-]/g, "")}@openph.cn`);
       lines.push(`DTSTAMP:${stamp}`);
       if (d.time && TIME_RE.test(d.time)) {
-        const hm = d.time.replace(":", "");
-        lines.push(`DTSTART;TZID=Asia/Shanghai:${day}T${hm}00`);
-        lines.push(`DURATION:PT1H`);
+        const [hh, mm] = d.time.split(":").map(Number);
+        const end = hh * 60 + mm;
+        const start = Math.max(0, end - 30);
+        const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}${String(m % 60).padStart(2, "0")}00`;
+        lines.push(`DTSTART;TZID=Asia/Shanghai:${day}T${fmt(start)}`);
+        lines.push(`DTEND;TZID=Asia/Shanghai:${day}T${fmt(end === start ? end + 1 : end)}`);
       } else {
         lines.push(`DTSTART;VALUE=DATE:${day}`);
         lines.push(`DTEND;VALUE=DATE:${addDaysISO(d.date, 1).replace(/-/g, "")}`);

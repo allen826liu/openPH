@@ -97,10 +97,12 @@
     el.innerHTML = head + `
       <ul class="ddl-list">${up.map((d) => {
         const days = P.daysUntil(d.date);
-        const name = [d.course ? P.courseName(d.course) : "", P.itemTitle(d, lang)].filter(Boolean).join(" · ");
+        // Title first so it survives truncation on phones; course and date go on a smaller second line
+        const name = P.itemTitle(d, lang);
+        const meta = [d.date.slice(5).replace("-", "/") + (d.time ? ` ${d.time}` : ""), d.course ? P.courseName(d.course) : ""].filter(Boolean).join(" · ");
         return `<li class="is-${P.urgency(days)}"><a href="${board}">
           <span class="ddl-days"><b>${days === 0 ? t("今天", "Today") : days}</b>${days === 0 ? "" : `<span>${t("天", days === 1 ? "day" : "days")}</span>`}</span>
-          <span class="ddl-name">${P.esc(name)}</span>
+          <span class="ddl-name">${P.esc(name)}<small class="ddl-meta">${P.esc(meta)}</small></span>
         </a></li>`;
       }).join("")}</ul>`;
   }

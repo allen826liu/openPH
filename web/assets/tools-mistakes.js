@@ -56,15 +56,17 @@
     const days = due ? P.daysUntil(due) : null;
     const status = due === null ? t("已掌握", "Mastered")
       : days <= 0 ? t("今天复习", "Review today")
-      : t(`${days} 天后复习`, `Review in ${days} days`);
+      : days === 1 ? t("明天复习", "Review tomorrow") : t(`${days} 天后复习`, `Review in ${days} days`);
     const ref = m.ref ? (P.safeUrl(m.ref) && /^https?:/i.test(m.ref)
       ? `<a href="${esc(P.safeUrl(m.ref))}" target="_blank" rel="noopener noreferrer">${t("题目链接 ↗", "Question link ↗")}</a>`
       : `<span>${esc(m.ref)}</span>`) : "";
-    const actions = due !== null && days <= 0 ? `
+    // Due items get the review buttons; not-yet-due ones can be reviewed early from the same place
+    const actions = due === null ? "" : `
         <div class="pl-item-actions">
-          <button type="button" class="btn btn-primary btn-xs" data-mk-ok="${esc(m.id)}">${t("会了", "Got it")}</button>
+          ${days > 0 ? `<span class="pl-sub pl-early">${t("想提前自测？", "Test yourself early?")}</span>` : ""}
+          <button type="button" class="btn ${days <= 0 ? "btn-primary" : "btn-ghost"} btn-xs" data-mk-ok="${esc(m.id)}">${t("会了", "Got it")}</button>
           <button type="button" class="btn btn-ghost btn-xs" data-mk-again="${esc(m.id)}">${t("还不会", "Still stuck")}</button>
-        </div>` : "";
+        </div>`;
     return `
       <li class="pl-item pl-mistake ${due === null ? "is-done" : days <= 0 ? "is-urgent" : ""}">
         <div class="pl-item-main">
@@ -108,8 +110,14 @@
       adv.className = "advice-box";
       adv.textContent = t("还没有错题。做完作业或小测，把错的那道记一句话。", "No mistakes logged yet. After homework or a quiz, log the one you got wrong.");
     } else if (!due.length) {
-      adv.className = "advice-box reached";
-      adv.textContent = t("今天的复习都做完了。", "All caught up for today.");
+      const pending = all.filter((m) => dueDate(m) !== null);
+      const next = pending.map(dueDate).sort()[0];
+      const nextCount = pending.filter((m) => dueDate(m) === next).length;
+      adv.className = pending.length ? "advice-box" : "advice-box reached";
+      adv.textContent = !pending.length
+        ? t("全部错题都已掌握。", "Every logged mistake is mastered.")
+        : t(`今天没有到期的。${P.relLabel(P.daysUntil(next), t)}有 ${nextCount} 道要复习；想提前自测可以在「全部」里点「会了 / 还不会」。`,
+            `Nothing due today. ${nextCount} due ${P.daysUntil(next) === 1 ? "tomorrow" : P.relLabel(P.daysUntil(next), t).toLowerCase()}. To test yourself early, open “All” and mark an item.`);
     } else {
       // Most common reason among due items
       const counts = Object.create(null);

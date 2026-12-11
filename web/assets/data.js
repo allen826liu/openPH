@@ -437,7 +437,7 @@ window.OPENPH_DATA = {
     },
     {
       id: "W-021",
-      status: "adopted",
+      status: "shipped",
       category: "study",
       grade: "G11",
       time: { zh: "1 周前", en: "1 week ago" },
@@ -446,17 +446,17 @@ window.OPENPH_DATA = {
       zh: {
         title: "IA / EE / 各类作业截止日期散落在不同老师的邮件和平台里",
         desc: "ManageBac、微信群、邮件到处都是 DDL，特别容易漏掉初稿提交时间，想要一个自动按紧急度排队的看板。",
-        statusNote: "AI 社团第 2 期工作坊已立项"
+        statusNote: "已上线：工具 → DDL 看板"
       },
       en: {
         title: "IA / EE and assignment deadlines scattered across emails & portals",
         desc: "Draft deadlines are split across ManageBac, email, and class chats. Need a unified priority countdown board.",
-        statusNote: "Adopted by AI Club Sprint #2"
+        statusNote: "Live: Tools → Deadline Board"
       }
     },
     {
       id: "W-019",
-      status: "building",
+      status: "shipped",
       category: "study",
       grade: "G11",
       time: { zh: "2 周前", en: "2 weeks ago" },
@@ -465,12 +465,12 @@ window.OPENPH_DATA = {
       zh: {
         title: "考前刷错题总要在相册里翻半天，缺少按章节分类的公式速查",
         desc: "希望有一个手机上单手就能翻的理科公式与易错点卡片库，考前 15 分钟在走廊直接过一遍。",
-        statusNote: "3 位 G10–G11 同学开发中"
+        statusNote: "已上线：工具 → 错题本，学习资料 → 速查卡"
       },
       en: {
         title: "One-handed mobile formula & mistake cards for pre-exam review",
         desc: "Scrolling photo albums for old mistakes wastes time. Want chapter-tagged cards readable in 15 minutes.",
-        statusNote: "In development by 3 students"
+        statusNote: "Live: Tools → Mistake Log, Study → Cheat sheets"
       }
     },
     {

@@ -279,6 +279,11 @@
         </div>
         <div class="pl-sheet-actions">
           <label class="aside-toggle pl-inline"><input type="checkbox" data-sheet-mask ${state.masked ? "checked" : ""}><span>${t("遮住答案自测", "Hide answers")}</span></label>
+          ${state.masked ? (() => {
+            const total = list.reduce((a, x) => a + x.items.length, 0);
+            const seen = list.reduce((a, x) => a + x.items.filter((_, i) => state.revealed.has(`${x.id}:${i}`)).length, 0);
+            return `<span class="pl-sub pl-progress">${t(`已看 ${seen}/${total}`, `${seen}/${total} revealed`)}</span>${seen ? `<button type="button" class="btn btn-ghost btn-xs" data-sheet-cover>${t("全部盖回", "Cover all")}</button>` : ""}`;
+          })() : ""}
           <button type="button" class="btn btn-ghost btn-xs" data-sheet-print>${t("打印", "Print")}</button>
         </div>
       </div>
@@ -289,9 +294,12 @@
             ${s.items.map((it, i) => {
               const key = `${s.id}:${i}`;
               const hidden = state.masked && !state.revealed.has(key);
+              const shown = state.masked && state.revealed.has(key);
               return `<div class="pl-qa-row"><dt>${esc(text(it.q, lang))}</dt><dd>${hidden
                 ? `<button type="button" class="pl-reveal" data-reveal="${esc(key)}">${t("点一下看答案", "Tap to reveal")}</button><span class="pl-print-only">${esc(text(it.a, lang))}</span>`
-                : esc(text(it.a, lang))}</dd></div>`;
+                : shown
+                  ? `<button type="button" class="pl-answer" data-cover="${esc(key)}" title="${t("再点一下盖回去", "Tap again to hide")}">${esc(text(it.a, lang))}</button>`
+                  : esc(text(it.a, lang))}</dd></div>`;
             }).join("")}
           </dl>
           ${(s.pitfalls || []).length ? `<div class="pl-pitfalls"><div class="lib-label">${t("易错点", "Common traps")}</div><ul>${s.pitfalls.map((p) => `<li>${esc(text(p, lang))}</li>`).join("")}</ul></div>` : ""}
@@ -390,7 +398,8 @@
         const btn = roadmap.querySelector("[data-index-toggle]");
         if (btn) btn.focus();
       } else if (sheetBtn) {
-        state.sheetCourse = "all";
+        const sheet = (P.study().cheatSheets || []).find((x) => x.id === sheetBtn.dataset.openSheet);
+        state.sheetCourse = sheet ? sheet.course : "all";
         renderSheets();
         setView("sheets");
         const target = document.getElementById(`sheet-${sheetBtn.dataset.openSheet}`);
@@ -443,6 +452,8 @@
       const reveal = e.target.closest("[data-reveal]");
       if (chip) { state.sheetCourse = chip.dataset.sheetCourse; renderSheets(); }
       else if (reveal) { state.revealed.add(reveal.dataset.reveal); renderSheets(); }
+      else if (e.target.closest("[data-cover]")) { state.revealed.delete(e.target.closest("[data-cover]").dataset.cover); renderSheets(); }
+      else if (e.target.closest("[data-sheet-cover]")) { state.revealed = new Set(); renderSheets(); }
       else if (e.target.closest("[data-sheet-print]")) { setView("sheets"); window.print(); }
     });
     sheetsEl.addEventListener("change", (e) => {
@@ -453,8 +464,18 @@
       }
     });
 
+    // Deep links from search: ?course=<id> opens that roadmap, ?sheet=<id> jumps to a cheat sheet
+    const params = new URLSearchParams(window.location.search);
+    const wantCourse = params.get("course");
+    if (wantCourse && P.course(wantCourse)) { state.course = wantCourse; P.save(COURSE_KEY, wantCourse); }
+    const wantSheet = (P.study().cheatSheets || []).find((x) => x.id === params.get("sheet"));
+    if (wantSheet) state.sheetCourse = wantSheet.course;
     renderPlan();
-    setView(new URLSearchParams(window.location.search).get("view") || "roadmap");
+    setView(wantSheet ? "sheets" : params.get("view") || "roadmap");
+    if (wantSheet) {
+      const target = document.getElementById(`sheet-${wantSheet.id}`);
+      if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);
+    }
   }
 
   window.OpenPHStudyPlan = { initPlan, renderPlan, isTeacherOnly: () => state.teacherOnly };

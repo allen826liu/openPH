@@ -303,7 +303,11 @@
 
     const submitBtn = document.getElementById("btn-submit-resource");
     const subCfg = window.OPENPH_CONFIG || {};
-    if (!subCfg.authEnabled && !subCfg.submitResourceUrl) submitBtn.hidden = true;
+    if (!subCfg.authEnabled && !subCfg.submitResourceUrl) {
+      submitBtn.hidden = true;
+      const closed = document.getElementById("res-closed-note");
+      if (closed) closed.hidden = false;
+    }
     submitBtn.addEventListener("click", openSubmitResModal);
 
     const modal = document.getElementById("submit-res-modal");
