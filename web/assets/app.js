@@ -881,7 +881,8 @@
   }
 
   function prefetchSiblings() {
-    const pages = ["index.html", "study.html", "clubs.html", "tools.html", "board.html"];
+    const pages = ["index.html", "study.html", "tools.html", "board.html"];
+    if ((window.OPENPH_CONFIG || {}).clubsEnabled) pages.push("clubs.html");
     pages.forEach((p) => {
       const u = new URL(p, window.location.href);
       if (u.pathname !== window.location.pathname && !pageCache.has(u.pathname)) {
@@ -1127,6 +1128,11 @@
       document.dispatchEvent(new CustomEvent("openph:update"));
     }
   };
+
+  const CONFIG = window.OPENPH_CONFIG || {};
+  // Flags on <html> survive pjax body swaps, so CSS can hide auth / clubs everywhere.
+  if (!CONFIG.authEnabled) document.documentElement.setAttribute("data-no-auth", "");
+  if (!CONFIG.clubsEnabled) document.documentElement.setAttribute("data-no-clubs", "");
 
   initState();
   document.addEventListener("DOMContentLoaded", () => {

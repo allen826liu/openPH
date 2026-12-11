@@ -1059,10 +1059,7 @@ input[type="range"].slider::-webkit-slider-thumb {
   display: flex; flex-direction: column; gap: 12px;
 }
 .case-card h3 { font-size: 16px; font-weight: 660; letter-spacing: -0.02em; }
-.case-quote {
-  font-size: 13.5px; color: var(--ink-2); padding-left: 11px;
-  border-left: 2px solid var(--brand); line-height: 1.5;
-}
+.case-desc { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
 .case-kv {
   margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line-1);
   display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
@@ -1245,3 +1242,9 @@ input[type="range"].slider::-webkit-slider-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/* Launch switches (see OPENPH_CONFIG in data.js) */
+html[data-no-auth] [data-auth-btn] { display: none !important; }
+html[data-no-clubs] a[href="clubs.html"] { display: none !important; }
+.aside-cta[hidden] { display: none !important; }
+.ap-disclaimer { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--ink-3); }

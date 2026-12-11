@@ -327,7 +327,8 @@
     const cfg = window.OPENPH_DATA.apCurves[apSubjectKey];
     if (!cfg) return;
     const t = window.OpenPH.t;
-    const pct = ((apMcq / cfg.mcqMax) * 50) + ((apFrq / cfg.frqMax) * 50);
+    const w = typeof cfg.mcqWeight === "number" ? cfg.mcqWeight : 0.5;
+    const pct = ((apMcq / cfg.mcqMax) * w * 100) + ((apFrq / cfg.frqMax) * (1 - w) * 100);
     let score = 1;
     cfg.cuts.forEach((cut, idx) => { if (pct >= cut) score = idx + 1; });
 

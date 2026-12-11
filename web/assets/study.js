@@ -391,6 +391,20 @@
       renderList();
     });
 
+    // Uploading needs the account backend. Until OPENPH_CONFIG.authEnabled is on,
+    // send people to the external form instead, or hide the button if there is none.
+    const submitBtn = document.getElementById("btn-submit-resource");
+    const subCfg = window.OPENPH_CONFIG || {};
+    if (submitBtn && !subCfg.authEnabled) {
+      if (subCfg.submitResourceUrl) {
+        submitBtn.href = subCfg.submitResourceUrl;
+        submitBtn.target = "_blank";
+        submitBtn.rel = "noopener";
+      } else {
+        submitBtn.hidden = true;
+      }
+    }
+
     window.OpenPH.setActiveRender(() => {
       renderAll();
       if (activeDrawerId && window.OpenPHViewer && window.OpenPHViewer.isOpen()) openDrawer(activeDrawerId, { rerender: true });
