@@ -1238,7 +1238,7 @@ body:not([data-page="home"]) .brand { display: none; }
   line-height: 0.92;
 }
 .home-title-zh {
-  margin-top: 14px;
+  margin-top: 0.62em;
   font-family: var(--font-display);
   font-size: clamp(24px, 2.9vw, 34px);
   font-weight: 500;
@@ -1481,7 +1481,7 @@ html:not([lang="zh-CN"]) .cover-en { visibility: hidden; }
   .home { padding: 26px 0 40px; }
   .home-hero { gap: 18px; padding-bottom: 24px; }
   .home-title-en { font-size: 58px; }
-  .home-title-zh { font-size: 23px; margin-top: 10px; }
+  .home-title-zh { font-size: 23px; margin-top: 16px; }
   .home-lede { font-size: 14px; line-height: 1.65; }
   .home-search { height: 46px; margin-top: 16px; }
   .home-books { gap: 12px; margin-top: 24px; }
