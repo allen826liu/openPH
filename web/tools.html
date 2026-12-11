@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>工具 · OpenPH</title>
+  <title data-zh="工具 · OpenPH" data-en="Tools · OpenPH">工具 · OpenPH</title>
   <meta name="description" content="PH 学生自制校园工具、学习资料库与校园痛点许愿池。">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/library.css">
   <link rel="stylesheet" href="assets/platform.css">
+  <link rel="stylesheet" href="assets/planner.css">
 </head>
 <body data-page="tools" data-default-lang="zh">
 
@@ -113,17 +114,20 @@
       <div class="wrap">
         <div class="workbench">
           <div class="wb-bar">
-            <span class="wb-title" id="wb-active-title" data-zh="IB 预估分" data-en="IB Predicted Score">IB 预估分</span>
-            <div class="segmented" role="tablist" aria-label="Tool mode">
-              <button type="button" class="active" data-wb-tab="ib">IB (45)</button>
+            <span class="wb-title" id="wb-active-title" data-zh="GPA 计算" data-en="GPA Calculator">GPA 计算</span>
+            <div class="segmented wb-tabs" role="tablist" aria-label="Tool mode">
+              <button type="button" class="active" data-wb-tab="gpa">GPA</button>
+              <button type="button" data-wb-tab="final" data-zh="期末保分" data-en="Final target">期末保分</button>
+              <button type="button" data-wb-tab="ddl">DDL</button>
+              <button type="button" data-wb-tab="mistakes" data-zh="错题本" data-en="Mistakes">错题本</button>
               <button type="button" data-wb-tab="ap">AP</button>
-              <button type="button" data-wb-tab="gpa">GPA</button>
+              <button type="button" data-wb-tab="ib">IB (45)</button>
               <button type="button" data-wb-tab="schedule" data-zh="选课冲突" data-en="Schedule">选课冲突</button>
             </div>
           </div>
 
           <!-- IB 45 -->
-          <div class="wb-panel active" id="panel-ib">
+          <div class="wb-panel" id="panel-ib">
             <div class="wb-left">
               <ul class="calc-list" id="ib-subject-list"></ul>
             </div>
@@ -206,30 +210,147 @@
           </div>
 
           <!-- GPA -->
-          <div class="wb-panel" id="panel-gpa">
+          <div class="wb-panel active" id="panel-gpa">
             <div class="gpa-list">
+              <p class="rule-note" id="gpa-rule-note"></p>
               <div id="gpa-rows"></div>
               <div style="margin-top:4px">
                 <button type="button" class="btn btn-ghost btn-xs" id="gpa-add-btn" data-zh="+ 添加课程" data-en="+ Add course">+ 添加课程</button>
               </div>
+              <details class="pl-details" id="gpa-cum">
+                <summary data-zh="合并以前的学期（可选）" data-en="Include earlier semesters (optional)">合并以前的学期（可选）</summary>
+                <div class="pl-fields pl-fields-3">
+                  <label class="pl-field"><span data-zh="以前的加权 GPA" data-en="Earlier weighted GPA">以前的加权 GPA</span><input class="pl-input" type="number" id="gpa-prev-w" min="0" max="5" step="0.01" inputmode="decimal"></label>
+                  <label class="pl-field"><span data-zh="以前的未加权 GPA" data-en="Earlier unweighted GPA">以前的未加权 GPA</span><input class="pl-input" type="number" id="gpa-prev-uw" min="0" max="4" step="0.01" inputmode="decimal"></label>
+                  <label class="pl-field"><span data-zh="以前修过的课程数" data-en="Earlier course count">以前修过的课程数</span><input class="pl-input" type="number" id="gpa-prev-n" min="0" max="200" step="1" inputmode="numeric"></label>
+                </div>
+              </details>
             </div>
             <div class="wb-right">
               <div>
                 <div class="gpa-dual">
                   <div class="gpa-stat">
-                    <small data-zh="加权 Weighted" data-en="Weighted">加权 Weighted</small>
-                    <strong id="gpa-weighted" style="color:var(--brand)">4.38</strong>
+                    <small id="gpa-weighted-label" data-zh="本学期加权" data-en="Term weighted">本学期加权</small>
+                    <strong id="gpa-weighted" style="color:var(--brand)">–</strong>
                   </div>
                   <div class="gpa-stat">
-                    <small data-zh="未加权 Unweighted" data-en="Unweighted">未加权 Unweighted</small>
-                    <strong id="gpa-unweighted">3.88</strong>
+                    <small id="gpa-unweighted-label" data-zh="本学期未加权" data-en="Term unweighted">本学期未加权</small>
+                    <strong id="gpa-unweighted">–</strong>
                   </div>
                 </div>
-                <div class="advice-box" id="gpa-advice" style="margin-top:14px"></div>
+                <p class="pl-sub" id="gpa-cum-line"></p>
+                <div class="score-kicker" style="margin-top:14px">
+                  <span data-zh="目标反推" data-en="Target planner">目标反推</span>
+                  <label class="target-pick">
+                    <span data-zh="目标加权 GPA" data-en="Target weighted">目标加权 GPA</span>
+                    <select id="gpa-target-select" aria-label="Target GPA"></select>
+                  </label>
+                </div>
+                <div class="advice-box" id="gpa-advice" style="margin-top:10px"></div>
+                <ul class="pl-steps" id="gpa-plan"></ul>
               </div>
               <div class="wb-actions">
                 <button type="button" class="btn btn-primary btn-sm" id="gpa-copy-btn" data-zh="复制" data-en="Copy">复制</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="gpa-reset-btn" data-zh="重置" data-en="Reset">重置</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Final exam target -->
+          <div class="wb-panel" id="panel-final">
+            <div class="wb-left pl-pad">
+              <p class="rule-note" id="final-rule-note"></p>
+              <div class="pl-fields">
+                <label class="pl-field"><span data-zh="课程（可不填）" data-en="Course (optional)">课程（可不填）</span><input class="pl-input" type="text" id="final-course" maxlength="40" autocomplete="off"></label>
+                <label class="pl-field"><span data-zh="现在的平时成绩（%）" data-en="Current grade before the final (%)">现在的平时成绩（%）</span><input class="pl-input" type="number" id="final-current" min="0" max="120" step="0.1" inputmode="decimal"></label>
+                <label class="pl-field"><span data-zh="期末占总评的比例（%）" data-en="Final exam weight (%)">期末占总评的比例（%）</span><input class="pl-input" type="number" id="final-weight" min="1" max="100" step="1" inputmode="numeric"></label>
+                <label class="pl-field"><span data-zh="想拿到的等级" data-en="Target letter">想拿到的等级</span><select class="pl-input" id="final-target"></select></label>
+              </div>
+              <p class="pl-hint" data-zh="只在你自己的浏览器里计算和保存，不会上传。" data-en="Calculated and saved only in your own browser. Nothing is uploaded.">只在你自己的浏览器里计算和保存，不会上传。</p>
+            </div>
+            <div class="wb-right">
+              <div>
+                <div class="score-kicker"><span data-zh="期末至少要考" data-en="You need on the final">期末至少要考</span><span id="final-target-tag" class="tag tag-brand"></span></div>
+                <div class="score-hero">
+                  <span class="score-num" id="final-need-num">–</span>
+                  <span class="score-denom">%</span>
+                </div>
+                <div class="advice-box" id="final-advice"></div>
+                <table class="pl-table" id="final-table" aria-label="Needed final score per letter"></table>
+              </div>
+            </div>
+          </div>
+
+          <!-- DDL board -->
+          <div class="wb-panel" id="panel-ddl">
+            <div class="wb-left pl-pad">
+              <div class="pl-countdown" id="ddl-countdown"></div>
+              <form class="pl-form" id="ddl-form" autocomplete="off">
+                <div class="pl-fields">
+                  <label class="pl-field pl-span-2"><span data-zh="事项" data-en="What">事项</span><input class="pl-input" type="text" id="ddl-title" maxlength="60" required data-ph-zh="例如：Chem Lab report" data-ph-en="e.g. Chem lab report" placeholder="例如：Chem Lab report"></label>
+                  <label class="pl-field"><span data-zh="课程" data-en="Course">课程</span><select class="pl-input" id="ddl-course"></select></label>
+                  <label class="pl-field"><span data-zh="类型" data-en="Type">类型</span><select class="pl-input" id="ddl-type"></select></label>
+                  <label class="pl-field"><span data-zh="日期" data-en="Date">日期</span><input class="pl-input" type="date" id="ddl-date" required></label>
+                  <label class="pl-field"><span data-zh="时间（可不填）" data-en="Time (optional)">时间（可不填）</span><input class="pl-input" type="time" id="ddl-time"></label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" data-zh="+ 添加到我的 DDL" data-en="+ Add to my list">+ 添加到我的 DDL</button>
+              </form>
+              <div class="pl-list-head">
+                <span class="lib-label" data-zh="我的 DDL" data-en="My deadlines">我的 DDL</span>
+                <label class="aside-toggle pl-inline"><input type="checkbox" id="ddl-show-done"><span data-zh="显示已完成和已过期" data-en="Show done & past">显示已完成和已过期</span></label>
+              </div>
+              <ul class="pl-list" id="ddl-list"></ul>
+            </div>
+            <div class="wb-right">
+              <div>
+                <div class="score-kicker"><span data-zh="公共考试和作业" data-en="Shared exams & deadlines">公共考试和作业</span><span id="ddl-public-tag" class="tag tag-neutral"></span></div>
+                <p class="pl-sub" data-zh="由课代表提交、管理员审核后显示。选你上的课，只看这些课的公共 DDL；不选就显示全部。" data-en="Submitted by class reps and checked by admins. Pick your courses to see only theirs; pick none to see all.">由课代表提交、管理员审核后显示。选你上的课，只看这些课的公共 DDL；不选就显示全部。</p>
+                <div class="chip-row pl-chips" id="ddl-subs"></div>
+                <a class="btn btn-secondary btn-sm" id="ddl-form-btn" target="_blank" rel="noopener" hidden data-zh="课代表：提交公共 DDL ↗" data-en="Class reps: submit a deadline ↗">课代表：提交公共 DDL ↗</a>
+              </div>
+              <div class="wb-actions pl-actions-wrap">
+                <button type="button" class="btn btn-primary btn-sm" id="ddl-ics-btn" data-zh="导出到手机日历 (.ics)" data-en="Export to calendar (.ics)">导出到手机日历 (.ics)</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="ddl-export-btn" data-zh="备份" data-en="Back up">备份</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="ddl-import-btn" data-zh="导入备份" data-en="Restore">导入备份</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mistake log -->
+          <div class="wb-panel" id="panel-mistakes">
+            <div class="wb-left pl-pad">
+              <form class="pl-form" id="mk-form" autocomplete="off">
+                <div class="pl-fields">
+                  <label class="pl-field"><span data-zh="课程" data-en="Course">课程</span><select class="pl-input" id="mk-course"></select></label>
+                  <label class="pl-field"><span data-zh="Unit" data-en="Unit">Unit</span><select class="pl-input" id="mk-unit"></select></label>
+                  <label class="pl-field"><span data-zh="错因" data-en="Why it went wrong">错因</span><select class="pl-input" id="mk-reason"></select></label>
+                  <label class="pl-field"><span data-zh="题号或链接（可不填）" data-en="Question no. or link (optional)">题号或链接（可不填）</span><input class="pl-input" type="text" id="mk-ref" maxlength="200"></label>
+                  <label class="pl-field pl-span-2"><span data-zh="一句话复盘：正确做法是什么？" data-en="One-line fix: what is the right way?">一句话复盘：正确做法是什么？</span><textarea class="pl-input" id="mk-note" rows="2" maxlength="300" required></textarea></label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" data-zh="+ 记一道错题" data-en="+ Log a mistake">+ 记一道错题</button>
+              </form>
+              <div class="pl-list-head">
+                <div class="segmented seg-sm" id="mk-view" role="tablist" aria-label="Mistake view">
+                  <button type="button" class="active" data-mk-view="due" data-zh="今天要复习" data-en="Due today">今天要复习</button>
+                  <button type="button" data-mk-view="all" data-zh="全部" data-en="All">全部</button>
+                  <button type="button" data-mk-view="done" data-zh="已掌握" data-en="Mastered">已掌握</button>
+                </div>
+              </div>
+              <ul class="pl-list" id="mk-list"></ul>
+            </div>
+            <div class="wb-right">
+              <div>
+                <div class="score-kicker"><span data-zh="今天要复习" data-en="Due today">今天要复习</span><span id="mk-total-tag" class="tag tag-neutral"></span></div>
+                <div class="score-hero">
+                  <span class="score-num" id="mk-due-num">0</span>
+                  <span class="score-denom" data-zh="道" data-en="due">道</span>
+                </div>
+                <div class="advice-box" id="mk-advice"></div>
+                <p class="pl-sub" data-zh="复习节奏：记下后第 1、3、7 天各复习一次，三次都会了就算掌握。点「还不会」会从头再来。错题只存在你自己的浏览器里，换设备前记得备份。" data-en="Review on day 1, 3 and 7 after logging. Three good reviews = mastered. “Still stuck” restarts the cycle. Mistakes stay in this browser only, so back up before switching devices.">复习节奏：记下后第 1、3、7 天各复习一次，三次都会了就算掌握。点「还不会」会从头再来。错题只存在你自己的浏览器里，换设备前记得备份。</p>
+              </div>
+              <div class="wb-actions pl-actions-wrap">
+                <button type="button" class="btn btn-ghost btn-sm" id="mk-export-btn" data-zh="备份" data-en="Back up">备份</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="mk-import-btn" data-zh="导入备份" data-en="Restore">导入备份</button>
               </div>
             </div>
           </div>
@@ -300,8 +421,12 @@
   <script src="assets/pocketbase.umd.js"></script>
   <script src="assets/openph-api.js"></script>
   <script src="assets/data.js"></script>
+  <script src="assets/study-data.js"></script>
+  <script src="assets/planner.js"></script>
   <script src="assets/app.js"></script>
   <script src="assets/viewer.js"></script>
+  <script src="assets/tools-ddl.js"></script>
+  <script src="assets/tools-mistakes.js"></script>
   <script src="assets/tools.js"></script>
 </body>
 </html>

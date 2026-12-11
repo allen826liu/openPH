@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>学习资料 — OpenPH</title>
+  <title data-zh="学习资料 — OpenPH" data-en="Study Hub — OpenPH">学习资料 — OpenPH</title>
   <meta name="description" content="PH 学生整理的 IB / AP / A-Level 讲义和国内可直连的学习资料。">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/library.css">
   <link rel="stylesheet" href="assets/platform.css">
+  <link rel="stylesheet" href="assets/planner.css">
 </head>
 <body data-page="study" data-default-lang="zh">
 
@@ -64,10 +65,18 @@
         <div>
           <h1 data-zh="学习资料" data-en="Study Hub">学习资料</h1>
         </div>
+        <div class="segmented seg-lg study-views" id="study-view-tabs" role="tablist" aria-label="View">
+          <button type="button" class="active" data-view="roadmap" data-zh="课程路线图" data-en="Course roadmap">课程路线图</button>
+          <button type="button" data-view="library" data-zh="资料库" data-en="Library">资料库</button>
+          <button type="button" data-view="sheets" data-zh="速查卡" data-en="Cheat sheets">速查卡</button>
+        </div>
       </section>
 
       <div class="lib-layout">
         <div class="lib-main">
+          <div id="study-roadmap" data-view-pane="roadmap"></div>
+          <div id="study-sheets" data-view-pane="sheets" hidden></div>
+          <div data-view-pane="library" hidden>
           <div class="filter-step">
             <div class="step-label"><span class="step-num">1</span><span data-zh="课程体系" data-en="Curriculum">课程体系</span></div>
             <div class="segmented seg-lg" id="study-curr-tabs" role="tablist" aria-label="Curriculum">
@@ -100,6 +109,7 @@
           </div>
 
           <div id="study-list"></div>
+          </div>
         </div>
 
         <aside class="lib-aside" aria-label="My shelf">
@@ -110,10 +120,19 @@
               <input type="checkbox" id="study-saved-only">
               <span data-zh="列表里只看收藏" data-en="Show only bookmarks">列表里只看收藏</span>
             </label>
+            <label class="aside-toggle">
+              <input type="checkbox" id="study-teacher-only">
+              <span data-zh="只看老师推荐" data-en="Teacher picks only">只看老师推荐</span>
+            </label>
+          </section>
+          <section class="aside-block" id="study-oh" hidden>
+            <div class="aside-label" data-zh="老师答疑时间" data-en="Teacher office hours">老师答疑时间</div>
+            <ul class="pl-oh" id="study-oh-list"></ul>
           </section>
           <section class="aside-block">
             <h2 class="aside-title" data-zh="有好资料？" data-en="Know a great resource?">有好资料？</h2>
             <p class="aside-text" data-zh="讲义、真题、外链都可以，校内认证账号直接上架，其他账号审核后上架。" data-en="Notes, past papers and links are all welcome. Verified PH accounts go live right away; other accounts are reviewed first.">讲义、真题、外链都可以，校内认证账号直接上架，其他账号审核后上架。</p>
+            <p class="aside-text" id="res-closed-note" hidden data-zh="提交入口还在准备，开放后会放在这里。" data-en="Submissions aren't open yet; the link will appear here.">提交入口还在准备，开放后会放在这里。</p>
             <a class="btn btn-primary btn-sm aside-cta" id="btn-submit-resource" href="upload.html" data-zh="+ 投稿" data-en="+ Submit">+ 投稿</a>
           </section>
         </aside>
@@ -159,8 +178,11 @@
   <script src="assets/pocketbase.umd.js"></script>
   <script src="assets/openph-api.js"></script>
   <script src="assets/data.js"></script>
+  <script src="assets/study-data.js"></script>
+  <script src="assets/planner.js"></script>
   <script src="assets/app.js"></script>
   <script src="assets/viewer.js"></script>
+  <script src="assets/study-plan.js"></script>
   <script src="assets/study.js"></script>
 </body>
 </html>

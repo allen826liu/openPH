@@ -14,6 +14,12 @@
   let activeDrawerId = null;
   let pendingOpenId = null;
 
+  let teacherListenerBound = false;
+
+  function teacherOnly() {
+    return Boolean(window.OpenPHStudyPlan && window.OpenPHStudyPlan.isTeacherOnly());
+  }
+
   // Approved resources from the backend, normalised to the same shape as data.js entries.
   let backendRes = [];
   const htmlCache = new Map();
@@ -98,6 +104,7 @@
       if (typeFilter === "internal" && r.sourceType !== "internal") return false;
       if (typeFilter === "external" && r.sourceType !== "external") return false;
       if (savedOnly && !bookmarks.includes(r.id)) return false;
+      if (teacherOnly() && !r.teacherTag) return false;
       return matchesQuery(r);
     });
   }
@@ -159,6 +166,7 @@
           <span class="mini-cover study-cover" style="${window.OpenPH.coverStyle(r.id)}" aria-hidden="true">${esc(r.glyph)}</span>
           <h3 class="study-card-title">${esc(copy.title)}</h3>
         </div>
+        ${r.teacherTag ? `<span class="tag pl-teacher">${r.teacherTag.type === "preclass" ? t("老师指定 · 课前必看", "Teacher: watch before class") : t("老师推荐", "Teacher pick")}${r.teacherTag.teacher ? ` · ${window.OpenPHPlanner.esc(r.teacherTag.teacher)}` : ""}</span>` : ""}
         <p class="study-card-note">${esc(copy.note)}</p>
         <div class="study-card-foot">
           <div class="study-card-meta">
@@ -187,7 +195,7 @@
     if (!filtered.length) {
       listEl.innerHTML = `
         <div class="lib-empty">
-          <p>${savedOnly ? t("收藏里还没有符合条件的资料。", "No bookmarks match these filters.") : t("这一格书架暂时是空的，换个体系或学科试试。", "Nothing on this shelf yet — try another curriculum or subject.")}</p>
+          <p>${savedOnly ? t("收藏里还没有符合条件的资料。", "No bookmarks match these filters.") : teacherOnly() ? t("还没有老师推荐的资料。老师可以通过投稿表单推荐。", "No teacher picks yet. Teachers can recommend through the submission form.") : t("这一格书架暂时是空的，换个体系或学科试试。", "Nothing on this shelf yet — try another curriculum or subject.")}</p>
           <button type="button" class="btn btn-ghost btn-sm" data-clear-filters>${t("清空筛选", "Clear filters")}</button>
         </div>`;
     } else if (currFilter === "all") {
@@ -250,6 +258,8 @@
 
   function clearFilters() {
     currFilter = "all"; subjFilter = "all"; typeFilter = "all"; savedOnly = false; query = "";
+    const teacherBox = document.getElementById("study-teacher-only");
+    if (teacherBox && teacherBox.checked) { teacherBox.checked = false; teacherBox.dispatchEvent(new Event("change")); }
     const input = document.getElementById("study-search-input");
     if (input) input.value = "";
     document.querySelectorAll("#study-curr-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.curr === "all"));
@@ -402,10 +412,19 @@
         submitBtn.rel = "noopener";
       } else {
         submitBtn.hidden = true;
+        const closed = document.getElementById("res-closed-note");
+        if (closed) closed.hidden = false;
       }
     }
 
+    if (window.OpenPHStudyPlan) window.OpenPHStudyPlan.initPlan();
+    if (!teacherListenerBound) {
+      teacherListenerBound = true;
+      document.addEventListener("openph:teacher-filter", () => { if (document.getElementById("study-list")) renderList(); });
+    }
+
     window.OpenPH.setActiveRender(() => {
+      if (window.OpenPHStudyPlan) window.OpenPHStudyPlan.renderPlan();
       renderAll();
       if (activeDrawerId && window.OpenPHViewer && window.OpenPHViewer.isOpen()) openDrawer(activeDrawerId, { rerender: true });
     });
