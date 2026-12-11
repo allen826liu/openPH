@@ -20,5 +20,16 @@ onBootstrap((e) => {
   s.meta.appURL = env("OPENPH_APP_URL", "http://127.0.0.1:8090")
   s.rateLimits.enabled = env("OPENPH_RATE_LIMIT", "on") !== "off"
 
+  // 放在 Caddy 后面时，所有请求都来自 127.0.0.1；信任代理头才能按真实 IP 限流。
+  // Caddy 会丢掉客户端自带的 X-Forwarded-For，自己写入真实 IP，所以取最右边那个。
+  const proxyHeader = env("OPENPH_TRUSTED_PROXY_HEADER", "")
+  s.trustedProxy.headers = proxyHeader ? [proxyHeader] : []
+  s.trustedProxy.useLeftmostIP = false
+
+  // 自动备份（整个 pb_data 打包成 zip，放在 pb_data/backups）。例："0 3 * * *" = 每天 3 点。
+  const backupCron = env("OPENPH_BACKUP_CRON", "")
+  s.backups.cron = backupCron
+  s.backups.cronMaxKeep = parseInt(env("OPENPH_BACKUP_KEEP", "7"), 10)
+
   $app.save(s)
 })

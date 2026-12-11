@@ -5,7 +5,8 @@
 
 /* Launch switches — flip these when each piece is real, not a local mock. */
 window.OPENPH_CONFIG = {
-  // Email-code sign-in is only simulated in localStorage; hide it until a real backend exists.
+  // Accounts / uploads need the PocketBase backend. Keep false until it runs on openph.cn.
+  // To test before launch: localStorage.setItem("openph_auth_preview", "1") then reload.
   authEnabled: false,
   // Clubs page shows a "coming soon" empty state until club data arrives.
   clubsEnabled: true,
@@ -13,6 +14,9 @@ window.OPENPH_CONFIG = {
   submitResourceUrl: "",
   submitWishUrl: ""
 };
+try {
+  if (localStorage.getItem("openph_auth_preview") === "1") window.OPENPH_CONFIG.authEnabled = true;
+} catch (e) { /* storage blocked */ }
 
 window.OPENPH_DATA = {
   tools: [

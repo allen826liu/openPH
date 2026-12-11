@@ -28,3 +28,9 @@
 - 处理：保留本分支的 upload.html 链接和居中阅读窗口，丢掉 main 上只在本地生效的投稿弹窗和抽屉；「+ 投稿」跟随 `authEnabled`（关着就跳 `submitResourceUrl`，没配就隐藏）。`authEnabled: false` 时登录按钮也被 #3 的 CSS 隐藏，所以 #1 合进 main 后线上不会露出连不上的登录。
 - 验证：`bash backend/tests/run.sh` 57/57；静态预览学习页正常，登录按钮和投稿按钮都隐藏，唯一报错是没起后端时请求 8090 失败（预期内）。
 - 还剩：后端上线后把 `data.js` 里 `authEnabled` 改成 true；Impact 页「目前没有账号系统」那句到时要改；关着登录时 upload/me/review 页仍可直接输网址打开。
+
+## 2026-12-11 · 后端上线准备（openph.cn）
+- 合并 main（Eason 的 #3–#6，含推 main 自动部署到 openph.cn）进 platform-phase1，无冲突；保留 `authEnabled: false`，加了 `localStorage.openph_auth_preview = "1"` 的预览开关，上线前可在 openph.cn 上先测登录。
+- 后端：`settings.pb.js` 读 `OPENPH_TRUSTED_PROXY_HEADER`（Caddy 后按真实 IP 限流，已实测：开了按 IP 分开计数，不开全站共用）和 `OPENPH_BACKUP_CRON/KEEP`（每天自动备份 pb_data，留 7 份）；`npm test` 57/57。
+- 新增 `deploy/openph-pb.service`（草稿，等 Eason 审后用 root 安装）、`deploy/backend.env.example`（校内域名 shphschool.com，SMTP 走 465）；`deploy/openph.caddy` 加 `/api/*` 反代 127.0.0.1:8090、请求体 25MB、CSP img-src 加 blob:，服务器 `caddy adapt` 通过。管理后台 `/_/` 不公开，用 SSH 隧道。
+- 还剩：Eason 装服务和 sudo 权限 → 上传后端到 ~/openph-backend、写 .env → 邮件推送 DNS 记录 → 线上实测 → authEnabled 改 true。
