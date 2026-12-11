@@ -139,7 +139,7 @@
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
   // A copy of the real heading that keeps its look outside .page-head
-  function headingGhost(h1) {
+  function headingGhost(h1, H) {
     const ghost = h1.cloneNode(true);
     const copy = (from, to) => {
       const cs = getComputedStyle(from);
@@ -149,13 +149,70 @@
     };
     copy(h1, ghost);
     ghost.removeAttribute("id");
-    ghost.style.margin = "0";
-    ghost.style.whiteSpace = "nowrap";
     ghost.className = "bk-ghost";
+    ghost.style.cssText += `;margin:0;white-space:nowrap;left:${H.left}px;top:${H.top}px;width:${H.width}px`;
     return ghost;
   }
 
-  // Rise the section in: one block after another, the heading's block only fades (it sits under the ghost)
+  /* The first screen of the new page as a printed sketch, in viewport coordinates: boxes, borders and
+     colour blocks as they are, every line of text as a bar in its own colour. The heading is left out
+     (it is printed for real by headingGhost). */
+  function sketchPage(skip) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const frag = document.createDocumentFragment();
+    const range = document.createRange();
+    let count = 0;
+    const clear = (c) => !c || c === "transparent" || /^rgba\(.*,\s*0\)$/.test(c);
+    const visible = (b) => b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < vh && b.right > 0 && b.left < vw;
+    const put = (b, css) => {
+      if (count++ > 900) return;
+      const d = document.createElement("div");
+      d.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;${css}`;
+      frag.appendChild(d);
+    };
+    const side = (cs, k) => {
+      const wd = parseFloat(cs[`border${k}Width`]);
+      return wd > 0 && cs[`border${k}Style`] !== "none" && !clear(cs[`border${k}Color`])
+        ? `border-${k.toLowerCase()}:${wd}px ${cs[`border${k}Style`]} ${cs[`border${k}Color`]};` : "";
+    };
+    const walk = (el) => {
+      if (count > 900 || el === skip || el.classList?.contains("bk-open")) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") return;
+      // main and the footer are only hidden for the duration of the animation
+      if (+cs.opacity < 0.05 && el.tagName !== "MAIN" && !el.classList.contains("site-footer")) return;
+      const b = el.getBoundingClientRect();
+      if (b.top >= vh) return;
+      if (visible(b) && el !== document.body) {
+        const tag = el.tagName;
+        if (tag === "IMG" || tag === "svg" || tag === "CANVAS" || tag === "VIDEO" || tag === "IFRAME") {
+          put(b, `background:${cs.color};opacity:0.16;border-radius:${cs.borderRadius};`);
+          return;
+        }
+        const borders = side(cs, "Top") + side(cs, "Right") + side(cs, "Bottom") + side(cs, "Left");
+        const bg = clear(cs.backgroundColor) ? "" : `background-color:${cs.backgroundColor};`;
+        const img = /gradient/.test(cs.backgroundImage) ? `background-image:${cs.backgroundImage};` : "";
+        const shadow = cs.boxShadow !== "none" ? `box-shadow:${cs.boxShadow};` : "";
+        if (borders || bg || img || shadow) put(b, `${borders}${bg}${img}${shadow}border-radius:${cs.borderRadius};`);
+      }
+      for (const node of el.childNodes) {
+        if (node.nodeType === 1) walk(node);
+        else if (node.nodeType === 3 && node.data.trim()) {
+          range.selectNodeContents(node);
+          for (const line of range.getClientRects()) {
+            if (!visible(line)) continue;
+            const t = Math.min(Math.max(line.height * 0.46, 3), 22);
+            put({ left: line.left, top: line.top + (line.height - t) / 2, width: line.width, height: t },
+              `background:${cs.color};opacity:0.28;border-radius:${t / 2}px;`);
+          }
+        }
+      }
+    };
+    walk(document.body);
+    return frag;
+  }
+
+  // Bring the section in where the sketch was: each block fades in place, one after another
   function revealSection(main, h1) {
     const vh = window.innerHeight;
     const blocks = [...main.querySelectorAll(".wrap > *")]
@@ -163,11 +220,12 @@
       .filter((el) => { const b = el.getBoundingClientRect(); return b.height > 0 && b.top < vh; });
     blocks.forEach((el, i) => {
       const isHead = h1 && el.contains(h1);
-      el.animate([
-        { opacity: 0, transform: isHead ? "none" : "translateY(18px)" },
-        { opacity: 1, transform: "none" }
-      ], { duration: isHead ? 300 : 520, delay: isHead ? 0 : 90 + i * 70, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+      el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: isHead ? 260 : 420, delay: isHead ? 0 : 60 + i * 60,
+        easing: "cubic-bezier(0.33, 0, 0.2, 1)", fill: "backwards"
+      });
     });
+    return 60 + blocks.length * 60 + 420;
   }
 
   function openBook(cover, href) {
@@ -228,37 +286,49 @@
       opening = false;
     };
     // Never leave the overlay covering the page, whatever happens to the animations or the network
-    setTimeout(finish, OPEN_MS + 4000);
+    setTimeout(finish, OPEN_MS + 4500);
 
     // Load the section straight away; it stays hidden (bk-holding) until the reveal
     const loaded = window.OpenPH.navigateTo(href, true).then(() => {
-      // navigateTo scrolls to the top smoothly; jump there now so the heading is measured where it ends up
+      // navigateTo scrolls to the top smoothly; jump there now so the page is measured where it ends up
       window.scrollTo({ top: 0, behavior: "instant" });
       const h1 = document.querySelector("main .page-head h1");
       const H = h1 && h1.getBoundingClientRect();
-      if (!H || H.bottom < 0 || H.top > vh) return null;
-      // Inverse of the final zoom: where on the unzoomed spread the heading has to be printed
-      const ghost = headingGhost(h1);
-      const qx = ox + (H.left - (r.left - w + ox) - dx) / s;
-      const qy = oy + (H.top - (r.top + oy) - dy) / s;
-      ghost.style.cssText += `;left:${qx}px;top:${qy}px;width:${H.width}px;transform:scale(${1 / s})`;
-      root.appendChild(ghost);
-      // Show it once the cover has swung clear of the right page
-      const delay = Math.max(0, 330 - (performance.now() - t0));
-      return ghost.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay, easing: "ease-out", fill: "both" })
-        .finished.then(() => h1);
+      // Two layers covering the viewport, placed by the inverse of the final zoom so that their contents
+      // land exactly on the real page: the sketch (fades into the page) and the heading (stays until the end)
+      const qx = ox + (-(r.left - w + ox) - dx) / s;
+      const qy = oy + (-(r.top + oy) - dy) / s;
+      const layer = (cls) => {
+        const el = document.createElement("div");
+        el.className = `bk-print ${cls}`;
+        el.style.cssText = `left:${qx}px;top:${qy}px;width:${vw}px;height:${vh}px;transform:scale(${1 / s})`;
+        root.appendChild(el);
+        return el;
+      };
+      const sketch = layer("bk-sketch");
+      sketch.appendChild(sketchPage(h1));
+      const ink = layer("bk-ink");
+      if (H && H.bottom > 0 && H.top < vh) ink.appendChild(headingGhost(h1, H));
+      // Print them once the cover has swung clear of the right page
+      const delay = Math.max(0, 360 - (performance.now() - t0));
+      const show = (el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, easing: "ease-out", fill: "both" }).finished;
+      return Promise.all([show(sketch), show(ink)]).then(() => ({ h1, sketch }));
     });
 
-    Promise.all([zoomed, loaded]).then(async ([, h1]) => {
+    Promise.all([zoomed, loaded]).then(async ([, { h1, sketch }]) => {
       if (done) return;
       const main = document.querySelector("main");
       main.classList.remove("page-entering", "page-leaving");
       html.classList.remove("bk-holding");
-      revealSection(main, h1);
-      // Paper and fill fade; the ghost heading stays until the real one is fully in place underneath
-      await root.querySelector(".bk-spread").animate([{ opacity: 1 }, { opacity: 0 }],
-        { duration: 340, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).finished;
-      await wait(20);
+      const revealMs = revealSection(main, h1);
+      const fade = (el, duration) => el.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).finished;
+      // Paper goes first, then the sketch dissolves into the real text underneath it
+      await Promise.all([
+        fade(root.querySelector(".bk-spread"), 300),
+        fade(sketch, Math.min(revealMs, 700)),
+        wait(Math.min(revealMs, 700))
+      ]);
       finish();
     }).catch(finish);
   }

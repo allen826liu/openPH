@@ -1457,13 +1457,15 @@ html:not([lang="zh-CN"]) .cover-en { visibility: hidden; }
   opacity: 0;
 }
 .bk-spread { position: absolute; inset: 0; perspective: 2000px; }
-/* The section's heading, printed on the right page; lands exactly on the real heading */
-.bk-ghost {
+/* The new page printed on the spread: a viewport-sized layer, scaled down by the inverse of the zoom */
+.bk-print {
   position: absolute;
-  margin: 0;
   transform-origin: 0 0;
+  overflow: hidden;
   opacity: 0;
 }
+.bk-print > div { position: absolute; box-sizing: border-box; }
+.bk-ghost { position: absolute; }
 /* While a book opens: the page underneath fades out and stays hidden until the reveal */
 html.bk-holding main,
 html.bk-holding .site-footer {
