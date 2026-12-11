@@ -1,0 +1,50 @@
+name: Deploy to openph.cn
+
+# 推送 main 后自动部署：把 web/ 和 deploy/ 同步到服务器 /opt/openph-site，
+# 再让服务器套用 deploy/openph.caddy。说明见 DEPLOY.md。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'deploy/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-openph-cn
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_USER: openph-deploy
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.OPENPH_DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p 22 -H "${{ secrets.ECS_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sync web/ and deploy/
+        run: |
+          rsync -az --delete --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=15" \
+            web deploy "$DEPLOY_USER@${{ secrets.ECS_HOST }}:"
+
+      - name: Apply Caddy config
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+            "$DEPLOY_USER@${{ secrets.ECS_HOST }}" apply-caddy
+
+      - name: Verify https://openph.cn/
+        run: |
+          for i in $(seq 1 6); do
+            if curl -sfI --max-time 10 https://openph.cn/ | head -n 1; then exit 0; fi
+            echo "waiting ($i/6)..."; sleep 10
+          done
+          exit 1
