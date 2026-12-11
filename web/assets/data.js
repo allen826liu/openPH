@@ -5,10 +5,9 @@
 
 /* Launch switches — flip these when each piece is real, not a local mock. */
 window.OPENPH_CONFIG = {
-  // Accounts / uploads need the PocketBase backend. Keep false until it runs on openph.cn.
-  // To test before launch (works on a phone too): open any page with ?auth_preview=1 once;
-  // this browser keeps login on until ?auth_preview=0. Other visitors are unaffected.
-  authEnabled: false,
+  // Accounts / uploads use the PocketBase backend at /api (see DEPLOY.md「后端」).
+  // Set to false to hide login again; ?auth_preview=1 then re-enables it for one browser.
+  authEnabled: true,
   // Clubs page shows a "coming soon" empty state until club data arrives.
   clubsEnabled: true,
   // External form links (腾讯问卷 / 飞书表单). Empty = the submit button stays hidden.
