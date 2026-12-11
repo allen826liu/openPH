@@ -61,6 +61,12 @@ ssh -N -L 8090:127.0.0.1:8090 -i ~/.ssh/openph_cn openph-deploy@47.76.156.205
 
 把某人设成审核员：后台 → users → 找到他 → `role` 改成 `moderator`。
 
+### 使用统计
+
+- 前端用 `OpenPH.track("前缀:名字")` 记匿名事件（`web/assets/app.js`），后端 `backend/pb_hooks/stats.pb.js` 收进 `stats_daily`（每天每个事件的次数，长期保留）和 `stats_visitors`（访客编号哈希，35 天后自动删）。不存 IP、不记输入内容、不关联账号。
+- 审核员登录后在账号菜单里点「使用统计」（`/stats.html`）。没有审核员账号就先在 PocketBase 后台把自己的 `role` 改成 `moderator`。
+- 加新功能的统计：给区域加 `data-track-use="tool:xxx"`（第一次操作记一次），或给按钮加 `data-track="tool:xxx.copy"`（每点一次记一次）；事件名前缀只能是 page / tool / study / res / search / auth / upload / board / material，名字只用小写字母、数字和 `. _ -`。再在 `web/assets/stats.js` 的 `LABELS` 里加中文名。
+
 ## 改 Caddy 配置
 
 直接改 [`deploy/openph.caddy`](deploy/openph.caddy)，然后走 PR 合并。服务器上的 `openph-caddy-apply` 会：

@@ -452,6 +452,52 @@ await test("不能删除别人的账号", async () => {
   await fails(bob.pb.collection("users").delete(alice.user.id), [403, 404])
 })
 
+section("使用统计")
+const ev = (k, v) => fetch(`${PB_URL}/api/openph/e`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k, v }) })
+const statsOf = (pb, days) => pb.send("/api/openph/stats", { query: { days: days || 7 } })
+const visA = "a".repeat(32), visB = "b".repeat(32)
+await test("合法事件返回 204", async () => {
+  eq((await ev("page:home", visA)).status, 204)
+  eq((await ev("page:home", visA)).status, 204)
+  eq((await ev("page:home", visB)).status, 204)
+  eq((await ev("tool:gpa", visA)).status, 204)
+})
+await test("不合法的事件名 / 访客编号：同样 204，但不记录", async () => {
+  for (const [k, v] of [["evil:x", visA], ["page:../x", visA], ["page:HOME", visA], ["page:" + "x".repeat(60), visA], ["page:junk", "short"], ["page:junk2", ""]]) {
+    eq((await ev(k, v)).status, 204, k)
+  }
+  const bad = await fetch(`${PB_URL}/api/openph/e`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "not json" })
+  assert(bad.status === 204 || bad.status === 400, `非 JSON 返回 ${bad.status}`)
+})
+await test("未登录 / 普通用户不能看统计（403）", async () => {
+  await fails(statsOf(newClient()), 403)
+  await fails(statsOf(alice.pb), 403)
+})
+await test("统计表不能通过集合接口读写", async () => {
+  for (const c of ["stats_daily", "stats_visitors"]) {
+    await fails(newClient().collection(c).getList(1, 1), [403, 404])
+    await fails(alice.pb.collection(c).getList(1, 1), [403, 404])
+    await fails(alice.pb.collection(c).create({ day: "2026-01-01", key: "page:home", hits: 999 }), [400, 403, 404])
+  }
+})
+await test("审核员能看：次数和人数分开算，坏事件没进来", async () => {
+  const r = await statsOf(mod.pb, 7)
+  const home = r.events.find((e) => e.key === "page:home")
+  eq(home.hits, 3, "page:home 次数")
+  eq(home.users, 2, "page:home 人数")
+  eq(r.events.find((e) => e.key === "tool:gpa").users, 1, "tool:gpa 人数")
+  eq(r.users, 2, "总人数")
+  assert(!r.events.some((e) => /evil|junk|\.\./.test(e.key)), "坏事件被记录了：" + JSON.stringify(r.events))
+  eq(r.daily.length, 1)
+  eq(r.daily[0].views, 3, "当天页面浏览")
+  eq(r.daily[0].users, 2)
+})
+await test("days 参数被夹在 1..35", async () => {
+  eq((await statsOf(mod.pb, 999)).days, 35)
+  eq((await statsOf(mod.pb, "abc")).days, 7)
+  eq((await statsOf(mod.pb, 1)).days, 1)
+})
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (共 ${results.length} 项)`)

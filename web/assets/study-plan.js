@@ -76,7 +76,7 @@
     return `
       <li class="pl-res">
         <div class="pl-res-main">
-          ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text(r.title, lang))} ↗</a>` : `<span>${esc(text(r.title, lang))}</span>`}
+          ${url ? `<a href="${esc(url)}" data-track="res:open" target="_blank" rel="noopener noreferrer">${esc(text(r.title, lang))} ↗</a>` : `<span>${esc(text(r.title, lang))}</span>`}
           <div class="pl-res-tags">
             <span class="tag tag-neutral">${t(kind[0], kind[1])}</span>
             <span class="tag pl-cn pl-cn-${cn[2]}">${t(cn[0], cn[1])}</span>
@@ -394,6 +394,7 @@
         state.indexOpen = false;
         document.documentElement.classList.remove("pl-index-open");
         P.save(COURSE_KEY, state.course);
+        window.OpenPH.track("study:course." + state.course);
         renderRoadmap();
         const btn = roadmap.querySelector("[data-index-toggle]");
         if (btn) btn.focus();

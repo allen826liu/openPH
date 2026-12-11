@@ -160,7 +160,7 @@
     if (r.sourceType === "internal") {
       primaryAction = `<button type="button" class="btn btn-primary btn-xs" data-read-res="${esc(r.id)}">${t("站内阅读", "Read guide")}</button>`;
     } else {
-      primaryAction = `<a class="btn btn-secondary btn-xs" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer"${r.backend ? ` data-view-res="${esc(r.id)}"` : ""}>${t("前往外链 ↗", "Open link ↗")}</a>`;
+      primaryAction = `<a class="btn btn-secondary btn-xs" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer" data-track="res:open"${r.backend ? ` data-view-res="${esc(r.id)}"` : ""}>${t("前往外链 ↗", "Open link ↗")}</a>`;
     }
     return `
       <article class="study-card">

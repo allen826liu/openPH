@@ -102,7 +102,7 @@
     }).join("");
 
     listEl.querySelectorAll("[data-vote]").forEach((btn) => {
-      btn.addEventListener("click", () => window.OpenPH.toggleVote(btn.dataset.vote));
+      btn.addEventListener("click", () => { if (window.OpenPH.toggleVote(btn.dataset.vote) && window.OpenPH.state.votes[btn.dataset.vote]) window.OpenPH.track("board:vote"); });
     });
     listEl.querySelectorAll("[data-upgrade-auth]").forEach((btn) => {
       btn.addEventListener("click", () => window.OpenPH.openAuthModal());
