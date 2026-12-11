@@ -22,19 +22,19 @@ window.OPENPH_DATA = {
       tone: "green",
       live: true,
       featured: true,
-      workbenchTab: "ib",
+      workbenchTab: "gpa",
       tags: ["IB", "AP", "GPA", "算分"],
       verifiedUsers: 0,
       nudges: 0,
       zh: {
-        name: "IB / AP / GPA 算分器",
-        desc: "预估总分、AP 容错换算与目标分反推，支持本地自动保存",
+        name: "GPA / 期末保分 / AP / IB 算分器",
+        desc: "GPA 目标反推、期末要考多少才能保住等级、AP 和 IB 估分，只存在自己的浏览器里",
         badge: "已上线 · 直用",
         cta: "立即使用"
       },
       en: {
-        name: "IB / AP / GPA Planner",
-        desc: "Predicted score, AP curve estimator, and target-score advisor",
+        name: "GPA / Final / AP / IB Planner",
+        desc: "GPA target planner, final-exam target, AP and IB estimates — saved only in your browser",
         badge: "Live · Ready",
         cta: "Launch"
       }
@@ -85,24 +85,47 @@ window.OPENPH_DATA = {
       }
     },
     {
-      id: "ee-ia-tracker",
-      glyph: "EE",
+      id: "ddl-board",
+      glyph: "DL",
       tone: "signal",
-      live: false,
-      tags: ["IB", "复习", "校园生活"],
+      live: true,
+      workbenchTab: "ddl",
+      tags: ["复习", "校园生活"],
       verifiedUsers: 0,
       nudges: 0,
       zh: {
-        name: "IA / EE 节点倒计时",
-        desc: "把各科老师邮件里的开题、初稿、终稿 DDL 汇总到一条时间线",
-        badge: "社团开发中",
-        cta: "催更"
+        name: "DDL 看板",
+        desc: "期末倒计时 + 自己的作业和考试清单，按课程订阅公共 DDL，可导出到手机日历",
+        badge: "已上线 · 直用",
+        cta: "打开"
       },
       en: {
-        name: "IA / EE Milestone Tracker",
-        desc: "Consolidate scattered advisor deadlines into one clean timeline",
-        badge: "In Sprint",
-        cta: "Upvote"
+        name: "Deadline Board",
+        desc: "Exam countdown plus your own list; follow shared deadlines by course and export to your calendar",
+        badge: "Live · Ready",
+        cta: "Open"
+      }
+    },
+    {
+      id: "mistake-log",
+      glyph: "错",
+      tone: "indigo",
+      live: true,
+      workbenchTab: "mistakes",
+      tags: ["AP", "复习"],
+      verifiedUsers: 0,
+      nudges: 0,
+      zh: {
+        name: "错题本",
+        desc: "每道错题记一句话，第 1、3、7 天提醒复习，只存在自己的浏览器里",
+        badge: "已上线 · 直用",
+        cta: "打开"
+      },
+      en: {
+        name: "Mistake Log",
+        desc: "One line per mistake, reviewed on day 1, 3 and 7 — saved only in your browser",
+        badge: "Live · Ready",
+        cta: "Open"
       }
     },
     {
@@ -130,21 +153,22 @@ window.OPENPH_DATA = {
       id: "formula-cards",
       glyph: "∫",
       tone: "indigo",
-      live: false,
-      tags: ["AP", "A-Level", "复习"],
+      live: true,
+      href: "study.html?view=sheets",
+      tags: ["AP", "复习"],
       verifiedUsers: 0,
       nudges: 0,
       zh: {
-        name: "AP / A-Level 错题速查卡",
-        desc: "考前 15 分钟高频公式、易错推导与交互式自测闪卡",
-        badge: "高票候选",
-        cta: "催更"
+        name: "公式与易错点速查卡",
+        desc: "按 Unit 整理的公式和常见坑，可以遮住答案自测，也能打印成一页纸",
+        badge: "已上线 · 直用",
+        cta: "打开"
       },
       en: {
-        name: "Formula & Mistake Cards",
-        desc: "15-minute pre-exam formula drills and interactive mistake review",
-        badge: "Top Request",
-        cta: "Upvote"
+        name: "Formula & Pitfall Cards",
+        desc: "Formulas and common traps by unit — hide answers to self-test, or print one page",
+        badge: "Live · Ready",
+        cta: "Open"
       }
     }
   ],
@@ -540,6 +564,44 @@ window.OPENPH_DATA = {
       frqMax: 30,
       mcqWeight: 2 / 3,
       cuts: [0, 36, 51, 66, 78]
+    },
+    // Exam structure only (question counts and section weights from the current College Board
+    // exam descriptions). cuts: null → cutoffs not checked yet, so the tool shows the weighted %
+    // only. frqMax: null → FRQ is entered as a percentage.
+    macro: {
+      name: "AP Macroeconomics",
+      mcqMax: 60,
+      frqMax: null,
+      mcqWeight: 2 / 3,
+      cuts: null
+    },
+    phys1: {
+      name: "AP Physics 1",
+      mcqMax: 40,
+      frqMax: null,
+      mcqWeight: 0.5,
+      cuts: null
+    },
+    stats: {
+      name: "AP Statistics",
+      mcqMax: 40,
+      frqMax: null,
+      mcqWeight: 0.5,
+      cuts: null
+    },
+    bio: {
+      name: "AP Biology",
+      mcqMax: 60,
+      frqMax: null,
+      mcqWeight: 0.5,
+      cuts: null
+    },
+    psych: {
+      name: "AP Psychology",
+      mcqMax: 75,
+      frqMax: null,
+      mcqWeight: 2 / 3,
+      cuts: null
     },
     csa: {
       name: "AP Computer Science A",

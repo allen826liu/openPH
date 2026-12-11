@@ -76,10 +76,32 @@
       </a>`).join("");
   }
 
+  // Countdown strip: next few deadlines (shared + this visitor's own), linking to the DDL board
+  function renderDeadlines() {
+    const el = document.getElementById("home-ddl");
+    const P = window.OpenPHPlanner;
+    if (!el || !P) return;
+    const t = window.OpenPH.t;
+    const lang = window.OpenPH.state.lang;
+    const up = P.upcoming(3);
+    if (!up.length) {
+      el.innerHTML = `<a class="home-ddl-empty" href="tools.html?tool=ddl#workbench">${t("期末倒计时和 DDL 看板：把作业和考试记下来 →", "Exam countdown & deadline board: keep track of what's due →")}</a>`;
+      return;
+    }
+    el.innerHTML = `
+      <a class="home-ddl-head" href="tools.html?tool=ddl#workbench">${t("接下来的 DDL", "Coming up")} →</a>
+      <ul class="home-ddl-list">${up.map((d) => {
+        const days = P.daysUntil(d.date);
+        const name = [d.course ? P.courseName(d.course) : "", P.itemTitle(d, lang)].filter(Boolean).join(" · ");
+        return `<li class="is-${P.urgency(days)}"><b>${days === 0 ? t("今天", "Today") : days}</b><span class="u">${days === 0 ? "" : t("天", days === 1 ? "day" : "days")}</span><span class="n">${P.esc(name)}</span></li>`;
+      }).join("")}</ul>`;
+  }
+
   function initHome() {
     if (!document.getElementById("section-books")) return;
-    window.OpenPH.setActiveRender(renderSections);
-    renderSections();
+    const render = () => { renderSections(); renderDeadlines(); };
+    window.OpenPH.setActiveRender(render);
+    render();
   }
 
   window.OpenPH.registerPage("home", initHome);

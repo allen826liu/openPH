@@ -614,9 +614,10 @@
 
   const PAGE_SCRIPTS = {
     home: "assets/home.js",
-    tools: "assets/tools.js",
+    // A page may need several scripts; they load in order and the last one registers the page.
+    tools: ["assets/tools-ddl.js", "assets/tools-mistakes.js", "assets/tools.js"],
     clubs: "assets/clubs.js",
-    study: "assets/study.js",
+    study: ["assets/study-plan.js", "assets/study.js"],
     board: "assets/board.js"
   };
 
@@ -807,7 +808,7 @@
       else state.lang = document.body.dataset.defaultLang || "zh";
 
       activePageRender = null;
-      await loadScriptOnce(PAGE_SCRIPTS[pageName]);
+      for (const src of [].concat(PAGE_SCRIPTS[pageName] || [])) await loadScriptOnce(src);
       if (pageRegistry[pageName]) pageRegistry[pageName]();
 
       applyLanguage(state.lang, false);
@@ -879,7 +880,8 @@
     "score-planner": 4,
     "schedule-checker": 0,
     "study-quick": 2,
-    "ee-ia-tracker": 1,
+    "ddl-board": 1,
+    "mistake-log": 0,
     "club-fair-map": 5,
     "formula-cards": 3,
     "sec-study": 0,
@@ -959,7 +961,7 @@
 
     // Register already-present page script as loaded
     const curPage = document.body.dataset.page;
-    if (PAGE_SCRIPTS[curPage]) loadedScripts.add(PAGE_SCRIPTS[curPage]);
+    [].concat(PAGE_SCRIPTS[curPage] || []).forEach((src) => loadedScripts.add(src));
     if (pageRegistry[curPage]) pageRegistry[curPage]();
 
     applyLanguage(state.lang, false);
