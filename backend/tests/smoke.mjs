@@ -134,6 +134,11 @@ await test("同一邮箱 10 分钟内第 4 次请求验证码被拒（429）", a
   const err = await fails(pb.collection("users").requestOTP(e), 429)
   assert(/频繁|稍后|分钟/.test(err.message), "应有中文提示：" + err.message)
 })
+await test("验证码计数表 otp_log 对外不可读（未登录、普通用户都不行）", async () => {
+  await fails(newClient().collection("otp_log").getList(1, 1), [403, 404])
+  const { pb } = await login(mail("otplog"))
+  await fails(pb.collection("otp_log").getList(1, 1), [403, 404])
+})
 await test("邮箱格式不对被拒", async () => {
   await fails(newClient().collection("users").requestOTP("not-an-email"), 400)
 })

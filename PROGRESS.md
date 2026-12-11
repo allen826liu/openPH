@@ -34,3 +34,10 @@
 - 后端：`settings.pb.js` 读 `OPENPH_TRUSTED_PROXY_HEADER`（Caddy 后按真实 IP 限流，已实测：开了按 IP 分开计数，不开全站共用）和 `OPENPH_BACKUP_CRON/KEEP`（每天自动备份 pb_data，留 7 份）；`npm test` 57/57。
 - 新增 `deploy/openph-pb.service`（草稿，等 Eason 审后用 root 安装）、`deploy/backend.env.example`（校内域名 shphschool.com，SMTP 走 465）；`deploy/openph.caddy` 加 `/api/*` 反代 127.0.0.1:8090、请求体 25MB、CSP img-src 加 blob:，服务器 `caddy adapt` 通过。管理后台 `/_/` 不公开，用 SSH 隧道。
 - 还剩：Eason 装服务和 sudo 权限 → 上传后端到 ~/openph-backend、写 .env → 邮件推送 DNS 记录 → 线上实测 → authEnabled 改 true。
+
+## 2026-12-11 · 不经过服务器管理员上线后端（分支 claude/openph-mobile-login-qtuq3g）
+- 做了：在 platform-phase1 上合并最新 main（#7–#15），解决 8 个文件冲突（页面头部 CSS/脚本两边都保留；`study.html` 投稿区保留上传页链接 + main 的「入口未开放」提示；`study.js` 保留老师推荐标签 + 转义）。同邮箱发码限制从进程内存改存 `otp_log` 表（新迁移 `1765200004`），重启不清零，每 30 分钟清理旧记录。
+- 部署方式改成不需要 root：后端代码随现有 rsync 一起同步（先复制进 `deploy/backend/`，rsync 命令不变）；`deploy/backend-run.sh` 由 openph-deploy 自己的 crontab 每分钟运行，负责下载校验 PocketBase、启动、代码变了重启、崩溃拉起；`deploy/backend-setup.sh` 一次性安装（写 .env、建后台账号、装 crontab）。删掉了 systemd 草稿 `openph-pb.service` 和 `backend.env.example`。发信先用 QQ/163 邮箱 SMTP（465），不用改 DNS。
+- 前端：`?auth_preview=1` 只对当前浏览器打开登录，手机上也能在线上先测。
+- 验证：`npm test` 58/58（新增 otp_log 不可读）；重启后第 4 次发码仍是 429；浏览器（390px）走通注册→收码→设昵称→各页切换，无报错、无横向滚动；关着登录时学习页与线上一致；本机模拟服务器跑通 setup，看门狗四种情况（首次启动 / 无变化不动 / 新代码重启 / 崩溃拉起）都对。
+- 还剩：合并到 main → 有私钥的电脑上运行一次 backend-setup.sh → `?auth_preview=1` 实测 QQ / 163 / 学校邮箱收码 → `authEnabled` 改 true，Impact 页「目前没有账号系统」那句同时改掉。

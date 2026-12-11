@@ -5,3 +5,6 @@ backend/pb_data/
 backend/config.json
 *.log
 .claude/settings.local.json
+
+# CI 部署时临时复制进来的后端代码
+deploy/backend/

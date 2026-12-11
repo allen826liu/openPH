@@ -60,19 +60,26 @@ module.exports = {
     return new Date(start).toISOString().replace("T", " ")
   },
 
-  // 滑动窗口计数（存在 app store，进程内；重启清零）。返回 true 表示放行并记一次。
-  hit(key, max, windowMs) {
-    const store = $app.store()
-    const now = Date.now()
-    let arr = []
-    try { arr = JSON.parse(store.get(key) || "[]") } catch (_) { arr = [] }
-    arr = arr.filter((t) => now - t < windowMs)
-    if (arr.length >= max) {
-      store.set(key, JSON.stringify(arr))
-      return false
-    }
-    arr.push(now)
-    store.set(key, JSON.stringify(arr))
+  // 同一邮箱的验证码请求计数，存在 otp_log 表里（服务重启不清零）。
+  // 返回 true 表示放行，并记一次；false 表示窗口内已满。
+  OTP_WINDOW_MS: 10 * 60 * 1000,
+  OTP_MAX_PER_WINDOW: 3,
+
+  pbDate(ms) {
+    return new Date(ms).toISOString().replace("T", " ")
+  },
+
+  hitOtp(email) {
+    const since = this.pbDate(Date.now() - this.OTP_WINDOW_MS)
+    const used = $app.countRecords(
+      "otp_log",
+      $dbx.hashExp({ email: email }),
+      $dbx.exp("created > {:since}", { since: since })
+    )
+    if (used >= this.OTP_MAX_PER_WINDOW) return false
+    const rec = new Record($app.findCollectionByNameOrId("otp_log"))
+    rec.set("email", email)
+    $app.save(rec)
     return true
   },
 
