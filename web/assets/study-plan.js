@@ -10,8 +10,38 @@
   const P = window.OpenPHPlanner;
   const esc = P.esc;
   const COURSE_KEY = "openph_v2_roadmap_course";
+  const MINE_KEY = "openph_v2_my_courses";   // starred courses: a list of course ids, kept on this device only
 
-  const state = { course: null, teacherOnly: false, cnOnly: false, sheetCourse: "all", masked: false, revealed: new Set() };
+  const state = { course: null, teacherOnly: false, cnOnly: false, sheetCourse: "all", masked: false, revealed: new Set(), mine: [], indexOpen: false };
+
+  /* Course index: courses grouped by subject area, in the order AP Central uses. A course's group comes
+     from its `subject`; anything not listed falls under "Other". `alias` holds the Chinese names (and common
+     short forms) people type when searching. */
+  const GROUPS = [
+    { id: "science", zh: "科学", en: "Sciences", subjects: ["Physics", "Chemistry", "Biology", "Environmental Science"] },
+    { id: "math", zh: "数学与计算机", en: "Math & Computer Science", subjects: ["Math", "Statistics", "Computer Science"] },
+    { id: "social", zh: "历史与社科", en: "History & Social Sciences", subjects: ["Economics", "Psychology", "History", "Government", "Geography"] },
+    { id: "english", zh: "英语", en: "English", subjects: ["English"] },
+    { id: "lang", zh: "语言与文化", en: "World Languages", subjects: ["Chinese", "Spanish", "French", "German", "Japanese", "Latin"] },
+    { id: "arts", zh: "艺术", en: "Arts", subjects: ["Art", "Music"] }
+  ];
+  const OTHER = { id: "other", zh: "其他", en: "Other" };
+  const ALIAS = {
+    Physics: "物理 phys", Chemistry: "化学 chem", Biology: "生物 bio", "Environmental Science": "环境 apes",
+    Math: "数学 math", Statistics: "统计 stats", "Computer Science": "计算机 cs 编程",
+    Economics: "经济 econ", Psychology: "心理 psych", History: "历史", Government: "政府 政治 gov", Geography: "地理",
+    English: "英语 英文 lang lit", Art: "艺术 美术", Music: "音乐"
+  };
+  const NAME_ALIAS = [[/micro/i, "微观"], [/macro/i, "宏观"], [/calculus/i, "微积分 calc"], [/statistics/i, "统计 stats"], [/precalculus/i, "预备微积分 precalc"], [/mechanics/i, "力学"], [/electricity|magnetism/i, "电磁"]];
+
+  const groupOf = (c) => GROUPS.find((g) => g.subjects.includes(c.subject)) || OTHER;
+  const haystack = (c) => {
+    const g = groupOf(c);
+    return [c.name, c.subject, ALIAS[c.subject] || "", g.zh, g.en, ...NAME_ALIAS.filter(([re]) => re.test(c.name)).map(([, a]) => a)]
+      .join(" ").toLowerCase();
+  };
+  const STAR = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
+  const CHEVRON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
 
   const KIND = {
     video: ["视频", "Video"],
@@ -86,6 +116,75 @@
       </div>`;
   }
 
+  function indexBodyHTML(courses, current, t, lang) {
+    const row = (x) => {
+      const starred = state.mine.includes(x.id);
+      return `<li class="pl-index-row ${x.id === current.id ? "is-current" : ""}" data-hay="${esc(haystack(x))}">
+        <button type="button" class="pl-index-pick" data-rm-course="${esc(x.id)}" ${x.id === current.id ? 'aria-current="true"' : ""}>
+          <span class="pl-index-name">${esc(x.name)}</span>
+          <span class="pl-index-count">${t(`${x.resources.length} 份资料`, `${x.resources.length} resources`)}</span>
+        </button>
+        <button type="button" class="pl-star ${starred ? "is-on" : ""}" data-star="${esc(x.id)}" aria-pressed="${starred}"
+          aria-label="${esc(starred ? t(`从我的课程移除 ${x.name}`, `Remove ${x.name} from my courses`) : t(`把 ${x.name} 加到我的课程`, `Add ${x.name} to my courses`))}">${STAR}</button>
+      </li>`;
+    };
+    const section = (id, title, list, extra = "") => `<section class="pl-index-group" data-group="${id}">
+        <h3>${esc(title)}</h3>${extra}<ul>${list.map(row).join("")}</ul></section>`;
+
+    const mine = state.mine.map((id) => courses.find((x) => x.id === id)).filter(Boolean);
+    let html = mine.length
+      ? section("mine", t("我的课程", "My courses"), mine)
+      : `<p class="pl-index-hint" data-group-hint>${t("点课程右边的 ☆，把自己在上的课放到最上面。只存在这台设备上。", "Tap ☆ next to a course to pin it here. Saved on this device only.")}</p>`;
+    [...GROUPS, OTHER].forEach((g) => {
+      const list = courses.filter((x) => groupOf(x) === g);
+      if (list.length) html += section(g.id, text(g, lang), list);
+    });
+    return html + `<p class="pl-index-empty" data-index-empty hidden>${t("没有找到这门课。可以在意见页告诉我们想要哪门课的路线图。", "No such course yet. Tell us on the feedback page which roadmap you need.")}</p>`;
+  }
+
+  // Filter the index in place, so typing never re-renders the search box
+  function filterIndex(q) {
+    const body = document.querySelector("[data-index-body]");
+    if (!body) return;
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let any = false;
+    body.querySelectorAll(".pl-index-group").forEach((g) => {
+      let shown = 0;
+      g.querySelectorAll(".pl-index-row").forEach((r) => {
+        const ok = words.every((w) => r.dataset.hay.includes(w));
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      // While searching, "My courses" would only repeat results from the groups below
+      g.hidden = !shown || (words.length > 0 && g.dataset.group === "mine");
+      if (!g.hidden) any = true;
+    });
+    const hint = body.querySelector("[data-group-hint]");
+    if (hint) hint.hidden = words.length > 0;
+    body.querySelector("[data-index-empty]").hidden = any;
+  }
+
+  function setIndexOpen(open, { focus = true } = {}) {
+    const box = document.getElementById("pl-index");
+    const btn = document.querySelector("[data-index-toggle]");
+    if (!box || !btn) return;
+    state.indexOpen = open;
+    box.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    document.documentElement.classList.toggle("pl-index-open", open);
+    if (open) {
+      const search = box.querySelector("[data-index-search]");
+      search.value = "";
+      filterIndex("");
+      // Keep the current course in view; only jump into the search box where there is a real keyboard
+      const cur = box.querySelector(".is-current");
+      if (cur) cur.scrollIntoView({ block: "nearest" });
+      if (focus && window.matchMedia("(pointer: fine)").matches) search.focus();
+    } else if (focus) {
+      btn.focus();
+    }
+  }
+
   function renderRoadmap() {
     const el = document.getElementById("study-roadmap");
     if (!el) return;
@@ -127,12 +226,22 @@
 
     const ced = P.safeUrl(c.ced);
     el.innerHTML = `
-      <div class="chip-row pl-course-chips" role="tablist" aria-label="${t("课程", "Course")}">
-        ${courses.map((x) => `<button type="button" class="chip ${x.id === c.id ? "active" : ""}" data-rm-course="${esc(x.id)}" aria-pressed="${x.id === c.id}">${esc(x.name)}</button>`).join("")}
-      </div>
       <div class="pl-course">
         <div class="pl-course-head">
-          <h2>${esc(c.name)}</h2>
+          <div class="pl-picker">
+            <div class="pl-crumb">${esc(text(groupOf(c), lang))} · ${t(`共 ${courses.length} 门课程`, `${courses.length} courses`)}</div>
+            <h2><button type="button" class="pl-switch" data-index-toggle aria-label="${esc(`${c.name}，${t("换课程", "change course")}`)}" aria-haspopup="dialog" aria-expanded="${state.indexOpen}" aria-controls="pl-index">
+              <span class="pl-switch-name">${esc(c.name)}</span><span class="pl-switch-hint">${t("换课程", "Change")}${CHEVRON}</span>
+            </button></h2>
+            <div class="pl-index" id="pl-index" role="dialog" aria-label="${t("选择课程", "Choose a course")}" ${state.indexOpen ? "" : "hidden"}>
+              <div class="pl-index-top">
+                <input type="search" class="pl-index-search" data-index-search autocomplete="off"
+                  placeholder="${t("搜课程，比如 calc、物理、微观", "Search, e.g. calc, physics, micro")}" aria-label="${t("搜课程", "Search courses")}">
+                <button type="button" class="pl-index-close" data-index-close aria-label="${t("关闭", "Close")}">×</button>
+              </div>
+              <div class="pl-index-body" data-index-body>${indexBodyHTML(courses, c, t, lang)}</div>
+            </div>
+          </div>
           ${ced ? `<a class="pl-link" href="${esc(ced)}" target="_blank" rel="noopener noreferrer">${t("College Board 官方课程说明 ↗", "College Board course page ↗")}</a>` : ""}
         </div>
         ${overviewHTML(c, t, lang)}
@@ -235,6 +344,10 @@
   function initPlan() {
     if (!document.getElementById("study-roadmap")) return;
     state.course = P.load(COURSE_KEY, null);
+    state.mine = P.load(MINE_KEY, []);
+    if (!Array.isArray(state.mine)) state.mine = [];
+    state.indexOpen = false;
+    document.documentElement.classList.remove("pl-index-open");
     state.teacherOnly = false;
     state.cnOnly = false;
     state.sheetCourse = "all";
@@ -246,13 +359,36 @@
       if (b) setView(b.dataset.view);
     });
 
-    document.getElementById("study-roadmap").addEventListener("click", (e) => {
+    const roadmap = document.getElementById("study-roadmap");
+    roadmap.addEventListener("click", (e) => {
       const chip = e.target.closest("[data-rm-course]");
+      const star = e.target.closest("[data-star]");
       const sheetBtn = e.target.closest("[data-open-sheet]");
-      if (chip) {
+      if (e.target.closest("[data-index-toggle]")) {
+        setIndexOpen(!state.indexOpen);
+      } else if (e.target.closest("[data-index-close]") || e.target.matches(".pl-index")) {
+        setIndexOpen(false);
+      } else if (star) {
+        const id = star.dataset.star;
+        state.mine = state.mine.includes(id) ? state.mine.filter((x) => x !== id) : [...state.mine, id];
+        P.save(MINE_KEY, state.mine);
+        // Re-render only the list, keeping the search text and the scroll position
+        const body = roadmap.querySelector("[data-index-body]");
+        const search = roadmap.querySelector("[data-index-search]");
+        const top = body.scrollTop;
+        body.innerHTML = indexBodyHTML(P.courses(), P.course(state.course), window.OpenPH.t, window.OpenPH.state.lang);
+        filterIndex(search.value);
+        body.scrollTop = top;
+        const again = body.querySelector(`[data-star="${CSS.escape(id)}"]`);
+        if (again) again.focus();
+      } else if (chip) {
         state.course = chip.dataset.rmCourse;
+        state.indexOpen = false;
+        document.documentElement.classList.remove("pl-index-open");
         P.save(COURSE_KEY, state.course);
         renderRoadmap();
+        const btn = roadmap.querySelector("[data-index-toggle]");
+        if (btn) btn.focus();
       } else if (sheetBtn) {
         state.sheetCourse = "all";
         renderSheets();
@@ -261,7 +397,33 @@
         if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
-    document.getElementById("study-roadmap").addEventListener("change", (e) => {
+    roadmap.addEventListener("input", (e) => {
+      if (e.target.matches("[data-index-search]")) filterIndex(e.target.value);
+    });
+    roadmap.addEventListener("keydown", (e) => {
+      if (!state.indexOpen) return;
+      if (e.key === "Escape") { e.stopPropagation(); setIndexOpen(false); }
+      // Enter in the search box picks the first course left in the list
+      if (e.key === "Enter" && e.target.matches("[data-index-search]")) {
+        const first = [...roadmap.querySelectorAll(".pl-index-group:not([hidden]) .pl-index-row:not([hidden]) [data-rm-course]")][0];
+        if (first) { e.preventDefault(); first.click(); }
+      }
+    });
+    // Clicking anywhere outside the index closes it
+    if (!document.documentElement.dataset.plIndexBound) {
+      document.documentElement.dataset.plIndexBound = "1";
+      document.addEventListener("pointerdown", (e) => {
+        if (!state.indexOpen) return;
+        const picker = document.querySelector(".pl-picker");
+        if (picker && !picker.contains(e.target)) setIndexOpen(false, { focus: false });
+      });
+      // Leaving the page with the back button while the index is open must not leave the page scroll-locked
+      window.addEventListener("popstate", () => {
+        state.indexOpen = false;
+        document.documentElement.classList.remove("pl-index-open");
+      });
+    }
+    roadmap.addEventListener("change", (e) => {
       if (e.target.matches("[data-rm-cn]")) { state.cnOnly = e.target.checked; renderRoadmap(); }
     });
 
