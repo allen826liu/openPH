@@ -21,16 +21,23 @@ onRecordCreateRequest((e) => {
     if (files.length > 0) throw new BadRequestError("链接类资料不能带文件。")
     if (!url) throw new BadRequestError("请填写链接地址。")
     if (!/^https?:\/\/[^\s]+$/i.test(url)) throw new BadRequestError("链接必须以 http:// 或 https:// 开头。")
-  } else if (kind === "pdf" || kind === "image" || kind === "html") {
+  } else if (kind === "pdf" || kind === "image" || kind === "html" || kind === "markdown") {
     if (url) throw new BadRequestError("文件类资料不需要填写链接地址。")
     if (files.length !== 1) throw new BadRequestError("请选择 1 个文件。")
     const f = files[0]
     if (f.size > lib.MAX_SIZE[kind]) {
-      throw new BadRequestError(`文件太大了：${kind === "pdf" ? "PDF" : kind === "image" ? "图片" : "HTML"} 最大 ${lib.MAX_SIZE[kind] / 1048576} MB。`)
+      throw new BadRequestError(`文件太大了：${lib.KIND_NAME[kind]} 最大 ${lib.MAX_SIZE[kind] / 1048576} MB。`)
     }
-    const real = lib.sniff(lib.head(f, 1024))
-    if (real !== kind) {
-      throw new BadRequestError(`文件内容和所选类型不一致（所选：${kind}），请检查后重新上传。`)
+    const head = lib.head(f, 1024)
+    if (kind === "markdown") {
+      if (!lib.MARKDOWN_EXT.test(f.originalName || f.name || "")) {
+        throw new BadRequestError("Markdown 资料请上传 .md、.markdown 或 .txt 文件。")
+      }
+      if (!lib.isUtf8Text(head)) {
+        throw new BadRequestError("Markdown 文件需要是 UTF-8 编码的纯文本，请检查后重新上传。")
+      }
+    } else if (lib.sniff(head) !== kind) {
+      throw new BadRequestError(`文件内容和所选类型不一致（所选：${lib.KIND_NAME[kind]}），请检查后重新上传。`)
     }
   } else {
     throw new BadRequestError("请选择资料类型。")

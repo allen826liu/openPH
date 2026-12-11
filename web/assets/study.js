@@ -30,7 +30,8 @@
     pdf: { zh: "PDF", en: "PDF" },
     image: { zh: "图片", en: "Image" },
     link: { zh: "链接", en: "Link" },
-    html: { zh: "交互 HTML", en: "Interactive HTML" }
+    html: { zh: "交互 HTML", en: "Interactive HTML" },
+    markdown: { zh: "Markdown", en: "Markdown" }
   };
 
   const esc = (v) => window.OpenPH.esc(v);
@@ -274,6 +275,7 @@
   }
 
   /* ---------- Reader window (centered, near full-screen) ---------- */
+  // HTML and Markdown files are fetched as text (cached per resource)
   function loadHtmlText(res) {
     if (htmlCache.has(res.id)) return Promise.resolve(htmlCache.get(res.id));
     return fetch(window.OpenPHApi.fileUrl(res.rec))
@@ -339,6 +341,7 @@
       if (res.kind === "pdf" || res.kind === "image") Object.assign(base, { kind: res.kind, src: fileUrl, newTab: fileUrl });
       else if (res.kind === "link") Object.assign(base, { kind: "link", url: res.url, newTab: safeUrl(res.url) });
       else if (res.kind === "html") Object.assign(base, { kind: "html", loadHtml: () => loadHtmlText(res) });
+      else if (res.kind === "markdown") Object.assign(base, { kind: "markdown", loadText: () => loadHtmlText(res) });
       if (res.zh.note) base.meta += `<span class="viewer-note" title="${esc(res.zh.note)}">${esc(res.zh.note)}</span>`;
       if (!rerender && window.OpenPHApi) window.OpenPHApi.addView(res.id);
     } else {

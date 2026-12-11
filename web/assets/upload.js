@@ -23,6 +23,11 @@
       max: 5 * MB, accept: "image/jpeg,image/png,image/gif,image/webp", abbr: "IMG",
       hint: () => t("图片 · 5 MB", "Image · 5 MB"), big: () => t("图片不能超过 5 MB", "Images must be 5 MB or smaller")
     },
+    markdown: {
+      max: 2 * MB, accept: ".md,.markdown,.txt,text/markdown,text/plain", abbr: "MD", ext: /\.(md|markdown|txt)$/i,
+      hint: () => t(".md / .txt · UTF-8 · 2 MB", ".md / .txt · UTF-8 · 2 MB"), big: () => t("Markdown 不能超过 2 MB", "Markdown must be 2 MB or smaller"),
+      badExt: () => t("请选择 .md、.markdown 或 .txt 文件", "Choose a .md, .markdown or .txt file")
+    },
     html: {
       max: 2 * MB, accept: ".html,.htm,text/html", abbr: "HTML",
       hint: () => t("HTML · 2 MB", "HTML · 2 MB"), big: () => t("HTML 不能超过 2 MB", "HTML must be 2 MB or smaller")
@@ -185,6 +190,13 @@
   function pickFile(file) {
     if (!file) return;
     const kind = currentKind();
+    if (KINDS[kind].ext && !KINDS[kind].ext.test(file.name || "")) {
+      showError(KINDS[kind].badExt());
+      chosenFile = null;
+      $("up-file-in").value = "";
+      renderDrop();
+      return;
+    }
     if (file.size > KINDS[kind].max) {
       showError(KINDS[kind].big());
       chosenFile = null;
