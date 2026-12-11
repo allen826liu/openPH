@@ -15,7 +15,8 @@
       color: "var(--bk-blue)",
       desc: ["考前手册、讲义和公式速查卡", "Exam briefs, notes and formula cards"],
       label: (t) => {
-        const n = window.OpenPH.getAllResources().length;
+        // Built-in guides plus uploads that passed review (fetched once per visit)
+        const n = window.OpenPH.getAllResources().length + (backendCount || 0);
         return { num: n, unit: t("份资料", n === 1 ? "resource" : "resources") };
       }
     },
@@ -52,6 +53,8 @@
     }
   ];
 
+  let backendCount = null;
+
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   function renderBooks() {
@@ -63,7 +66,7 @@
     grid.innerHTML = SECTIONS.filter((s) => clubsOn || s.id !== "sec-clubs").map((s, i) => {
       const l = s.label(t);
       return `
-      <a class="cover ${s.soon ? "is-soon" : ""}" href="${s.href}" style="--cv:${s.color};--i:${i}">
+      <a class="cover ${s.soon ? "is-soon" : ""}" data-sec="${s.id}" href="${s.href}" style="--cv:${s.color};--i:${i}">
         <span class="cover-en">${esc(s.en)}</span>
         <span class="cover-name">${esc(t(s.zh, s.en))}</span>
         <span class="cover-desc">${esc(t(s.desc[0], s.desc[1]))}</span>
@@ -386,6 +389,16 @@
     const grid = document.getElementById("section-books");
     grid.classList.add("is-rising");
     setTimeout(() => grid.classList.remove("is-rising"), 1200);
+    if (window.OpenPHApi && backendCount === null) {
+      window.OpenPHApi.approvedCount().then((n) => {
+        backendCount = n;
+        const label = document.querySelector('[data-sec="sec-study"] .cover-label');
+        if (!label) return;
+        const sec = SECTIONS.find((x) => x.id === "sec-study");
+        const l = sec.label(window.OpenPH.t);
+        label.innerHTML = `<b>${l.num}</b> ${esc(l.unit)}`;
+      }).catch(() => {});
+    }
   }
 
   window.OpenPH.registerPage("home", initHome);

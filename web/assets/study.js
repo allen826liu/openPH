@@ -24,8 +24,9 @@
   let backendRes = [];
   const htmlCache = new Map();
 
-  const CURRICULA = ["IB", "AP", "A-Level", "general"];
-  const CURR_DOT = { IB: "var(--bk-teal)", AP: "var(--bk-coral)", "A-Level": "var(--bk-blue)", general: "var(--bk-gray)" };
+  // PH runs AP only; anything filed under another curriculum shows up as "General"
+  const CURRICULA = ["AP", "general"];
+  const CURR_DOT = { AP: "var(--bk-coral)", general: "var(--bk-gray)" };
   const KIND_LABEL = {
     pdf: { zh: "PDF", en: "PDF" },
     image: { zh: "图片", en: "Image" },
@@ -51,7 +52,7 @@
     if (typeof tags === "string") { try { tags = JSON.parse(tags); } catch { tags = []; } }
     if (!Array.isArray(tags)) tags = [];
     const kind = KIND_LABEL[rec.kind] ? rec.kind : "pdf";
-    const curriculum = rec.curriculum === "通用" ? "general" : (rec.curriculum || "general");
+    const curriculum = rec.curriculum === "AP" ? "AP" : "general";
     const subject = rec.subject || "";
     const uploader = author ? (author.name || t0("匿名读者", "Anonymous reader")) : t0("匿名读者", "Anonymous reader");
     const copy = { title: rec.title || "", note: rec.summary || "", curator: uploader };
@@ -141,7 +142,7 @@
     wrap.innerHTML = [
       `<button type="button" class="chip ${subjFilter === "all" ? "active" : ""}" data-subj="all">${t("全部", "All")}<span class="tab-count">${pool.length}</span></button>`,
       ...subjects.map((sj) => `<button type="button" class="chip ${subjFilter === sj ? "active" : ""}" data-subj="${esc(sj)}">${esc(sj)}<span class="tab-count">${counts[sj]}</span></button>`)
-    ].join("");
+    ].join("");    if (window.OpenPH.watchScrollFade) window.OpenPH.watchScrollFade(wrap);
   }
 
   function cardHTML(r) {
@@ -196,7 +197,7 @@
     if (!filtered.length) {
       listEl.innerHTML = `
         <div class="lib-empty">
-          <p>${savedOnly ? t("收藏里还没有符合条件的资料。", "No bookmarks match these filters.") : teacherOnly() ? t("还没有老师推荐的资料。老师可以通过投稿表单推荐。", "No teacher picks yet. Teachers can recommend through the submission form.") : t("这一格书架暂时是空的，换个体系或学科试试。", "Nothing on this shelf yet — try another curriculum or subject.")}</p>
+          <p>${savedOnly ? t("收藏里还没有符合条件的资料。", "No bookmarks match these filters.") : teacherOnly() ? t("还没有老师推荐的资料。老师可以通过投稿表单推荐。", "No teacher picks yet. Teachers can recommend through the submission form.") : t("这一格书架暂时是空的，换个学科试试。", "Nothing on this shelf yet — try another subject.")}</p>
           <button type="button" class="btn btn-ghost btn-sm" data-clear-filters>${t("清空筛选", "Clear filters")}</button>
         </div>`;
     } else if (currFilter === "all") {

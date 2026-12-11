@@ -1,7 +1,7 @@
 /* ==========================================================================
-   OpenPH — Tools page: tool books + interactive workbench
-   GPA (+ target planner), final-exam target, DDL board, mistake log, AP, IB,
-   schedule checker. All personal numbers stay in this browser.
+   OpenPH — Tools page: one workbench with tabs
+   GPA (+ target planner), final-exam target, AP estimate, DDL board, mistake log.
+   The open tab lives in ?tool= so a refresh keeps it. All personal numbers stay in this browser.
    ========================================================================== */
 
 (function () {
@@ -10,33 +10,17 @@
   const P = window.OpenPHPlanner;
   const esc = P.esc;
 
-  const IB_KEY = "openph_v2_ib_state";
   const GPA_KEY = "openph_v2_gpa_state";
   const GPA_EXTRA_KEY = "openph_v2_gpa_extra";
   const FINAL_KEY = "openph_v2_final_state";
 
-  const TABS = ["gpa", "final", "ddl", "mistakes", "ap", "ib", "schedule"];
+  const TABS = ["gpa", "final", "ap", "ddl", "mistakes"];
   const TITLES = {
     gpa: ["GPA 计算", "GPA Calculator"],
     final: ["期末保分计算", "Final Exam Target"],
     ddl: ["DDL 看板", "Deadline Board"],
     mistakes: ["错题本", "Mistake Log"],
-    ap: ["AP 换算", "AP Curve"],
-    ib: ["IB 预估分", "IB Predicted Score"],
-    schedule: ["选课冲突检查", "Schedule Check"]
-  };
-
-  const DEFAULT_IB = {
-    target: 40,
-    bonus: 2,
-    subjects: [
-      { name: "Math AA", level: "HL", score: 6 },
-      { name: "Physics", level: "HL", score: 6 },
-      { name: "Economics", level: "HL", score: 6 },
-      { name: "Chinese A", level: "SL", score: 7 },
-      { name: "English B", level: "SL", score: 6 },
-      { name: "Chemistry", level: "SL", score: 6 }
-    ]
+    ap: ["AP 估分", "AP Score Estimate"]
   };
 
   const DEFAULT_GPA = [
@@ -84,18 +68,14 @@
       : name) + table;
   }
 
-  let activeToolFilter = "all";
   let activeTab = "gpa";
-  let searchOutsideBound = false;
   let tabFadeResizeBound = false;
-  let ibState = loadJSON(IB_KEY, clone(DEFAULT_IB));
   let gpaRows = loadJSON(GPA_KEY, clone(DEFAULT_GPA));
   let gpaExtra = Object.assign(clone(DEFAULT_GPA_EXTRA), loadJSON(GPA_EXTRA_KEY, {}));
   let finalState = Object.assign(clone(DEFAULT_FINAL), loadJSON(FINAL_KEY, {}));
   let apSubjectKey = "calc_bc";
   let apMcq = 31;
   let apFrq = 36;
-  let selectedCourses = new Set(["c-calc", "c-chin", "c-phys", "c-chem"]);
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
   function loadJSON(key, fb) {
@@ -110,150 +90,6 @@
     return Number.isFinite(n) ? n : null;
   }
 
-  /* ---------- 1. Spotlight Live Search ---------- */
-  function initSearch() {
-    const input = document.getElementById("home-search-input");
-    const clearBtn = document.getElementById("home-search-clear");
-    const dropdown = document.getElementById("home-search-results");
-    const shell = document.getElementById("home-search-shell");
-    if (!input || !dropdown) return;
-
-    function update() {
-      const val = input.value;
-      clearBtn.classList.toggle("visible", val.length > 0);
-      if (!val.trim()) {
-        dropdown.classList.remove("open");
-        dropdown.innerHTML = "";
-        return;
-      }
-      dropdown.innerHTML = window.OpenPH.renderSearchMarkup(window.OpenPH.queryAll(val));
-      dropdown.classList.add("open");
-    }
-
-    input.addEventListener("input", update);
-    input.addEventListener("focus", () => { if (input.value.trim()) update(); });
-    clearBtn.addEventListener("click", () => { input.value = ""; update(); input.focus(); });
-    if (!searchOutsideBound) {
-      searchOutsideBound = true;
-      document.addEventListener("click", (e) => {
-        const sh = document.getElementById("home-search-shell");
-        const dd = document.getElementById("home-search-results");
-        if (sh && dd && !sh.contains(e.target)) dd.classList.remove("open");
-      });
-    }
-    dropdown.addEventListener("click", (e) => {
-      const item = e.target.closest("[data-sr-tool]");
-      if (item && item.dataset.srTool) {
-        e.preventDefault();
-        switchWorkbenchTab(item.dataset.srTool);
-        dropdown.classList.remove("open");
-        document.getElementById("workbench").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  }
-
-  /* ---------- 2. Tool Shelf (each tool is a book) ---------- */
-  const CURR_DOT = {
-    IB: "var(--bk-teal)",
-    AP: "var(--bk-coral)",
-    "A-Level": "var(--bk-blue)",
-    GPA: "var(--bk-yellow)"
-  };
-
-  function bookByline(tool, t) {
-    const curr = tool.tags.filter((tag) => CURR_DOT[tag]);
-    const parts = curr.length
-      ? curr.map((tag) => `<span class="lib-label">${tag}</span><span class="book-dot" style="--dot:${CURR_DOT[tag]}"></span>`).join("")
-      : `<span class="lib-label">${t("全校", "All students")}</span><span class="book-dot" style="--dot:var(--bk-gray)"></span>`;
-    return `<div class="book-byline"><i>${t("适用", "for")}</i>${parts}</div>`;
-  }
-
-  function renderToolDock() {
-    const grid = document.getElementById("tool-dock-grid");
-    if (!grid) return;
-
-    const lang = window.OpenPH.state.lang;
-    const t = window.OpenPH.t;
-    const list = window.OPENPH_DATA.tools.filter((tool) => {
-      return activeToolFilter === "all" || tool.tags.includes(activeToolFilter);
-    });
-
-    const countEl = document.getElementById("tool-result-count");
-    if (countEl) {
-      const live = list.filter((x) => x.live).length;
-      countEl.textContent = t(`共 ${list.length} 件工具 · ${live} 件可用`, `${list.length} tools · ${live} live`);
-    }
-
-    if (!list.length) {
-      grid.innerHTML = `<div class="book-empty">${t("这一格书架暂时是空的", "This shelf is empty for now")}</div>`;
-      return;
-    }
-
-    grid.innerHTML = list.map((tool) => {
-      const copy = tool[lang];
-      const nudged = window.OpenPH.state.nudges.includes(tool.id);
-      const nudgeCount = tool.nudges + (nudged ? 1 : 0);
-      const status = tool.live
-        ? (tool.verifiedUsers > 0 ? t(`${tool.verifiedUsers} 人用过`, `${tool.verifiedUsers} users`) : copy.badge)
-        : copy.badge;
-
-      const action = tool.live
-        ? `<span class="book-open">${t("打开", "Open")}</span>`
-        : `<button type="button" class="tool-pill nudge-btn ${nudged ? "nudged" : ""}" data-nudge="${tool.id}" aria-pressed="${nudged}" title="${t("我也想要", "I want this")}">▲ ${nudgeCount}</button>`;
-
-      const inner = `
-        <div class="book-cover" style="${window.OpenPH.coverStyle(tool.id)}">
-          <span class="book-glyph" aria-hidden="true">${tool.glyph}</span>
-          ${tool.live ? "" : `<span class="book-ribbon">${t("即将上架", "SOON")}</span>`}
-        </div>
-        <div class="book-title">${copy.name}</div>
-        ${bookByline(tool, t)}
-        <div class="book-foot">
-          <span class="book-status">${status}</span>
-          ${action}
-        </div>`;
-
-      if (tool.href) {
-        return `<a class="book" href="${tool.href}" title="${copy.desc}">${inner}</a>`;
-      }
-      const clickable = Boolean(tool.workbenchTab);
-      return `<div class="book ${tool.live ? "" : "is-soon"}" data-tool-card="${tool.workbenchTab || ""}" role="${clickable ? "button" : "article"}" tabindex="${clickable ? "0" : "-1"}" title="${copy.desc}">${inner}</div>`;
-    }).join("");
-
-    grid.querySelectorAll("[data-tool-card]").forEach((card) => {
-      const tab = card.dataset.toolCard;
-      if (!tab) return;
-      const activate = () => {
-        switchWorkbenchTab(tab);
-        document.getElementById("workbench").scrollIntoView({ behavior: "smooth", block: "start" });
-      };
-      card.addEventListener("click", (e) => { if (!e.target.closest("[data-nudge]")) activate(); });
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
-      });
-    });
-
-    grid.querySelectorAll("[data-nudge]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        window.OpenPH.toggleNudge(btn.dataset.nudge);
-      });
-    });
-  }
-
-  function initFilterChips() {
-    const wrap = document.getElementById("tool-filter-chips");
-    if (!wrap) return;
-    wrap.addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      activeToolFilter = chip.dataset.filter;
-      wrap.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === chip));
-      renderToolDock();
-    });
-  }
-
   /* ---------- 3. Workbench Tabs ---------- */
   // Fade the edge of the tab bar that has more tabs hidden behind it
   function updateTabFade() {
@@ -264,9 +100,17 @@
     seg.classList.toggle("has-more-right", max - seg.scrollLeft > 4);
   }
 
-  function switchWorkbenchTab(tab) {
+  function switchWorkbenchTab(tab, opts) {
     if (!TABS.includes(tab)) return;
     activeTab = tab;
+    // Remember the tab in the address so a refresh or a shared link opens the same tool
+    if (!(opts && opts.keepUrl)) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("tool", tab);
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      } catch (e) { /* ignore */ }
+    }
     document.querySelectorAll("[data-wb-tab]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.wbTab === tab);
     });
@@ -293,91 +137,6 @@
     }
   }
 
-  /* ---------- 3A. IB 45 ---------- */
-  function renderIB() {
-    const list = document.getElementById("ib-subject-list");
-    if (!list) return;
-    const t = window.OpenPH.t;
-
-    const subjectHtml = ibState.subjects.map((s, idx) => `
-      <li>
-        <div class="subj-meta">
-          <span class="subj-name">${esc(s.name)}</span>
-          <button type="button" class="lvl-toggle ${s.level === "HL" ? "hl" : ""}" data-ib-lvl="${idx}">${s.level === "HL" ? "HL" : "SL"}</button>
-        </div>
-        <span class="stepper">
-          <button type="button" data-ib-step="${idx}" data-delta="-1" ${s.score <= 1 ? "disabled" : ""} aria-label="Decrease">−</button>
-          <output>${Number(s.score) || 1}</output>
-          <button type="button" data-ib-step="${idx}" data-delta="1" ${s.score >= 7 ? "disabled" : ""} aria-label="Increase">+</button>
-        </span>
-      </li>
-    `).join("");
-
-    const bonusHtml = `
-      <li>
-        <div class="subj-meta">
-          <span class="subj-name" style="color:var(--ink-2)">TOK + EE</span>
-        </div>
-        <span class="stepper">
-          <button type="button" data-ib-bonus="-1" ${ibState.bonus <= 0 ? "disabled" : ""} aria-label="Decrease">−</button>
-          <output>${Number(ibState.bonus) || 0}</output>
-          <button type="button" data-ib-bonus="1" ${ibState.bonus >= 3 ? "disabled" : ""} aria-label="Increase">+</button>
-        </span>
-      </li>
-    `;
-
-    list.innerHTML = subjectHtml + bonusHtml;
-
-    const total = ibState.subjects.reduce((acc, s) => acc + s.score, 0) + ibState.bonus;
-    const hlTotal = ibState.subjects.filter((s) => s.level === "HL").reduce((acc, s) => acc + s.score, 0);
-    const target = Number(ibState.target) || 40;
-
-    document.getElementById("ib-target-select").value = String(target);
-    document.getElementById("ib-total-num").textContent = total;
-    document.getElementById("ib-meter-fill").style.width = `${Math.min(100, (total / 45) * 100).toFixed(1)}%`;
-    document.getElementById("ib-meter-target").style.left = `${Math.min(100, (target / 45) * 100).toFixed(1)}%`;
-
-    const adviceEl = document.getElementById("ib-advice");
-    const diff = target - total;
-    if (diff <= 0) {
-      adviceEl.className = "advice-box reached";
-      adviceEl.textContent = t(`已达 ${target} 目标 · HL ${hlTotal}`, `Target ${target} reached · HL ${hlTotal}`);
-    } else {
-      adviceEl.className = "advice-box";
-      const top = ibState.subjects.filter((s) => s.score < 7).sort((a, b) => (a.level === "HL" ? -1 : 1) || a.score - b.score)[0];
-      adviceEl.textContent = top
-        ? t(`距 ${target} 差 ${diff} 分 · 优先提 ${top.name}`, `${diff} short of ${target} · lift ${top.name}`)
-        : t(`距 ${target} 差 ${diff} 分`, `${diff} short of ${target}`);
-    }
-
-    list.querySelectorAll("[data-ib-step]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.ibStep);
-        ibState.subjects[idx].score = Math.max(1, Math.min(7, ibState.subjects[idx].score + Number(btn.dataset.delta)));
-        saveJSON(IB_KEY, ibState);
-        renderIB();
-      });
-    });
-    list.querySelectorAll("[data-ib-lvl]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.ibLvl);
-        ibState.subjects[idx].level = ibState.subjects[idx].level === "HL" ? "SL" : "HL";
-        saveJSON(IB_KEY, ibState);
-        renderIB();
-      });
-    });
-    list.querySelectorAll("[data-ib-bonus]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        ibState.bonus = Math.max(0, Math.min(3, ibState.bonus + Number(btn.dataset.ibBonus)));
-        saveJSON(IB_KEY, ibState);
-        renderIB();
-      });
-    });
-  }
-
-  /* ---------- 3B. AP ----------
-     Subjects with cuts: null have a known exam structure but no checked cutoffs yet:
-     the tool shows the weighted percentage only. frqMax: null means FRQ is entered as a %. */
   function apCfg() { return window.OPENPH_DATA.apCurves[apSubjectKey]; }
   function frqMaxOf(cfg) { return cfg.frqMax || 100; }
 
@@ -599,6 +358,13 @@
     else setStat("gpa-weighted", fmt(tot.w), "本学期加权", "Term weighted");
     if (tot.cumUW !== null) setStat("gpa-unweighted", fmt(tot.cumUW), "累计未加权", "Cumulative unweighted");
     else setStat("gpa-unweighted", fmt(tot.uw), "本学期未加权", "Term unweighted");
+    // Phones: the results sit below the course list, so a pinned bar mirrors them while editing
+    const sum = document.getElementById("gpa-mobile-sum");
+    if (sum) {
+      const cum = tot.cumW !== null;
+      sum.innerHTML = `<span>${t(cum ? "累计加权" : "加权", cum ? "Cum. W" : "Weighted")} <b>${esc(fmt(cum ? tot.cumW : tot.w))}</b></span>`
+        + `<span>${t(cum ? "累计未加权" : "未加权", cum ? "Cum. UW" : "Unweighted")} <b>${esc(fmt(cum ? tot.cumUW : tot.uw))}</b></span>`;
+    }
     const cumLine = document.getElementById("gpa-cum-line");
     cumLine.textContent = tot.hasPrev
       ? t(`含以前 ${tot.prevN} 门。只看本学期 ${tot.n} 门：加权 ${tot.w.toFixed(2)} · 未加权 ${tot.uw.toFixed(2)}`,
@@ -772,75 +538,10 @@
     });
   }
 
-  /* ---------- 3E. Schedule ---------- */
-  function renderSchedule() {
-    const picksEl = document.getElementById("sched-picks");
-    const gridEl = document.getElementById("sched-grid");
-    if (!picksEl || !gridEl) return;
-    const t = window.OpenPH.t;
-    const courses = window.OPENPH_DATA.demoCourses;
-
-    picksEl.innerHTML = courses.map((c) => `
-      <button type="button" class="course-pill ${selectedCourses.has(c.id) ? "on" : ""}" data-course="${c.id}">
-        ${selectedCourses.has(c.id) ? "✓" : "+"} ${esc(c.name)}
-      </button>
-    `).join("");
-
-    const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-    const dayLabels = t(["一", "二", "三", "四", "五"], days);
-    const slotMap = {};
-    courses.filter((c) => selectedCourses.has(c.id)).forEach((c) => {
-      c.slots.forEach((slot) => {
-        if (!slotMap[slot]) slotMap[slot] = [];
-        slotMap[slot].push(c);
-      });
-    });
-
-    let gridHtml = `<div class="sched-h"></div>` + dayLabels.map((d) => `<div class="sched-h">${d}</div>`).join("");
-    const conflicts = [];
-    for (let p = 1; p <= 4; p++) {
-      gridHtml += `<div class="sched-h">P${p}</div>`;
-      days.forEach((d, dIdx) => {
-        const list = slotMap[`${d}-${p}`] || [];
-        if (list.length > 1) {
-          conflicts.push(`${dayLabels[dIdx]} P${p}: ${list.map((x) => x.short).join(" × ")}`);
-          gridHtml += `<div class="sched-cell conflict">${list.map((x) => esc(x.short)).join("/")}</div>`;
-        } else if (list.length === 1) {
-          gridHtml += `<div class="sched-cell filled">${esc(list[0].short)}</div>`;
-        } else {
-          gridHtml += `<div class="sched-cell">·</div>`;
-        }
-      });
-    }
-    gridEl.innerHTML = gridHtml;
-
-    document.getElementById("sched-conflict-num").textContent = conflicts.length;
-    document.getElementById("sched-count-tag").textContent = t(`${selectedCourses.size} 门`, `${selectedCourses.size} selected`);
-    const adv = document.getElementById("sched-advice");
-    if (conflicts.length === 0) {
-      adv.className = "advice-box reached";
-      adv.textContent = t("无时间冲突", "No conflicts");
-    } else {
-      adv.className = "advice-box";
-      adv.textContent = conflicts.join(" · ");
-    }
-
-    picksEl.querySelectorAll("[data-course]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.course;
-        if (selectedCourses.has(id)) selectedCourses.delete(id);
-        else selectedCourses.add(id);
-        renderSchedule();
-      });
-    });
-  }
-
   /* ---------- 4. Init ---------- */
   function initTools() {
-    if (!document.getElementById("tool-dock-grid")) return;
+    if (!document.getElementById("workbench")) return;
     activeTab = "gpa";
-    initSearch();
-    initFilterChips();
     const tabBar = document.querySelector(".wb-tabs");
     if (tabBar) {
       tabBar.addEventListener("scroll", updateTabFade, { passive: true });
@@ -859,18 +560,8 @@
     });
 
     const urlTool = new URLSearchParams(window.location.search).get("tool");
-    if (urlTool && TABS.includes(urlTool)) switchWorkbenchTab(urlTool);
+    if (urlTool && TABS.includes(urlTool)) switchWorkbenchTab(urlTool, { keepUrl: true });
 
-    document.getElementById("ib-target-select").addEventListener("change", (e) => {
-      ibState.target = Number(e.target.value); saveJSON(IB_KEY, ibState); renderIB();
-    });
-    document.getElementById("ib-reset-btn").addEventListener("click", () => {
-      ibState = clone(DEFAULT_IB); saveJSON(IB_KEY, ibState); renderIB();
-    });
-    document.getElementById("ib-copy-btn").addEventListener("click", () => {
-      const total = ibState.subjects.reduce((a, s) => a + s.score, 0) + ibState.bonus;
-      copyText(`OpenPH IB: ${total}/45 — ` + ibState.subjects.map((s) => `${s.name} ${s.score}`).join(", "));
-    });
     document.getElementById("ap-copy-btn").addEventListener("click", () => {
       const cfg = apCfg();
       const pctText = document.getElementById("ap-pct-badge").textContent;
@@ -889,19 +580,9 @@
     document.getElementById("gpa-copy-btn").addEventListener("click", () => {
       copyText(`OpenPH GPA: ${document.getElementById("gpa-weighted").textContent} W / ${document.getElementById("gpa-unweighted").textContent} UW`);
     });
-    document.getElementById("sched-fix-btn").addEventListener("click", () => {
-      const used = new Set(), kept = new Set();
-      window.OPENPH_DATA.demoCourses.forEach((c) => {
-        if (!selectedCourses.has(c.id)) return;
-        if (!c.slots.some((s) => used.has(s))) { kept.add(c.id); c.slots.forEach((s) => used.add(s)); }
-      });
-      selectedCourses = kept;
-      renderSchedule();
-    });
-
     function renderAll() {
       updateTabFade();
-      renderToolDock(); renderIB(); fillAPOptions(); renderAP(); renderGPA(); renderFinal(); renderSchedule();
+      fillAPOptions(); renderAP(); renderGPA(); renderFinal();
       if (ext.renderDDL) ext.renderDDL();
       if (ext.renderMistakes) ext.renderMistakes();
     }

@@ -83,6 +83,11 @@
     return list(filter ? `${base} && (${filter})` : base);
   }
 
+  // How many uploads are live (for counts like "9 份资料")
+  function approvedCount() {
+    return materials().getList(1, 1, { filter: 'status = "approved"', requestKey: null }).then((res) => res.totalItems);
+  }
+
   function myMaterials() {
     const me = currentUser();
     if (!me) return Promise.resolve([]);
@@ -138,6 +143,18 @@
   // status: "approved" | "rejected" | "pending" (undo)
   function reviewMaterial(id, status, reason) {
     return materials().update(id, { status, reject_reason: status === "rejected" ? String(reason || "").trim() : "" }, OPTS);
+  }
+
+  // School email domains that count as "verified PH" (public; cached for the visit)
+  let campusPromise = null;
+  function campusDomains() {
+    if (!campusPromise) {
+      campusPromise = fetch(`${BASE}/api/openph/campus-domains`)
+        .then((r) => (r.ok ? r.json() : { domains: [] }))
+        .then((d) => (Array.isArray(d.domains) ? d.domains.filter((x) => typeof x === "string") : []))
+        .catch(() => { campusPromise = null; return []; });
+    }
+    return campusPromise;
   }
 
   function addView(id) {
@@ -198,6 +215,8 @@
     avatarUrl,
     fileUrl,
     listApproved,
+    approvedCount,
+    campusDomains,
     myMaterials,
     userMaterials,
     todayUploadCount,

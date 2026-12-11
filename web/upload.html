@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>上传资料 — OpenPH</title>
+  <title data-zh="上传资料 · OpenPH" data-en="Upload · OpenPH">上传资料 · OpenPH</title>
   <script>
     (function(){
       var t = localStorage.getItem("openph_v2_theme");
-      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (!t) t = "light";
       document.documentElement.setAttribute("data-theme", t);
     })();
   </script>
@@ -112,15 +112,13 @@
             <div class="step-label"><span class="step-num">3</span><span data-zh="书目信息" data-en="Details">书目信息</span></div>
             <div class="form-group">
               <label for="up-title-in"><span data-zh="标题" data-en="Title">标题</span><span class="field-count" data-count-for="up-title-in">0/80</span></label>
-              <input class="input-field" id="up-title-in" maxlength="80" required placeholder="IB Physics HL 电磁学速查">
+              <input class="input-field" id="up-title-in" maxlength="80" required placeholder="AP Physics 1 Unit 3 速查">
             </div>
             <div class="form-row-2">
               <div class="form-group">
                 <label for="up-curr-in" data-zh="课程体系" data-en="Curriculum">课程体系</label>
                 <select class="select-clean" id="up-curr-in">
-                  <option value="IB">IB</option>
                   <option value="AP">AP</option>
-                  <option value="A-Level">A-Level</option>
                   <option value="general" data-zh="通用" data-en="General">通用</option>
                 </select>
               </div>
@@ -160,7 +158,7 @@
               <span class="mini-cover" id="up-preview-cover" style="--c1:#d7c9ef;--c2:#efe9f8;--c3:#fff;--band:6px;--cover-ink:#2c2340">PDF</span>
               <div>
                 <div class="preview-title is-empty" id="up-preview-title" data-zh="还没有标题" data-en="Untitled">还没有标题</div>
-                <div class="preview-meta" id="up-preview-meta">IB · —</div>
+                <div class="preview-meta" id="up-preview-meta">AP · —</div>
               </div>
             </div>
           </section>

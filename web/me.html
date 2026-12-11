@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>我的借阅证 — OpenPH</title>
+  <title data-zh="我的借阅证 · OpenPH" data-en="My library card · OpenPH">我的借阅证 · OpenPH</title>
   <script>
     (function(){
       var t = localStorage.getItem("openph_v2_theme");
-      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (!t) t = "light";
       document.documentElement.setAttribute("data-theme", t);
     })();
   </script>
@@ -58,22 +58,19 @@
         <aside class="reader-card" aria-label="Reader card">
           <div class="reader-card-band">
             <span data-zh="借阅证" data-en="Reader card">借阅证</span>
-            <span class="card-no" id="me-card-no">No. 0042</span>
+            <span class="card-no" id="me-card-no">No. —</span>
           </div>
           <div class="reader-card-body">
-            <span class="avatar avatar-xl" id="me-avatar" style="--c1:#c9d8ef;--c2:#e8eef8;--band:9px;--cover-ink:#1d2a44">A</span>
-            <h1 class="reader-name" id="me-name">Allen</h1>
-            <div class="reader-tags" id="me-tags">
-              <span class="tag tag-brand" data-zh="校内认证" data-en="Verified PH">校内认证</span>
-              <span class="tag tag-neutral">G10</span>
-            </div>
-            <p class="reader-bio" id="me-bio">把 AP 化学刷成热血漫画的人。</p>
+            <span class="avatar avatar-xl" id="me-avatar" style="--c1:#c9d8ef;--c2:#e8eef8;--band:9px;--cover-ink:#1d2a44"></span>
+            <h1 class="reader-name" id="me-name">…</h1>
+            <div class="reader-tags" id="me-tags"></div>
+            <p class="reader-bio" id="me-bio"></p>
             <dl class="reader-fields">
-              <div><dt data-zh="办证日期" data-en="Joined">办证日期</dt><dd id="me-joined">2026-12-08</dd></div>
-              <div><dt data-zh="最近上传" data-en="Last upload">最近上传</dt><dd id="me-last">2026-12-08</dd></div>
+              <div><dt data-zh="办证日期" data-en="Joined">办证日期</dt><dd id="me-joined">—</dd></div>
+              <div><dt data-zh="最近上传" data-en="Last upload">最近上传</dt><dd id="me-last">—</dd></div>
             </dl>
           </div>
-          <div class="reader-actions" id="me-actions">
+          <div class="reader-actions" id="me-actions" hidden style="display:none">
             <!-- Own profile only -->
             <a class="btn btn-primary btn-sm" href="upload.html" data-zh="+ 上传资料" data-en="+ Upload">+ 上传资料</a>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-edit-profile" data-zh="编辑资料" data-en="Edit profile">编辑资料</button>
@@ -82,16 +79,16 @@
 
         <div class="lib-main">
           <div class="ledger-stats" id="me-stats">
-            <div class="ledger-stat"><span class="ledger-num" data-stat="total">7</span><span class="ledger-label" data-zh="上传总数" data-en="Uploads">上传总数</span></div>
-            <div class="ledger-stat"><span class="ledger-num" data-stat="approved">5</span><span class="ledger-label" data-zh="已上架" data-en="Live">已上架</span></div>
-            <div class="ledger-stat"><span class="ledger-num" data-stat="pending">1</span><span class="ledger-label" data-zh="审核中" data-en="In review">审核中</span></div>
-            <div class="ledger-stat"><span class="ledger-num" data-stat="views">318</span><span class="ledger-label" data-zh="被翻阅" data-en="Views">被翻阅</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="total">—</span><span class="ledger-label" data-zh="上传总数" data-en="Uploads">上传总数</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="approved">—</span><span class="ledger-label" data-zh="已上架" data-en="Live">已上架</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="pending">—</span><span class="ledger-label" data-zh="审核中" data-en="In review">审核中</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="views">—</span><span class="ledger-label" data-zh="被翻阅" data-en="Views">被翻阅</span></div>
           </div>
 
           <div class="ledger-head">
             <h2 class="ledger-title" data-zh="上传记录" data-en="Upload history">上传记录</h2>
             <!-- Own profile only; other people's profiles show approved items only, no tabs -->
-            <div class="segmented seg-sm" id="me-status-tabs" role="tablist" aria-label="Status">
+            <div class="segmented seg-sm" id="me-status-tabs" role="tablist" aria-label="Status" hidden style="display:none">
               <button type="button" class="active" data-status="all" data-zh="全部" data-en="All">全部</button>
               <button type="button" data-status="approved" data-zh="已上架" data-en="Live">已上架</button>
               <button type="button" data-status="pending" data-zh="审核中" data-en="In review">审核中</button>
