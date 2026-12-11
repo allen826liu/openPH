@@ -282,7 +282,7 @@
           <div class="acct-menu-head"><strong>${name}</strong><span>${u.campus ? t("校内认证", "Verified PH") : t("普通账号", "Standard account")}</span></div>
           <a href="me.html" role="menuitem">${t("我的借阅证", "My reader card")}</a>
           <a href="upload.html" role="menuitem">${t("上传资料", "Upload")}</a>
-          ${u.role === "moderator" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a>` : ""}
+          ${u.role === "moderator" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a><a href="stats.html" role="menuitem">${t("使用统计", "Usage stats")}</a>` : ""}
           <button type="button" class="danger" role="menuitem" data-logout>${t("退出登录", "Sign out")}</button>
         </div>
       </div>`;
@@ -541,6 +541,7 @@
       submit.disabled = true;
       try {
         const auth = await api().verifyCode(currentOtp, code);
+        track("auth:login");
         clearResendTimer();
         if (!auth.record.name) renderNameStep();
         else finishLogin();
@@ -661,6 +662,12 @@
       const hay = `${txt(s.title)} ${course ? course.name : ""} ${s.items.map((i) => txt(i.q)).join(" ")}`.toLowerCase();
       return hay.includes(term);
     });
+    if (term) {
+      track("search:query", { once: true });
+      if (!tools.length && !resources.length && !wishes.length && !courses.length && !sheets.length) {
+        track("search:empty", { once: true });
+      }
+    }
     return { tools, resources, wishes, courses, sheets };
   }
 
@@ -1015,7 +1022,7 @@
     requestAnimationFrame(() => updateNavIndicator(false));
   }
 
-  const FULL_LOAD_PAGES = ["me", "upload", "review"];
+  const FULL_LOAD_PAGES = ["me", "upload", "review", "stats"];
   function needsFullLoad(url) {
     const file = url.pathname.split("/").pop();
     return FULL_LOAD_PAGES.some((p) => file === p + ".html") || FULL_LOAD_PAGES.includes(document.body.dataset.page);
@@ -1111,6 +1118,7 @@
       else state.lang = document.body.dataset.defaultLang || "zh";
 
       activePageRender = null;
+      trackPage(pageName);
       for (const src of [].concat(PAGE_SCRIPTS[pageName] || [])) await loadScriptOnce(src);
       if (pageRegistry[pageName]) pageRegistry[pageName]();
 
@@ -1205,6 +1213,71 @@
     return `--c1:${r.c1};--c2:${r.c2};--c3:${r.c3};--band:${r.band};--cover-ink:${r.ink}`;
   }
 
+  /* ---------- Anonymous usage stats ---------- */
+  // 只记「哪个页面 / 功能被用了」，不记输入的内容、不关联账号。
+  // 本浏览器存一个随机匿名编号，用来算人数；浏览器开了「请勿跟踪」就不发。
+  // 后端：backend/pb_hooks/stats.pb.js；汇总页：stats.html（只给审核员）。
+  const TRACK_KEY_RE = /^(page|tool|study|res|search|auth|upload|board|material):[a-z0-9][a-z0-9._-]{0,47}$/;
+  const trackedOnce = new Set(); // 每次进入页面清空：{ once: true } 的事件每个页面只记一次
+
+  function anonId() {
+    try {
+      let id = localStorage.getItem("openph_anon");
+      if (!/^[A-Za-z0-9_-]{16,40}$/.test(id || "")) {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        id = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem("openph_anon", id);
+      }
+      return id;
+    } catch {
+      return null;
+    }
+  }
+
+  function track(key, opts) {
+    try {
+      key = String(key || "").toLowerCase();
+      if (!TRACK_KEY_RE.test(key)) return;
+      if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+      if (!/^https?:$/.test(location.protocol)) return;
+      if (opts && opts.once) {
+        if (trackedOnce.has(key)) return;
+        trackedOnce.add(key);
+      }
+      const v = anonId();
+      if (!v) return;
+      const body = JSON.stringify({ k: key, v });
+      const url = "/api/openph/e";
+      if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: "application/json" }))) return;
+      fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+    } catch {
+      /* 统计失败不影响使用 */
+    }
+  }
+
+  function trackPage(name) {
+    trackedOnce.clear();
+    track("page:" + (name || "other"));
+  }
+
+  // data-track="key"：点一次记一次；data-track-use="key"：在这块区域里第一次操作时记一次（每个页面）
+  function bindTracking() {
+    const onUse = (e) => {
+      const el = e.target && e.target.closest ? e.target : null;
+      if (!el) return;
+      const area = el.closest("[data-track-use]");
+      if (area) track(area.dataset.trackUse, { once: true });
+    };
+    document.addEventListener("input", onUse, true);
+    document.addEventListener("change", onUse, true);
+    document.addEventListener("click", (e) => {
+      onUse(e);
+      const tagged = e.target && e.target.closest ? e.target.closest("[data-track]") : null;
+      if (tagged) track(tagged.dataset.track);
+    }, true);
+  }
+
   /* ---------- Public API ---------- */
   window.OpenPH = {
     state,
@@ -1230,6 +1303,7 @@
     coverRecipe,
     coverStyle,
     refreshReviewBadge,
+    track,
     registerPage(name, initFn) {
       pageRegistry[name] = initFn;
     },
@@ -1254,6 +1328,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     bindGlobalEvents();
     bindPjaxLinks();
+    bindTracking();
+    trackPage(document.body.dataset.page);
     document.addEventListener("openph:update", () => {
       if (typeof activePageRender === "function") activePageRender();
       requestAnimationFrame(() => {

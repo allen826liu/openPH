@@ -297,6 +297,7 @@
     showError("");
     try {
       const rec = await window.OpenPHApi.createMaterial(fd);
+      window.OpenPH.track("upload:submit");
       window.OpenPH.showToast(rec && rec.status === "approved"
         ? t("已上架", "It's on the shelf")
         : t("已提交，等待审核", "Submitted — waiting for review"));
