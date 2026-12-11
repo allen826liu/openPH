@@ -83,7 +83,7 @@
           </div>
 
           <!-- AP Curve -->
-          <div class="wb-panel" id="panel-ap">
+          <div class="wb-panel" id="panel-ap" data-track-use="tool:ap">
             <div class="ap-controls">
               <div>
                 <select class="select-clean" id="ap-subject-select" aria-label="AP Subject"></select>
@@ -122,13 +122,13 @@
                 <p class="ap-disclaimer" data-zh="非官方估算：分数线来自往年公开数据和经验估计，每年都会变，仅供参考。" data-en="Unofficial estimate: cutoffs are based on past public data and change every year. For reference only.">非官方估算：分数线来自往年公开数据和经验估计，每年都会变，仅供参考。</p>
               </div>
               <div class="wb-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="ap-copy-btn" data-zh="复制结果" data-en="Copy">复制结果</button>
+                <button type="button" class="btn btn-primary btn-sm" id="ap-copy-btn" data-track="tool:ap.copy" data-zh="复制结果" data-en="Copy">复制结果</button>
               </div>
             </div>
           </div>
 
           <!-- GPA -->
-          <div class="wb-panel active" id="panel-gpa">
+          <div class="wb-panel active" id="panel-gpa" data-track-use="tool:gpa">
             <div class="gpa-list">
               <div class="gpa-mobile-sum" id="gpa-mobile-sum" aria-hidden="true"></div>
               <p class="rule-note" id="gpa-rule-note"></p>
@@ -169,14 +169,14 @@
                 <ul class="pl-steps" id="gpa-plan"></ul>
               </div>
               <div class="wb-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="gpa-copy-btn" data-zh="复制" data-en="Copy">复制</button>
+                <button type="button" class="btn btn-primary btn-sm" id="gpa-copy-btn" data-track="tool:gpa.copy" data-zh="复制" data-en="Copy">复制</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="gpa-reset-btn" data-zh="重置" data-en="Reset">重置</button>
               </div>
             </div>
           </div>
 
           <!-- Final exam target -->
-          <div class="wb-panel" id="panel-final">
+          <div class="wb-panel" id="panel-final" data-track-use="tool:final">
             <div class="wb-left pl-pad">
               <p class="rule-note" id="final-rule-note"></p>
               <div class="pl-fields">
@@ -201,7 +201,7 @@
           </div>
 
           <!-- DDL board -->
-          <div class="wb-panel" id="panel-ddl">
+          <div class="wb-panel" id="panel-ddl" data-track-use="tool:ddl">
             <div class="wb-left pl-pad">
               <div class="pl-countdown" id="ddl-countdown"></div>
               <form class="pl-form" id="ddl-form" autocomplete="off">
@@ -236,7 +236,7 @@
           </div>
 
           <!-- Mistake log -->
-          <div class="wb-panel" id="panel-mistakes">
+          <div class="wb-panel" id="panel-mistakes" data-track-use="tool:mistakes">
             <div class="wb-left pl-pad">
               <form class="pl-form" id="mk-form" autocomplete="off">
                 <div class="pl-fields">

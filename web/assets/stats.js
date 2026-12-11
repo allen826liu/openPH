@@ -1,0 +1,183 @@
+/* ==========================================================================
+   openPH — Usage stats (moderators only)
+   Reads /api/openph/stats; the server refuses anyone who isn't a moderator.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const O = () => window.OpenPH;
+  const API = () => window.OpenPHApi;
+  const t = (zh, en) => O().t(zh, en);
+  const esc = (v) => O().esc(v);
+
+  // 事件名 → 显示名。没列出的直接显示事件名。
+  const LABELS = {
+    "page:home": ["首页", "Home"],
+    "page:study": ["资料页", "Study"],
+    "page:tools": ["工具页", "Tools"],
+    "page:clubs": ["社团页", "Clubs"],
+    "page:board": ["意见页", "Feedback"],
+    "page:impact": ["Impact 页", "Impact"],
+    "page:me": ["我的借阅证", "Reader card"],
+    "page:upload": ["上传页", "Upload"],
+    "page:review": ["审核台", "Review desk"],
+    "page:stats": ["统计页", "Stats"],
+    "page:other": ["其他页面（含 404）", "Other (incl. 404)"],
+    "tool:gpa": ["GPA 计算", "GPA calculator"],
+    "tool:gpa.copy": ["GPA · 复制结果", "GPA · copy result"],
+    "tool:final": ["期末保分", "Final grade"],
+    "tool:ap": ["AP 估分", "AP score"],
+    "tool:ap.copy": ["AP · 复制结果", "AP · copy result"],
+    "tool:ddl": ["DDL", "Deadlines"],
+    "tool:mistakes": ["错题本", "Mistakes"],
+    "study:view.roadmap": ["切到课程路线图", "Roadmap tab"],
+    "study:view.library": ["切到资料库", "Resources tab"],
+    "study:view.sheets": ["切到速查卡", "Cheat sheets tab"],
+    "res:open": ["打开外链资源", "Opened an external link"],
+    "material:view.pdf": ["在阅读器看 PDF", "Viewed a PDF"],
+    "material:view.image": ["在阅读器看图片", "Viewed an image"],
+    "material:view.link": ["在阅读器看链接", "Viewed a link"],
+    "material:view.html": ["在阅读器看 HTML", "Viewed HTML"],
+    "material:view.markdown": ["在阅读器看 Markdown", "Viewed Markdown"],
+    "search:query": ["用了搜索", "Searched"],
+    "search:empty": ["搜索没结果", "Search with no results"],
+    "auth:login": ["登录成功", "Signed in"],
+    "upload:submit": ["提交资料", "Submitted an upload"],
+    "board:vote": ["许愿池投票", "Voted on a wish"]
+  };
+
+  const GROUPS = [
+    { id: "page", zh: "页面", en: "Pages", test: (k) => k.startsWith("page:") },
+    { id: "tool", zh: "工具", en: "Tools", test: (k) => k.startsWith("tool:") },
+    { id: "course", zh: "课程路线图：选了哪门课", en: "Roadmap: courses picked", test: (k) => k.startsWith("study:course.") },
+    { id: "study", zh: "资料", en: "Study", test: (k) => /^(study|res|material):/.test(k) },
+    { id: "other", zh: "其他", en: "Other", test: () => true }
+  ];
+
+  let days = 7;
+  let data = null;
+
+  function label(key) {
+    const l = LABELS[key];
+    if (l) return t(l[0], l[1]);
+    if (key.startsWith("study:course.")) {
+      const id = key.slice("study:course.".length);
+      const c = ((window.OPENPH_STUDY || {}).courses || []).find((x) => String(x.id).toLowerCase() === id);
+      return c ? c.name : id;
+    }
+    return key;
+  }
+
+  function showGate(kind) {
+    $("stats-body").hidden = kind !== null;
+    $("stats-range").hidden = kind !== null;
+    $("stats-gate").hidden = kind === null;
+    if (kind === null) return;
+    const copy = {
+      signin: [t("先登录审核员账号", "Sign in with a moderator account"), t("统计只给审核员看。", "Stats are for moderators only."), true],
+      denied: [t("只有审核员能看", "Moderators only"), t("你的账号还不是审核员，需要的话请联系管理员开通。", "Your account isn't a moderator. Ask an admin if you need access."), false],
+      offline: [t("暂时连不上服务器", "Can't reach the server"), t("后端没有启动，或者网络断了。", "The backend isn't running, or the network is down."), false]
+    }[kind];
+    $("stats-gate-title").textContent = copy[0];
+    $("stats-gate-text").textContent = copy[1];
+    $("stats-gate-btn").hidden = !copy[2];
+  }
+
+  function tableHTML(rows) {
+    const max = Math.max(1, ...rows.map((r) => r.users));
+    return `<div class="stats-table" role="table">
+      <div class="stats-row stats-row-head" role="row">
+        <span role="columnheader">${t("名称", "Name")}</span>
+        <span role="columnheader" class="num">${t("人数", "People")}</span>
+        <span role="columnheader" class="num">${t("次数", "Times")}</span>
+      </div>
+      ${rows.map((r) => `<div class="stats-row" role="row">
+        <span role="cell" class="stats-name">
+          <span class="stats-bar" style="width:${Math.round((r.users / max) * 100)}%" aria-hidden="true"></span>
+          <span class="stats-label" title="${esc(r.key)}">${esc(label(r.key))}</span>
+        </span>
+        <span role="cell" class="num">${r.users}</span>
+        <span role="cell" class="num">${r.hits}</span>
+      </div>`).join("")}
+    </div>`;
+  }
+
+  function dailyHTML(series) {
+    if (series.length < 2) return "";
+    const max = Math.max(1, ...series.map((d) => d.users));
+    return `<section class="stats-section">
+      <h2>${t("每天的人数", "People per day")}</h2>
+      <div class="stats-daily">
+        ${series.map((d) => `<div class="stats-day" title="${esc(d.day)}：${d.users} ${t("人", "people")}，${d.views} ${t("次页面浏览", "page views")}">
+          <span class="stats-day-num">${d.users}</span>
+          <span class="stats-day-bar" style="height:${Math.max(4, Math.round((d.users / max) * 100))}%"></span>
+          <span class="stats-day-date">${esc(d.day.slice(5))}</span>
+        </div>`).join("")}
+      </div>
+    </section>`;
+  }
+
+  function render() {
+    const body = $("stats-body");
+    if (!data) return;
+    const views = data.events.filter((e) => e.key.startsWith("page:")).reduce((n, e) => n + e.hits, 0);
+    if (!data.events.length) {
+      body.innerHTML = `<div class="lib-empty"><p>${t("这段时间还没有记录。", "Nothing recorded in this period yet.")}</p></div>`;
+      return;
+    }
+    const left = data.events.slice();
+    const sections = GROUPS.map((g) => {
+      const rows = [];
+      for (let i = left.length - 1; i >= 0; i--) if (g.test(left[i].key)) rows.unshift(left.splice(i, 1)[0]);
+      return rows.length ? `<section class="stats-section"><h2>${esc(t(g.zh, g.en))}</h2>${tableHTML(rows)}</section>` : "";
+    }).join("");
+
+    body.innerHTML = `
+      <div class="stats-kpis">
+        <div class="stats-kpi"><span class="stats-kpi-num">${data.users}</span><span class="stats-kpi-label">${t("人用过", "people")}</span></div>
+        <div class="stats-kpi"><span class="stats-kpi-num">${views}</span><span class="stats-kpi-label">${t("次页面浏览", "page views")}</span></div>
+        <p class="stats-range-note">${esc(data.from)} – ${esc(data.to)}</p>
+      </div>
+      ${dailyHTML(data.daily)}
+      ${sections}
+      <p class="stats-note stats-body-note">${t(
+        "「人数」是这段时间里用过的不同浏览器数。工具一栏的「次数」是打开工具页后动手用过的次数（同一次打开只算一次）。",
+        "“People” counts distinct browsers. For tools, “times” counts page visits where the tool was actually used (once per visit)."
+      )}</p>`;
+  }
+
+  function load() {
+    const api = API();
+    if (!api) { showGate("offline"); return; }
+    if (!api.currentUser()) { showGate("signin"); return; }
+    if (!api.isModerator()) { showGate("denied"); return; }
+    showGate(null);
+    $("stats-body").innerHTML = `<div class="lib-empty"><p>${t("加载中…", "Loading…")}</p></div>`;
+    api.pb.send("/api/openph/stats", { query: { days }, requestKey: null })
+      .then((res) => { data = res; render(); })
+      .catch((err) => {
+        if (api.isOffline(err)) showGate("offline");
+        else if (err && err.status === 403) showGate("denied");
+        else $("stats-body").innerHTML = `<div class="lib-empty"><p>${esc(api.friendlyError(err))}</p></div>`;
+      });
+  }
+
+  function init() {
+    if (!$("stats-body")) return;
+    $("stats-range").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-days]");
+      if (!b) return;
+      days = Number(b.dataset.days);
+      $("stats-range").querySelectorAll("[data-days]").forEach((x) => x.classList.toggle("active", x === b));
+      O().syncSegmented($("stats-range"));
+      load();
+    });
+    document.addEventListener("openph:update", render);
+    document.addEventListener("openph:auth", load);
+    load();
+  }
+
+  window.OpenPH.registerPage("stats", init);
+})();
