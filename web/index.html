@@ -60,24 +60,23 @@
 
   <main>
     <section class="home">
-      <div class="wrap home-grid">
-        <div class="home-intro">
+      <div class="wrap">
+        <div class="home-hero">
           <h1 class="home-title">
             <span class="home-title-en">OpenPH</span>
             <span class="home-title-zh" data-zh="校园工具图书馆" data-en="A campus tool library">校园工具图书馆</span>
           </h1>
-          <p class="home-lede" data-zh="PH 学生自己做的校园工具、学习资料和意见箱。挑一本书，翻开就能用。" data-en="Campus tools, study materials and a feedback box, made by PH students. Pick a book and open it.">PH 学生自己做的校园工具、学习资料和意见箱。挑一本书，翻开就能用。</p>
-          <button class="home-search" type="button" data-home-search>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-            <span class="home-search-text" data-zh="搜资料、工具、意见……" data-en="Search materials, tools, feedback…">搜资料、工具、意见……</span>
-            <span class="kbd">⌘K</span>
-          </button>
+          <div class="home-hero-side">
+            <p class="home-lede" data-zh="PH 学生自己做的校园工具、学习资料和意见箱。挑一本书，翻开就能用。" data-en="Campus tools, study materials and a feedback box, made by PH students. Pick a book and open it.">PH 学生自己做的校园工具、学习资料和意见箱。挑一本书，翻开就能用。</p>
+            <button class="home-search" type="button" data-home-search>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <span class="home-search-text" data-zh="搜资料、工具、意见……" data-en="Search materials, tools, feedback…">搜资料、工具、意见……</span>
+              <span class="kbd">⌘K</span>
+            </button>
+          </div>
         </div>
 
-        <div class="home-shelf">
-          <div class="shelf-row" id="section-books"></div>
-          <div class="shelf-plank" aria-hidden="true"></div>
-        </div>
+        <div class="home-books" id="section-books"></div>
 
         <div class="home-desk">
           <div class="desk-card desk-ddl" id="home-ddl" aria-live="polite"></div>

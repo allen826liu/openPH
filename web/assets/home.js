@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpenPH — Home: a shelf of four spines (the sections) and a front desk
+   OpenPH — Home: one book cover per section, then a front desk
    (upcoming deadlines + tools you can open straight away).
    To add a section later, append one entry to SECTIONS.
    ========================================================================== */
@@ -12,7 +12,8 @@
       id: "sec-study",
       href: "study.html",
       zh: "学习资料", en: "Study",
-      color: "var(--bk-blue)", h: 100, w: 1.08,
+      color: "var(--bk-blue)",
+      desc: ["考前手册、讲义和公式速查卡", "Exam briefs, notes and formula cards"],
       label: (t) => {
         const n = window.OpenPH.getAllResources().length;
         return { num: n, unit: t("份资料", n === 1 ? "resource" : "resources") };
@@ -22,15 +23,17 @@
       id: "sec-clubs",
       href: "clubs.html",
       zh: "社团", en: "Clubs",
-      color: "var(--bk-yellow)", h: 86, w: 0.94,
+      color: "var(--bk-yellow)",
       soon: true,
+      desc: ["社团介绍和招新信息，正在整理", "Club profiles and recruiting info, being collected"],
       label: (t) => ({ num: "", unit: t("即将上架", "Coming soon") })
     },
     {
       id: "sec-tools",
       href: "tools.html",
       zh: "工具", en: "Tools",
-      color: "var(--bk-teal)", h: 94, w: 1,
+      color: "var(--bk-teal)",
+      desc: ["算分、DDL 看板、错题本，打开就能用", "Grade planner, deadline board, mistake log"],
       label: (t) => {
         const live = window.OPENPH_DATA.tools.filter((x) => x.live).length;
         return { num: live, unit: t("件可用", "live") };
@@ -40,7 +43,8 @@
       id: "sec-board",
       href: "board.html",
       zh: "意见", en: "Feedback",
-      color: "var(--bk-coral)", h: 82, w: 0.96,
+      color: "var(--bk-coral)",
+      desc: ["说出校园里不方便的事，给别人的想法投票", "Name what's inconvenient on campus, vote on ideas"],
       label: (t) => {
         const n = window.OpenPH.getAllWishes().length;
         return { num: n, unit: t("条意见", n === 1 ? "post" : "posts") };
@@ -50,27 +54,26 @@
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function renderShelf() {
-    const row = document.getElementById("section-books");
-    if (!row) return;
+  function renderBooks() {
+    const grid = document.getElementById("section-books");
+    if (!grid) return;
     const t = window.OpenPH.t;
     const clubsOn = (window.OPENPH_CONFIG || {}).clubsEnabled;
 
-    const spines = SECTIONS.filter((s) => clubsOn || s.id !== "sec-clubs").map((s, i) => {
+    grid.innerHTML = SECTIONS.filter((s) => clubsOn || s.id !== "sec-clubs").map((s, i) => {
       const l = s.label(t);
-      const name = t(s.zh, s.en);
-      const aria = l.num !== "" ? `${name}，${l.num} ${l.unit}` : `${name}，${l.unit}`;
       return `
-      <a class="spine ${s.soon ? "is-soon" : ""}" href="${s.href}"
-         style="--spine:${s.color};--h:${s.h}%;--w:${s.w};--i:${i}" aria-label="${esc(aria)}">
-        <span class="spine-name" aria-hidden="true">${esc(name)}</span>
-        <span class="spine-label" aria-hidden="true">${l.num !== "" ? `<b>${l.num}</b>` : ""}<span>${esc(l.unit)}</span></span>
-        ${s.soon ? `<span class="spine-ribbon" aria-hidden="true"></span>` : ""}
+      <a class="cover ${s.soon ? "is-soon" : ""}" href="${s.href}" style="--cv:${s.color};--i:${i}">
+        <span class="cover-en">${esc(s.en)}</span>
+        <span class="cover-name">${esc(t(s.zh, s.en))}</span>
+        <span class="cover-desc">${esc(t(s.desc[0], s.desc[1]))}</span>
+        <span class="cover-foot">
+          <span class="cover-label">${l.num !== "" ? `<b>${l.num}</b> ` : ""}${esc(l.unit)}</span>
+          <span class="cover-open">${t("翻开", "Open")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+        ${s.soon ? `<span class="cover-ribbon" aria-hidden="true"></span>` : ""}
       </a>`;
     }).join("");
-
-    // A small stack lying flat at the end of the shelf; decoration only
-    row.innerHTML = spines + `<span class="shelf-stack" aria-hidden="true"><i></i><i></i><i></i></span>`;
   }
 
   // Next few deadlines (shared + this visitor's own), linking to the DDL board
@@ -135,14 +138,14 @@
 
   function initHome() {
     if (!document.getElementById("section-books")) return;
-    const render = () => { renderShelf(); renderDeadlines(); renderTools(); };
+    const render = () => { renderBooks(); renderDeadlines(); renderTools(); };
     window.OpenPH.setActiveRender(render);
     render();
     bindSearch();
-    // Books rise onto the shelf once per visit, not on every re-render (language switch etc.)
-    const row = document.getElementById("section-books");
-    row.classList.add("is-rising");
-    setTimeout(() => row.classList.remove("is-rising"), 1200);
+    // Books rise in once per visit, not on every re-render (language switch etc.)
+    const grid = document.getElementById("section-books");
+    grid.classList.add("is-rising");
+    setTimeout(() => grid.classList.remove("is-rising"), 1200);
   }
 
   window.OpenPH.registerPage("home", initHome);
