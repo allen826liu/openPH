@@ -1176,6 +1176,17 @@ input[type="range"].slider::-webkit-slider-thumb {
   white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* Long messages wrap instead of being cut off; an action button (撤销) sits on the right */
+.toast {
+  display: flex; align-items: center; gap: 14px;
+  width: max-content; max-width: min(520px, calc(100vw - 32px));
+  white-space: normal; line-height: 1.45; border-radius: 6px; text-align: left;
+}
+.toast.show.has-action { pointer-events: auto; }
+.toast-action {
+  flex-shrink: 0; padding: 2px 0; border: 0; background: none; color: inherit;
+  font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
 
 /* ---------- Footer ---------- */
 .site-footer {
@@ -1199,7 +1210,8 @@ input[type="range"].slider::-webkit-slider-thumb {
 }
 
 @media (max-width: 760px) {
-  body { padding-bottom: 76px; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .kbd { display: none; }
   .wrap { padding: 0 16px; }
   .nav-links, .icon-btn.kbd-trigger { display: none; }
   .launcher { padding-top: 18px; }
@@ -1217,10 +1229,10 @@ input[type="range"].slider::-webkit-slider-thumb {
   .res-actions { justify-content: flex-end; }
   .wish-item { gap: 12px; padding: 14px 16px; }
   .loop-card { padding: 24px 22px; }
-  .toast { bottom: 86px; }
+  .toast { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px); }
 
   .mobile-dock {
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     position: fixed; left: 14px; right: 14px;
     bottom: max(12px, env(safe-area-inset-bottom));
     z-index: 60; padding: 5px; border-radius: 6px;

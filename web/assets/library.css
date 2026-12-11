@@ -1595,7 +1595,7 @@ html.bk-holding .site-footer {
   margin-top: 18px;
   padding: 4px 2px 8px;
 }
-body[data-page="tools"] #workbench { padding-top: 56px; }
+body[data-page="tools"] #workbench { padding-top: 0; margin-top: 0; }
 
 /* Board heading: 意见 · 许愿池 */
 .page-head h1 .h1-sub {

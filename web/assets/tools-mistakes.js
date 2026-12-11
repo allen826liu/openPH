@@ -205,9 +205,19 @@
       });
       else if (again) update(again.dataset.mkAgain, (m) => { m.stage = 0; m.next = P.addDaysISO(P.todayISO(), GAPS[0]); });
       else if (del) {
-        if (!window.confirm(t("删除这道错题？", "Delete this mistake?"))) return;
-        saveItems(items().filter((x) => x.id !== del.dataset.mkDel));
+        const before = items();
+        const idx = before.findIndex((x) => x.id === del.dataset.mkDel);
+        if (idx < 0) return;
+        const gone = before[idx];
+        saveItems(before.filter((x) => x.id !== gone.id));
         renderMistakes();
+        window.OpenPH.showToast(t("已删除这道错题", "Mistake deleted"), {
+          action: { label: t("撤销", "Undo"), onClick: () => {
+            const now = items();
+            if (!now.some((x) => x.id === gone.id)) { now.splice(Math.min(idx, now.length), 0, gone); saveItems(now); }
+            renderMistakes();
+          } }
+        });
       }
     });
 

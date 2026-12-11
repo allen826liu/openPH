@@ -46,3 +46,9 @@ cronAdd("openph_otp_log_prune", "*/30 * * * *", () => {
     .bind({ before: lib.pbDate(Date.now() - 60 * 60 * 1000) })
     .execute()
 })
+
+// ---- 公开校内邮箱域名：登录框据此提示「用 @xxx 邮箱登录算校内认证」 ----
+routerAdd("GET", "/api/openph/campus-domains", (e) => {
+  const lib = require(`${__hooks}/lib.js`)
+  return e.json(200, { domains: lib.campusDomains() })
+})

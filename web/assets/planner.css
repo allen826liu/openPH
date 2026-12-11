@@ -306,9 +306,9 @@ textarea.pl-input { height: auto; padding: 8px 10px; resize: vertical; line-heig
 
 /* ---------- UX review fixes ---------- */
 /* Scrollable tab bars show a fade on the side that has more */
-.wb-bar .wb-tabs.has-more-right { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
-.wb-bar .wb-tabs.has-more-left { -webkit-mask-image: linear-gradient(to left, #000 82%, transparent); mask-image: linear-gradient(to left, #000 82%, transparent); }
-.wb-bar .wb-tabs.has-more-left.has-more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
+.wb-bar .wb-tabs.has-more-right, .scroll-fade.has-more-right { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+.wb-bar .wb-tabs.has-more-left, .scroll-fade.has-more-left { -webkit-mask-image: linear-gradient(to left, #000 82%, transparent); mask-image: linear-gradient(to left, #000 82%, transparent); }
+.wb-bar .wb-tabs.has-more-left.has-more-right, .scroll-fade.has-more-left.has-more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
 
 /* Field-level errors */
 .pl-input.is-invalid, .pl-input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 2px var(--danger-soft); }
@@ -344,3 +344,42 @@ body[data-page="study"]:not([data-study-view="library"]) .lib-aside > .aside-blo
   .gpa-stat small { min-height: 0; }
 }
 .ddl-name .ddl-meta { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Tools page: the workbench is the page ---------- */
+body[data-page="tools"] .tools-head { margin-bottom: 18px; }
+
+.tools-more {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px;
+  padding-top: 18px; padding-bottom: 56px; font-size: 14px; color: var(--ink-3);
+}
+.tools-more a { color: var(--ink-1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Sign-in: who counts as verified ---------- */
+.auth-rules {
+  margin: 12px 0 0; padding: 10px 12px; border-radius: 4px; background: var(--bg-surface);
+  list-style: none; display: flex; flex-direction: column; gap: 6px;
+  font-size: 12.5px; line-height: 1.55; color: var(--ink-2);
+}
+.auth-rules b { color: var(--ink-1); font-weight: 650; word-break: break-all; }
+
+/* Phones: the three study views share the row instead of scrolling off the edge */
+@media (max-width: 560px) {
+  .study-views { width: 100%; display: flex; }
+  .study-views button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 14px; }
+}
+
+/* GPA on phones: keep the result in view while editing the course list */
+.gpa-mobile-sum { display: none; }
+@media (max-width: 760px) {
+  /* overflow:hidden would stop position:sticky; clip keeps the rounded corners without that */
+  .workbench { overflow: clip; }
+  .gpa-mobile-sum {
+    display: flex; justify-content: space-between; gap: 12px;
+    position: sticky; top: var(--nav-h, 56px); z-index: 5;
+    margin: -4px 0 12px; padding: 10px 14px; border-radius: 4px;
+    background: var(--bg-elevated); border: 1px solid var(--line-1); box-shadow: 0 6px 16px -12px rgba(0,0,0,0.35);
+    font-size: 13px; color: var(--ink-2);
+  }
+  .gpa-mobile-sum b { margin-left: 4px; font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--ink-1); }
+  .gpa-mobile-sum span:first-child b { color: var(--brand); }
+}

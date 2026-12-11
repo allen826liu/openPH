@@ -72,7 +72,8 @@
 
   /* ---------- Toast ---------- */
   let toastTimer = null;
-  function showToast(msg) {
+  // opts.action = { label, onClick } adds a button (e.g. "撤销" after a delete)
+  function showToast(msg, opts) {
     let el = document.getElementById("openph-toast");
     if (!el) {
       el = document.createElement("div");
@@ -82,10 +83,28 @@
       el.setAttribute("aria-live", "polite");
       document.body.appendChild(el);
     }
-    el.textContent = msg;
+    const action = opts && opts.action;
+    el.replaceChildren();
+    const text = document.createElement("span");
+    text.className = "toast-text";
+    text.textContent = msg;
+    el.appendChild(text);
+    el.classList.toggle("has-action", !!action);
+    if (action) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "toast-action";
+      b.textContent = action.label;
+      b.addEventListener("click", () => {
+        clearTimeout(toastTimer);
+        el.classList.remove("show");
+        action.onClick();
+      }, { once: true });
+      el.appendChild(b);
+    }
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => el.classList.remove("show"), action ? 5000 : 2600);
   }
 
   /* ---------- Theme ---------- */
@@ -390,6 +409,10 @@
           <input class="input-field" id="auth-email-input" type="email" required
             placeholder="you@example.com" autocomplete="email" value="${esc(prefill)}">
         </div>
+        <ul class="auth-rules" id="auth-rules">
+          <li>${t("PH 校内邮箱：", "PH school email: ")}<b id="auth-campus-domain">${t("学校发的邮箱", "the one the school gave you")}</b>${t("。登录后是校内认证账号，上传的资料直接上架。", ". You get a verified account and your uploads go live right away.")}</li>
+          <li>${t("其他邮箱（QQ、163、Gmail 等）也能登录，上传的资料要先审核。", "Other emails (QQ, 163, Gmail…) work too; their uploads are reviewed first.")}</li>
+        </ul>
         <div class="form-error" id="auth-error" hidden></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
           <button type="button" class="btn btn-secondary btn-sm" data-close-modal>${t("暂不登录", "Cancel")}</button>
@@ -399,6 +422,12 @@
     `;
     const input = body.querySelector("#auth-email-input");
     const submit = body.querySelector("#auth-email-submit");
+    if (window.OpenPHApi && window.OpenPHApi.campusDomains) {
+      window.OpenPHApi.campusDomains().then((list) => {
+        const el = document.getElementById("auth-campus-domain");
+        if (el && list.length) el.textContent = list.map((d) => "@" + d).join(t("、", ", "));
+      });
+    }
     setTimeout(() => input.focus(), 30);
 
     body.querySelector("#auth-email-form").addEventListener("submit", async (e) => {
@@ -539,6 +568,10 @@
           <label for="auth-name-input"><span>${t("昵称", "Display name")}</span><span class="field-count" data-count-for="auth-name-input">0/24</span></label>
           <input class="input-field" id="auth-name-input" maxlength="24" required autocomplete="nickname">
         </div>
+        <ul class="auth-rules" id="auth-rules">
+          <li>${t("PH 校内邮箱：", "PH school email: ")}<b id="auth-campus-domain">${t("学校发的邮箱", "the one the school gave you")}</b>${t("。登录后是校内认证账号，上传的资料直接上架。", ". You get a verified account and your uploads go live right away.")}</li>
+          <li>${t("其他邮箱（QQ、163、Gmail 等）也能登录，上传的资料要先审核。", "Other emails (QQ, 163, Gmail…) work too; their uploads are reviewed first.")}</li>
+        </ul>
         <div class="form-error" id="auth-error" hidden></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
           <button type="button" class="btn btn-secondary btn-sm" id="auth-name-skip">${t("先不设置", "Skip")}</button>
@@ -636,7 +669,7 @@
     const courses = results.courses || [];
     const sheets = results.sheets || [];
     if (!tools.length && !resources.length && !wishes.length && !courses.length && !sheets.length) {
-      return `<div class="sr-empty">${t("没有找到匹配内容，试试搜“IB”、“AP”、“选课”或“食堂”", "No matches found. Try IB, AP, schedule, or menu.")}</div>`;
+      return `<div class="sr-empty">${t("没有找到匹配内容，试试搜“AP”、“GPA”、“DDL”或“错题”", "No matches found. Try AP, GPA, deadline, or mistakes.")}</div>`;
     }
     let html = "";
     if (tools.length) {
@@ -864,6 +897,15 @@
     }
   }
 
+  // Button widths change after a language switch or when web fonts finish loading;
+  // watch them so the highlight never stays at an old size or position.
+  const segObserver = typeof ResizeObserver === "function"
+    ? new ResizeObserver((entries) => {
+      const segs = new Set(entries.map((en) => en.target.closest(".segmented")).filter(Boolean));
+      segs.forEach((s) => syncSegmented(s, true));
+    })
+    : null;
+
   function syncSegmented(seg, instant) {
     if (!seg) return;
     let thumb = seg.querySelector(".seg-thumb");
@@ -873,6 +915,10 @@
       thumb.setAttribute("aria-hidden", "true");
       seg.prepend(thumb);
       seg.classList.add("has-thumb");
+    }
+    if (segObserver && !seg.__segWatched) {
+      seg.__segWatched = true;
+      seg.querySelectorAll("button").forEach((b) => segObserver.observe(b));
     }
     const active = seg.querySelector("button.active");
     if (!active || active.offsetWidth === 0) {
@@ -889,9 +935,29 @@
     }
   }
 
+  // Horizontal scrollers (filter chips): fade the edge that has more hidden behind it
+  function updateScrollFade(el) {
+    if (!el || !el.isConnected) return;
+    const max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle("has-more-left", el.scrollLeft > 4);
+    el.classList.toggle("has-more-right", max - el.scrollLeft > 4);
+  }
+  function watchScrollFade(el) {
+    if (!el) return;
+    el.classList.add("scroll-fade");
+    if (!el.__fadeBound) {
+      el.__fadeBound = true;
+      el.addEventListener("scroll", () => updateScrollFade(el), { passive: true });
+      const onResize = () => { if (!el.isConnected) window.removeEventListener("resize", onResize); else updateScrollFade(el); };
+      window.addEventListener("resize", onResize, { passive: true });
+    }
+    updateScrollFade(el);
+  }
+
   function initAllSegmented(instant) {
     document.querySelectorAll(".segmented").forEach((seg) => syncSegmented(seg, instant));
   }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => initAllSegmented(true));
 
   /* ---------- PJAX Zero-Flash Smooth Page Router ---------- */
   function loadScriptOnce(src) {
@@ -1115,13 +1181,11 @@
     { c1: "#4A8FD6", c2: "#BED3EC", c3: "#E8F0F9", band: "10%", ink: "rgba(255,255,255,0.92)" }
   ];
   const COVER_BY_ID = {
-    "score-planner": 4,
-    "schedule-checker": 0,
-    "study-quick": 2,
+    "gpa-planner": 4,
+    "final-target": 3,
+    "ap-estimator": 2,
     "ddl-board": 1,
     "mistake-log": 0,
-    "club-fair-map": 5,
-    "formula-cards": 3,
     "sec-study": 0,
     "sec-clubs": 5,
     "sec-tools": 4,
@@ -1162,6 +1226,7 @@
     renderSearchMarkup,
     navigateTo,
     syncSegmented,
+    watchScrollFade,
     coverRecipe,
     coverStyle,
     refreshReviewBadge,

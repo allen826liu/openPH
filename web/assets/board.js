@@ -55,7 +55,9 @@
     renderPipelineCounts(items.length);
 
     if (!items.length) {
-      listEl.innerHTML = `<div class="lib-empty"><p>${t("这一步暂时还没有痛点。", "Nothing at this stage yet.")}</p></div>`;
+      listEl.innerHTML = `<div class="lib-empty"><p>${statusFilter === "all"
+        ? t("许愿池还是空的。提交入口开放后，大家提的意见会显示在这里。", "The wishing well is empty. Once posting opens, everyone's ideas show up here.")
+        : t("这一步暂时还没有意见。", "Nothing at this stage yet.")}</p></div>`;
       return;
     }
 
@@ -69,11 +71,11 @@
       return `
         <article class="wish-item" id="${w.id}">
           <div class="vote-col">
-            <button type="button" class="vote-btn ${btnCls}" data-vote="${w.id}" aria-pressed="${Boolean(counts.userVote)}" title="${t("认证票数", "Verified votes")}">
+            <button type="button" class="vote-btn ${btnCls}" data-vote="${w.id}" aria-pressed="${Boolean(counts.userVote)}" title="${t("总票数", "Total votes")}">
               <span style="font-size:10px;line-height:1">▲</span>
-              <span class="vote-num">${counts.verified}</span>
+              <span class="vote-num">${counts.total}</span>
             </button>
-            ${counts.anon > 0 ? `<span class="vote-split">+${counts.anon}</span>` : ""}
+            ${counts.verified > 0 ? `<span class="vote-split" title="${t("其中校内认证票", "Verified PH votes")}">${t(`认证 ${counts.verified}`, `${counts.verified} verified`)}</span>` : ""}
           </div>
 
           <div class="wish-body">
@@ -109,8 +111,9 @@
 
   function openSubmitWishModal() {
     const cfg = window.OPENPH_CONFIG || {};
-    if (!cfg.authEnabled) {
-      // No real accounts yet: send people to the external form instead of a local-only mock.
+    if (!cfg.wishesBackend) {
+      // Wishes aren't stored on the server yet: an in-site post would only live in this browser,
+      // so send people to the external form (if any) instead of a local-only mock.
       if (cfg.submitWishUrl) window.open(cfg.submitWishUrl, "_blank", "noopener");
       return;
     }
@@ -145,7 +148,7 @@
 
     const submitBtn = document.getElementById("btn-submit-wish");
     const subCfg = window.OPENPH_CONFIG || {};
-    if (!subCfg.authEnabled && !subCfg.submitWishUrl) {
+    if (!subCfg.wishesBackend && !subCfg.submitWishUrl) {
       submitBtn.hidden = true;
       const closed = document.getElementById("wish-closed-note");
       if (closed) closed.hidden = false;

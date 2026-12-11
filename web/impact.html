@@ -21,7 +21,7 @@
   <script>
     (function(){
       var t = localStorage.getItem("openph_v2_theme");
-      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (!t) t = "light";
       document.documentElement.setAttribute("data-theme", t);
     })();
   </script>
@@ -78,9 +78,9 @@
             <p class="metric-foot" data-en="Starts counting once school-email login launches" data-zh="接入学校邮箱认证后开始真实统计">Starts counting once school-email login launches</p>
           </div>
           <div class="metric-card">
-            <div class="metric-val">2</div>
+            <div class="metric-val">5</div>
             <div class="metric-label" data-en="Tools Ready in Preview" data-zh="当前可用工具">Tools Ready in Preview</div>
-            <p class="metric-foot" data-en="Score Planner & Schedule Checker, zero ads" data-zh="算分器与选课冲突检查器 · 零广告">Score Planner & Schedule Checker, zero ads</p>
+            <p class="metric-foot" data-en="GPA, final target, AP estimate, deadlines, mistake log · zero ads" data-zh="GPA、期末保分、AP 估分、DDL、错题本 · 零广告">GPA, final target, AP estimate, deadlines, mistake log · zero ads</p>
           </div>
           <div class="metric-card">
             <div class="metric-val">0</div>
@@ -135,23 +135,12 @@
         </div>
         <div class="case-grid">
           <article class="case-card">
-            <h3>IB / AP / GPA Planner</h3>
-            <p class="case-desc" data-en="Enter current scores to see the gap to a target IB, AP or GPA result. Runs in the browser; nothing is uploaded." data-zh="输入现有成绩，算出离目标 IB / AP / GPA 还差多少。全部在浏览器里计算，不上传任何数据。">Enter current scores to see the gap to a target IB, AP or GPA result. Runs in the browser; nothing is uploaded.</p>
+            <h3>GPA / AP Planner</h3>
+            <p class="case-desc" data-en="Enter current scores to see the gap to a target GPA or AP result. Runs in the browser; nothing is uploaded." data-zh="输入现有成绩，算出离目标 GPA 或 AP 分数还差多少。全部在浏览器里计算，不上传任何数据。">Enter current scores to see the gap to a target GPA or AP result. Runs in the browser; nothing is uploaded.</p>
             <div class="case-kv">
               <div>Status<b>Live in preview</b></div>
               <div>Adoption<b>—</b></div>
-              <div>Scope<b>IB · AP · GPA</b></div>
-              <div>Network<b>CN-direct</b></div>
-            </div>
-          </article>
-
-          <article class="case-card">
-            <h3>Schedule Conflict Checker</h3>
-            <p class="case-desc" data-en="Pick candidate courses and see which periods overlap. Currently uses a sample timetable." data-zh="选几门候选课程，标出时间冲突的课时。目前使用示例课表。">Pick candidate courses and see which periods overlap. Currently uses a sample timetable.</p>
-            <div class="case-kv">
-              <div>Status<b>Interactive demo</b></div>
-              <div>Adoption<b>—</b></div>
-              <div>Data<b>Sample timetable</b></div>
+              <div>Scope<b>AP · GPA</b></div>
               <div>Network<b>CN-direct</b></div>
             </div>
           </article>
