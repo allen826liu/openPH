@@ -268,7 +268,7 @@
       subEl.textContent = t("你的投票自动计为「认证票」，可直接提痛点与推荐资料。", "Your votes count as Verified Votes and submissions are unlocked.");
       const vCount = Object.values(state.votes).filter((v) => v === "verified").length;
       bodyEl.innerHTML = `
-        <div style="padding:14px 16px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--line-1);margin-bottom:16px">
+        <div style="padding:14px 16px;border-radius:var(--r-lg);background:var(--bg-subtle);border:1px solid var(--line-1);margin-bottom:16px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
             <strong>${state.user.name} (${state.user.grade})</strong>
             <span class="tag tag-brand">${t("校内认证", "Verified")}</span>
