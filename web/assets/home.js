@@ -60,7 +60,8 @@
     if (!grid) return;
     const t = window.OpenPH.t;
 
-    grid.innerHTML = SECTIONS.map((s) => `
+    const clubsOn = (window.OPENPH_CONFIG || {}).clubsEnabled;
+    grid.innerHTML = SECTIONS.filter((s) => clubsOn || s.id !== "sec-clubs").map((s) => `
       <a class="book section-book ${s.soon ? "is-soon" : ""}" href="${s.href}">
         <div class="book-cover" style="${coverStyleStrong(s.id)}">
           <span class="section-cover-name">${s.zh}</span>
