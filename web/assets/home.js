@@ -125,69 +125,68 @@
       }).join("")}</ul>`;
   }
 
-  /* ---------- Opening a book: the cover swings open onto a blank page, the page grows to fill
-     the screen, and the section loads behind it. Plain left clicks only; reduced motion skips it. ---------- */
-  const OPEN_MS = 700;
+  /* ---------- Opening a book: the cover swings open into a two-page spread (inside of the cover on
+     the left, a blank page on the right), then the whole spread zooms uniformly to fill the screen and
+     the section loads behind it. Only transform and opacity animate, so it runs on the compositor and
+     stays smooth while the next page is being swapped in. Plain left clicks only; reduced motion skips it. ---------- */
+  const OPEN_MS = 820;
   let opening = false;
 
   function openBook(cover, href) {
     opening = true;
     const r = cover.getBoundingClientRect();
+    const w = r.width, h = r.height;
     const vw = window.innerWidth, vh = window.innerHeight;
+
+    // The spread: left page = inside of the cover once it has swung over, right page = first blank page
     const root = document.createElement("div");
     root.className = "bk-open";
-    root.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px;--cv:${cover.style.getPropertyValue("--cv")}`;
+    root.style.cssText = `top:${r.top}px;left:${r.left - w}px;width:${2 * w}px;height:${h}px;--cv:${cover.style.getPropertyValue("--cv")}`;
     root.setAttribute("aria-hidden", "true");
-
-    const page = document.createElement("div");
-    page.className = "bk-page";
-    const leaf = document.createElement("div");
-    leaf.className = "bk-cover";
-    leaf.style.width = `${r.width}px`;
+    root.innerHTML = `<div class="bk-right"><div class="bk-paper"></div></div>
+      <div class="bk-cover"><div class="bk-back"><div class="bk-paper"></div></div></div>
+      <div class="bk-fill"></div>`;
+    const leaf = root.querySelector(".bk-cover");
     const front = cover.cloneNode(true);
     front.removeAttribute("href");
     front.removeAttribute("style");
     front.className = `${cover.className} bk-front`;
-    const back = document.createElement("div");
-    back.className = "bk-back";
-    leaf.append(front, back);
-    root.append(page, leaf);
+    leaf.prepend(front);
     document.body.appendChild(root);
     cover.style.visibility = "hidden";
 
-    const ease = "cubic-bezier(0.65, 0, 0.25, 1)";
-    const css = getComputedStyle(document.documentElement);
-    const paper = css.getPropertyValue(document.documentElement.dataset.theme === "dark" ? "--bg-surface" : "--bg-elevated").trim();
-    const canvas = css.getPropertyValue("--bg-canvas").trim();
-    const ink = css.getPropertyValue("--rule").trim();
-    leaf.animate([
-      { transform: "rotateY(0deg)" },
-      { transform: "rotateY(-160deg)", offset: 0.5 },
-      { transform: "rotateY(-175deg)" }
-    ], { duration: OPEN_MS, easing: ease, fill: "forwards" });
-    // Fade the two faces, not the leaf: opacity on a preserve-3d parent flattens it
-    [front, back].forEach((face) => face.animate([
-      { opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }
-    ], { duration: OPEN_MS, easing: "linear", fill: "forwards" }));
-    root.animate([
-      { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` },
-      { top: `${r.top - 10}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px`, offset: 0.4 },
-      { top: "0px", left: "0px", width: `${vw}px`, height: `${vh}px` }
-    ], { duration: OPEN_MS, easing: ease, fill: "forwards" });
-    const grown = page.animate([
-      { backgroundColor: paper, borderRadius: "2px 8px 8px 2px", borderColor: ink },
-      { backgroundColor: paper, borderRadius: "2px 8px 8px 2px", borderColor: ink, offset: 0.45 },
-      { backgroundColor: canvas, borderRadius: "0px", borderColor: "rgba(0,0,0,0)" }
-    ], { duration: OPEN_MS, easing: ease, fill: "forwards" }).finished;
+    // Zoom target: the whole spread on landscape screens, just the right page on portrait ones.
+    // Uniform scale ("cover" fit), so nothing stretches.
+    const landscape = vw >= vh;
+    const tw = landscape ? 2 * w : w;
+    const cx = landscape ? r.left : r.left + w / 2;
+    const s = Math.max(vw / tw, vh / h) * 1.1;
+    const dx = vw / 2 - cx, dy = vh / 2 - (r.top + h / 2);
+    root.style.transformOrigin = `${landscape ? w : 1.5 * w}px ${h / 2}px`;
 
-    // Start loading once the page covers most of the screen, so the swap happens out of sight
-    const loaded = new Promise((res) => setTimeout(res, OPEN_MS * 0.65))
+    const opts = { duration: OPEN_MS, fill: "forwards" };
+    leaf.animate([
+      { transform: "rotateY(0deg)", easing: "cubic-bezier(0.45, 0.05, 0.2, 1)" },
+      { transform: "rotateY(-180deg)", offset: 0.5 },
+      { transform: "rotateY(-180deg)" }
+    ], opts);
+    const zoom = root.animate([
+      { transform: "translate(0px, 0px) scale(1)" },
+      { transform: "translate(0px, -6px) scale(1.015)", offset: 0.34, easing: "cubic-bezier(0.65, 0, 0.15, 1)" },
+      { transform: `translate(${dx}px, ${dy}px) scale(${s})` }
+    ], opts).finished;
+    root.querySelector(".bk-fill").animate([
+      { opacity: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 }
+    ], { ...opts, easing: "ease-in" });
+
+    // Load the section once the page covers most of the screen, so the swap happens out of sight
+    const loaded = new Promise((res) => setTimeout(res, OPEN_MS * 0.7))
       .then(() => window.OpenPH.navigateTo(href, true));
 
     let done = false;
     const finish = () => { if (done) return; done = true; root.remove(); opening = false; };
-    Promise.all([grown, loaded]).catch(() => {}).then(() => {
-      root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" })
+    Promise.all([zoom, loaded]).catch(() => {}).then(() => {
+      root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" })
         .finished.then(finish, finish);
     });
     // Never leave the overlay covering the page, whatever happens to the animations
