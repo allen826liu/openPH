@@ -22,3 +22,9 @@
 - 资料打开方式：右侧抽屉换成居中、接近全屏的阅读窗口（`web/assets/viewer.js`，所有页面加载），PDF / 图片 / 链接 / 交互 HTML / 站内讲义都在里面打开，顶栏有新标签页打开、铺满、关闭（Esc）；HTML 仍在 sandbox iframe 里，不给新标签页打开。
 - 验证：浏览器里走通 PDF、HTML 沙盒（仍读不到令牌）、站内讲义、收藏切换、审核台通过/撤销/驳回/退回、手机 375px、未登录提示；`npm test` 57/57。本地库把测试号 tester1@campus.test 设成了 moderator，测试用的那条资料已恢复原状。
 - 还剩：真正的审核员人选；目前设审核员只能改数据库或用 PocketBase 后台改 role。
+
+## 2026-12-11 · PR #1 合并 main 解决冲突
+- main 上新合了 #3（`OPENPH_CONFIG` 开关：`authEnabled` / `clubsEnabled`、AP 权重修复）和 #4（Impact 文案、图标、分享卡片、404）。合并后只有 `web/study.html`、`web/assets/study.js` 冲突。
+- 处理：保留本分支的 upload.html 链接和居中阅读窗口，丢掉 main 上只在本地生效的投稿弹窗和抽屉；「+ 投稿」跟随 `authEnabled`（关着就跳 `submitResourceUrl`，没配就隐藏）。`authEnabled: false` 时登录按钮也被 #3 的 CSS 隐藏，所以 #1 合进 main 后线上不会露出连不上的登录。
+- 验证：`bash backend/tests/run.sh` 57/57；静态预览学习页正常，登录按钮和投稿按钮都隐藏，唯一报错是没起后端时请求 8090 失败（预期内）。
+- 还剩：后端上线后把 `data.js` 里 `authEnabled` 改成 true；Impact 页「目前没有账号系统」那句到时要改；关着登录时 upload/me/review 页仍可直接输网址打开。
