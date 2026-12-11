@@ -199,6 +199,9 @@
         return;
       }
       P.downloadText(`openph-ddl-${P.todayISO()}.ics`, P.buildICS(items, window.OpenPH.state.lang), "text/calendar;charset=utf-8");
+      window.OpenPH.showToast(t(
+        `已导出 ${items.length} 条。iPhone：在「文件」里点开这个 .ics 加入日历；安卓：用日历 App 导入。`,
+        `Exported ${items.length}. iPhone: open the .ics in Files to add it; Android: import it in your calendar app.`));
       window.OpenPH.showToast(t(`已导出 ${items.length} 条，用手机日历打开这个文件即可导入`, `Exported ${items.length}. Open the file with your calendar app to import.`));
     });
     document.getElementById("ddl-export-btn").addEventListener("click", () => P.exportBackup("ddl"));

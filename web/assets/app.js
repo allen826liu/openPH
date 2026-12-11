@@ -140,6 +140,8 @@
     renderAuthButton();
     applyTheme(state.theme);
     document.dispatchEvent(new CustomEvent("openph:update"));
+    // Labels changed width: move the segmented highlights to match
+    initAllSegmented(true);
   }
 
   /* ---------- Shared Data Helpers ---------- */
@@ -459,12 +461,28 @@
       const hay = `${item.id} ${item.zh.title} ${item.zh.desc} ${item.en.title} ${item.en.desc} ${item.grade}`.toLowerCase();
       return hay.includes(term);
     });
-    return { tools, resources, wishes };
+    // Course roadmaps and cheat sheets from study-data.js
+    const study = window.OPENPH_STUDY || {};
+    const txt = (v) => (v && typeof v === "object" ? `${v.zh || ""} ${v.en || ""}` : v || "");
+    const courses = (study.courses || []).filter((c) => {
+      if (!term) return false;
+      const hay = `${c.name} ${c.subject || ""} ${c.units.map((u) => u.title).join(" ")}`.toLowerCase();
+      return hay.includes(term);
+    });
+    const sheets = (study.cheatSheets || []).filter((s) => {
+      if (!term) return false;
+      const course = (study.courses || []).find((c) => c.id === s.course);
+      const hay = `${txt(s.title)} ${course ? course.name : ""} ${s.items.map((i) => txt(i.q)).join(" ")}`.toLowerCase();
+      return hay.includes(term);
+    });
+    return { tools, resources, wishes, courses, sheets };
   }
 
   function renderSearchMarkup(results) {
     const { tools, resources, wishes } = results;
-    if (!tools.length && !resources.length && !wishes.length) {
+    const courses = results.courses || [];
+    const sheets = results.sheets || [];
+    if (!tools.length && !resources.length && !wishes.length && !courses.length && !sheets.length) {
       return `<div class="sr-empty">${t("没有找到匹配内容，试试搜“IB”、“AP”、“选课”或“食堂”", "No matches found. Try IB, AP, schedule, or menu.")}</div>`;
     }
     let html = "";
@@ -482,6 +500,30 @@
             </div>
           </div>
           <span class="tag ${item.live ? "tag-brand" : "tag-neutral"}">${copy.badge}</span>
+        </a>`;
+      });
+      html += `</div>`;
+    }
+    if (courses.length || sheets.length) {
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const pick = (v) => (v && typeof v === "object" ? v[state.lang] || v.zh || v.en : v || "");
+      html += `<div class="sr-group"><div class="sr-label">${t("课程路线图和速查卡", "Course roadmaps & cheat sheets")}</div>`;
+      courses.slice(0, 3).forEach((c) => {
+        html += `<a class="sr-item" href="study.html?course=${encodeURIComponent(c.id)}">
+          <div class="sr-item-l"><div style="min-width:0">
+            <div class="sr-item-title">${esc(c.name)}</div>
+            <div class="sr-item-sub">${t(`课程路线图 · ${c.units.length} 个 Unit`, `Course roadmap · ${c.units.length} units`)}</div>
+          </div></div>
+          <span class="tag tag-neutral">${t("路线图", "Roadmap")}</span>
+        </a>`;
+      });
+      sheets.slice(0, 3).forEach((s) => {
+        html += `<a class="sr-item" href="study.html?view=sheets&amp;sheet=${encodeURIComponent(s.id)}">
+          <div class="sr-item-l"><div style="min-width:0">
+            <div class="sr-item-title">${esc(pick(s.title))}</div>
+            <div class="sr-item-sub">${t(`速查卡 · ${s.items.length} 条`, `Cheat sheet · ${s.items.length} items`)}</div>
+          </div></div>
+          <span class="tag tag-neutral">${t("速查卡", "Cheat sheet")}</span>
         </a>`;
       });
       html += `</div>`;
@@ -776,6 +818,13 @@
         if (old) old.remove();
       });
 
+      const oldTitle = document.querySelector("title");
+      const newTitle = doc.querySelector("title");
+      if (oldTitle && newTitle) {
+        ["zh", "en"].forEach((k) => {
+          if (newTitle.dataset[k]) oldTitle.dataset[k] = newTitle.dataset[k]; else delete oldTitle.dataset[k];
+        });
+      }
       document.title = doc.title;
       document.body.dataset.page = doc.body.dataset.page || "";
       document.body.dataset.defaultLang = doc.body.dataset.defaultLang || "zh";
