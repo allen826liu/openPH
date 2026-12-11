@@ -7,8 +7,8 @@
 window.OPENPH_CONFIG = {
   // Email-code sign-in is only simulated in localStorage; hide it until a real backend exists.
   authEnabled: false,
-  // clubs.html has no content yet; keep it out of navigation.
-  clubsEnabled: false,
+  // Clubs page shows a "coming soon" empty state until club data arrives.
+  clubsEnabled: true,
   // External form links (腾讯问卷 / 飞书表单). Empty = the submit button stays hidden.
   submitResourceUrl: "",
   submitWishUrl: ""
