@@ -1,0 +1,114 @@
+// 钩子共用的小工具（模块，不是钩子文件；在 handler 内用 require(`${__hooks}/lib.js`) 引入）
+
+const MB = 1024 * 1024
+
+module.exports = {
+  MAX_PER_DAY: 10,
+  MAX_PENDING_NON_CAMPUS: 5,
+
+  // tags 在记录里是 JSON，解析成字符串数组；格式不对返回 null
+  readTags(rec) {
+    const raw = rec.get("tags")
+    if (raw === null || raw === undefined) return []
+    let v
+    try {
+      v = JSON.parse(typeof raw === "string" ? raw : toString(raw))
+    } catch (_) {
+      return null
+    }
+    if (v === null) return []
+    return Array.isArray(v) ? v : null
+  },
+
+  checkTags(rec) {
+    const tags = this.readTags(rec)
+    if (tags === null || tags.some((t) => typeof t !== "string")) {
+      throw new BadRequestError("标签格式不正确，应为文字列表。")
+    }
+    if (tags.length > 6) throw new BadRequestError("标签最多 6 个。")
+    for (const t of tags) {
+      if (t.trim().length === 0) throw new BadRequestError("标签不能为空。")
+      if ([...t].length > 20) throw new BadRequestError("每个标签最多 20 个字。")
+    }
+  },
+  MAX_SIZE: { pdf: 20 * MB, image: 5 * MB, html: 2 * MB },
+
+  // 校内域名：OPENPH_CAMPUS_DOMAINS，逗号分隔。完整域名匹配（子域名不算），大小写不敏感。
+  campusDomains() {
+    return String($os.getenv("OPENPH_CAMPUS_DOMAINS") || "")
+      .split(",")
+      .map((s) => s.trim().toLowerCase().replace(/^@/, ""))
+      .filter((s) => s)
+  },
+
+  isCampusEmail(email) {
+    const e = String(email || "").trim().toLowerCase()
+    const at = e.lastIndexOf("@")
+    if (at < 1) return false
+    return this.campusDomains().indexOf(e.slice(at + 1)) >= 0
+  },
+
+  isModerator(auth) {
+    return !!auth && auth.collection().name === "users" && auth.getString("role") === "moderator"
+  },
+
+  // Asia/Shanghai（UTC+8，无夏令时）当天 0 点对应的 UTC 时间，PocketBase 日期格式
+  shanghaiDayStartUTC() {
+    const H8 = 8 * 3600 * 1000
+    const DAY = 24 * 3600 * 1000
+    const start = Math.floor((Date.now() + H8) / DAY) * DAY - H8
+    return new Date(start).toISOString().replace("T", " ")
+  },
+
+  // 同一邮箱的验证码请求计数，存在 otp_log 表里（服务重启不清零）。
+  // 返回 true 表示放行，并记一次；false 表示窗口内已满。
+  OTP_WINDOW_MS: 10 * 60 * 1000,
+  OTP_MAX_PER_WINDOW: 3,
+
+  pbDate(ms) {
+    return new Date(ms).toISOString().replace("T", " ")
+  },
+
+  hitOtp(email) {
+    const since = this.pbDate(Date.now() - this.OTP_WINDOW_MS)
+    const used = $app.countRecords(
+      "otp_log",
+      $dbx.hashExp({ email: email }),
+      $dbx.exp("created > {:since}", { since: since })
+    )
+    if (used >= this.OTP_MAX_PER_WINDOW) return false
+    const rec = new Record($app.findCollectionByNameOrId("otp_log"))
+    rec.set("email", email)
+    $app.save(rec)
+    return true
+  },
+
+  // 读文件头部字节
+  head(file, n) {
+    const r = file.reader.open()
+    try {
+      return toBytes(r, n)
+    } finally {
+      r.close()
+    }
+  },
+
+  // 按文件头判断真实类型：pdf / image / html / null
+  sniff(bytes) {
+    const b = bytes
+    const eq = (off, arr) => arr.every((v, i) => b[off + i] === v)
+    if (b.length >= 5 && eq(0, [0x25, 0x50, 0x44, 0x46, 0x2d])) return "pdf" // %PDF-
+    if (eq(0, [0xff, 0xd8, 0xff])) return "image" // jpeg
+    if (eq(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return "image" // png
+    if (eq(0, [0x47, 0x49, 0x46, 0x38]) && (b[4] === 0x37 || b[4] === 0x39) && b[5] === 0x61) return "image" // gif
+    if (eq(0, [0x52, 0x49, 0x46, 0x46]) && eq(8, [0x57, 0x45, 0x42, 0x50])) return "image" // webp
+    // html：不含 NUL，且头部像 HTML
+    if (b.length > 0 && b.indexOf(0) < 0) {
+      let s = ""
+      for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i])
+      s = s.replace(/^﻿|^\xEF\xBB\xBF/, "").toLowerCase()
+      if (/<\s*(!doctype\s+html|html|head|body|meta|title|script|style|div|p|h[1-6]|a|span|svg)\b/.test(s)) return "html"
+    }
+    return null
+  },
+}

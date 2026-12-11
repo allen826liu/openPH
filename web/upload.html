@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>上传资料 — OpenPH</title>
+  <script>
+    (function(){
+      var t = localStorage.getItem("openph_v2_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/library.css">
+  <link rel="stylesheet" href="assets/platform.css">
+</head>
+<body data-page="upload" data-default-lang="zh">
+
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="index.html" aria-label="OpenPH">
+        <span class="brand-mark" aria-hidden="true">PH</span>
+        <span>OpenPH</span>
+      </a>
+      <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-zh="图书馆" data-en="Library">图书馆</span></a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn kbd-trigger" type="button" data-open-cmd aria-label="Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+        <button class="icon-btn" type="button" data-lang-toggle>EN</button>
+        <button class="auth-btn" type="button" data-auth-btn data-zh="登录" data-en="Sign in">登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="page-head page-head-lib">
+        <div>
+          <h1 data-zh="上传资料" data-en="Upload">上传资料</h1>
+          <p class="page-sub" data-zh="讲义、真题整理、好用的外链，放上书架给大家用。" data-en="Notes, past-paper guides, great links — shelve them for everyone.">讲义、真题整理、好用的外链，放上书架给大家用。</p>
+        </div>
+      </section>
+
+      <!-- Shown when signed out -->
+      <section class="gate" id="up-gate" hidden>
+        <h2 data-zh="登录后才能上传" data-en="Sign in to upload">登录后才能上传</h2>
+        <p data-zh="用邮箱收一个 6 位验证码就能登录，没有账号会自动注册。" data-en="Sign in with a 6-digit email code. New emails are registered automatically.">用邮箱收一个 6 位验证码就能登录，没有账号会自动注册。</p>
+        <button type="button" class="btn btn-primary" data-open-auth data-zh="登录 / 注册" data-en="Sign in / Sign up">登录 / 注册</button>
+      </section>
+
+      <div class="desk-layout" id="up-desk">
+        <form class="lib-main" id="upload-form" novalidate>
+          <div class="desk-step">
+            <div class="step-label"><span class="step-num">1</span><span data-zh="资料类型" data-en="Type">资料类型</span></div>
+            <div class="kind-grid" role="radiogroup" aria-label="Type">
+              <div class="kind-opt">
+                <input type="radio" name="kind" id="kind-pdf" value="pdf" checked>
+                <label for="kind-pdf"><span class="kind-name">PDF</span><span class="kind-desc" data-zh="讲义、试卷、笔记扫描，20 MB 以内" data-en="Notes, papers, scans · up to 20 MB">讲义、试卷、笔记扫描，20 MB 以内</span></label>
+              </div>
+              <div class="kind-opt">
+                <input type="radio" name="kind" id="kind-image" value="image">
+                <label for="kind-image"><span class="kind-name" data-zh="图片" data-en="Image">图片</span><span class="kind-desc" data-zh="思维导图、板书照片，5 MB 以内" data-en="Mind maps, board photos · up to 5 MB">思维导图、板书照片，5 MB 以内</span></label>
+              </div>
+              <div class="kind-opt">
+                <input type="radio" name="kind" id="kind-link" value="link">
+                <label for="kind-link"><span class="kind-name" data-zh="链接" data-en="Link">链接</span><span class="kind-desc" data-zh="Notion、Quizlet、网盘，国内能打开的" data-en="Notion, Quizlet, cloud drives">Notion、Quizlet、网盘，国内能打开的</span></label>
+              </div>
+              <div class="kind-opt">
+                <input type="radio" name="kind" id="kind-html" value="html">
+                <label for="kind-html"><span class="kind-name" data-zh="交互 HTML" data-en="Interactive HTML">交互 HTML</span><span class="kind-desc" data-zh="带计时、批改的网页，2 MB 以内" data-en="Self-grading pages · up to 2 MB">带计时、批改的网页，2 MB 以内</span><span class="kind-lock" id="kind-html-lock" data-zh="仅校内认证账号 · 需审核" data-en="Verified PH only · reviewed">仅校内认证账号 · 需审核</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="desk-step">
+            <div class="step-label"><span class="step-num">2</span><span id="up-step2-label" data-zh="选择文件" data-en="Choose a file">选择文件</span></div>
+            <!-- File mode (pdf/image/html) -->
+            <div id="up-file-wrap">
+              <label class="dropzone" id="up-drop" for="up-file-in">
+                <span class="dropzone-title" data-zh="把文件拖到这里，或点一下选择" data-en="Drop a file here, or click to choose">把文件拖到这里，或点一下选择</span>
+                <span class="dropzone-hint" id="up-drop-hint">PDF · 20 MB</span>
+              </label>
+              <input type="file" id="up-file-in" hidden>
+              <!-- After a file is chosen, JS swaps the dropzone content for:
+              <div class="file-chip"><span class="mini-cover" ...>PDF</span><div><div class="file-chip-name">ch04-review.pdf</div><div class="file-chip-size">1.2 MB</div></div><button type="button" class="text-btn">换一个</button></div>
+              and adds .has-file to .dropzone -->
+            </div>
+            <!-- Link mode -->
+            <div class="form-group" id="up-url-wrap" hidden>
+              <input class="input-field" id="up-url-in" type="url" placeholder="https://..." aria-label="URL">
+              <div class="field-hint" data-zh="请确认不用登录也能打开，并且在国内能访问。" data-en="Make sure it opens without signing in, from inside China.">请确认不用登录也能打开，并且在国内能访问。</div>
+            </div>
+          </div>
+
+          <div class="desk-step">
+            <div class="step-label"><span class="step-num">3</span><span data-zh="书目信息" data-en="Details">书目信息</span></div>
+            <div class="form-group">
+              <label for="up-title-in"><span data-zh="标题" data-en="Title">标题</span><span class="field-count" data-count-for="up-title-in">0/80</span></label>
+              <input class="input-field" id="up-title-in" maxlength="80" required placeholder="IB Physics HL 电磁学速查">
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="up-curr-in" data-zh="课程体系" data-en="Curriculum">课程体系</label>
+                <select class="select-clean" id="up-curr-in">
+                  <option value="IB">IB</option>
+                  <option value="AP">AP</option>
+                  <option value="A-Level">A-Level</option>
+                  <option value="general" data-zh="通用" data-en="General">通用</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="up-subj-in" data-zh="学科" data-en="Subject">学科</label>
+                <input class="input-field" id="up-subj-in" list="up-subj-list" required placeholder="Chemistry">
+                <datalist id="up-subj-list">
+                  <option value="Math"></option><option value="Physics"></option><option value="Chemistry"></option><option value="Biology"></option>
+                  <option value="Econ"></option><option value="CS"></option><option value="English"></option><option value="Humanities"></option>
+                </datalist>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="up-summary-in"><span data-zh="简介" data-en="Summary">简介</span><span class="field-count" data-count-for="up-summary-in">0/500</span></label>
+              <textarea class="textarea-field" id="up-summary-in" maxlength="500" rows="3" data-ph-zh="覆盖哪几章、适合什么时候用" data-ph-en="Which chapters, and when it helps" placeholder="覆盖哪几章、适合什么时候用"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="up-tag-in"><span data-zh="标签" data-en="Tags">标签</span><span class="field-count" id="up-tag-count">0/6</span></label>
+              <div class="tag-input" id="up-tags">
+                <!-- chips: <span class="tag tag-neutral">月考<button type="button" aria-label="remove">×</button></span> -->
+                <input id="up-tag-in" data-ph-zh="输入后按回车" data-ph-en="Type and press Enter" placeholder="输入后按回车">
+              </div>
+            </div>
+          </div>
+
+          <div class="desk-submit">
+            <span class="desk-submit-note" id="up-outcome" data-zh="你是校内认证账号，提交后直接上架。" data-en="You're verified — this goes live right away.">你是校内认证账号，提交后直接上架。</span>
+            <button type="submit" class="btn btn-primary" id="up-submit" data-zh="放上书架" data-en="Shelve it">放上书架</button>
+          </div>
+          <div class="form-error" id="up-error" hidden></div>
+        </form>
+
+        <aside class="lib-aside" aria-label="Preview">
+          <section class="aside-block">
+            <div class="aside-label" data-zh="书架上会这样显示" data-en="On the shelf">书架上会这样显示</div>
+            <div class="preview-card">
+              <span class="mini-cover" id="up-preview-cover" style="--c1:#d7c9ef;--c2:#efe9f8;--c3:#fff;--band:6px;--cover-ink:#2c2340">PDF</span>
+              <div>
+                <div class="preview-title is-empty" id="up-preview-title" data-zh="还没有标题" data-en="Untitled">还没有标题</div>
+                <div class="preview-meta" id="up-preview-meta">IB · —</div>
+              </div>
+            </div>
+          </section>
+          <section class="aside-block">
+            <div class="aside-label" data-zh="上架规则" data-en="Shelving rules">上架规则</div>
+            <ul class="rule-list">
+              <li><span data-zh="校内认证 · PDF / 图片 / 链接" data-en="Verified · PDF / image / link">校内认证 · PDF / 图片 / 链接</span><span class="stamp stamp-approved" data-zh="直接上架" data-en="LIVE">直接上架</span></li>
+              <li><span data-zh="校内认证 · 交互 HTML" data-en="Verified · HTML">校内认证 · 交互 HTML</span><span class="stamp stamp-pending" data-zh="先审核" data-en="REVIEW">先审核</span></li>
+              <li><span data-zh="其他邮箱 · PDF / 图片 / 链接" data-en="Other emails · PDF / image / link">其他邮箱 · PDF / 图片 / 链接</span><span class="stamp stamp-pending" data-zh="先审核" data-en="REVIEW">先审核</span></li>
+            </ul>
+            <div class="quota">
+              <div class="quota-text"><span data-zh="今天还能上传" data-en="Left today">今天还能上传</span><span id="up-quota-text">8 / 10</span></div>
+              <div class="quota-bar"><span id="up-quota-bar" style="width:20%"></span></div>
+            </div>
+          </section>
+          <section class="aside-block">
+            <p class="aside-text" data-zh="只收原创笔记和合法公开的资源。别人的付费资料、整本教材扫描会被撤下。" data-en="Original notes and legal public resources only. Paid material and full textbook scans will be removed.">只收原创笔记和合法公开的资源。别人的付费资料、整本教材扫描会被撤下。</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <span>OpenPH · <span data-zh="仅收录原创笔记与合法公开资源" data-en="Student notes & legal public links only">仅收录原创笔记与合法公开资源</span></span>
+      <div class="footer-links">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h3v15"/><path d="M9 4h4v15"/><path d="M14.5 5.2l3.6-1 3 13.5-3.6 1z"/><path d="M3 20h18"/></svg>
+      <span data-zh="图书馆" data-en="Library">图书馆</span>
+    </a>
+    <a href="study.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-zh="资料" data-en="Study">资料</span>
+    </a>
+    <a href="clubs.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+      <span data-zh="社团" data-en="Clubs">社团</span>
+    </a>
+    <a href="tools.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span data-zh="工具" data-en="Tools">工具</span>
+    </a>
+    <a href="board.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span data-zh="意见" data-en="Feedback">意见</span>
+    </a>
+  </nav>
+
+  <script src="assets/pocketbase.umd.js"></script>
+  <script src="assets/openph-api.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/viewer.js"></script>
+  <script src="assets/upload.js"></script>
+</body>
+</html>

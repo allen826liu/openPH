@@ -2,12 +2,16 @@ name: Deploy to openph.cn
 
 # 推送 main 后自动部署：把 web/ 和 deploy/ 同步到服务器 /opt/openph-site，
 # 再让服务器套用 deploy/openph.caddy。说明见 DEPLOY.md。
+# 后端代码（backend/pb_hooks、pb_migrations）先复制进 deploy/backend/ 一起同步；
+# 服务器上 openph-deploy 的 crontab 每分钟运行 deploy/backend-run.sh，发现代码变了就重启后端。
 on:
   push:
     branches: [main]
     paths:
       - 'web/**'
       - 'deploy/**'
+      - 'backend/pb_hooks/**'
+      - 'backend/pb_migrations/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -30,6 +34,12 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p 22 -H "${{ secrets.ECS_HOST }}" >> ~/.ssh/known_hosts
 
+      - name: Stage backend code into deploy/backend
+        run: |
+          rm -rf deploy/backend
+          mkdir -p deploy/backend
+          cp -R backend/pb_hooks backend/pb_migrations deploy/backend/
+
       - name: Sync web/ and deploy/
         run: |
           rsync -az --delete --chmod=D755,F644 \
@@ -48,3 +58,12 @@ jobs:
             echo "waiting ($i/6)..."; sleep 10
           done
           exit 1
+
+      - name: Check backend (https://openph.cn/api/health)
+        # 后端第一次装好之前这里会是 502，只提示不算失败。装好后，部署完 1~2 分钟内看门狗会重启后端。
+        run: |
+          for i in $(seq 1 6); do
+            if curl -sf --max-time 10 https://openph.cn/api/health; then echo; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::https://openph.cn/api/health 不通：后端还没安装（见 DEPLOY.md「后端」），或刚部署还在重启。"

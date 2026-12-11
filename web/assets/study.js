@@ -1,6 +1,6 @@
 /* ==========================================================================
    OpenPH v2 — Study Hub Controller
-   Filtering · Slide-Over Reader Drawer · Login-Gated Submission
+   Filtering · Centered reader window · Backend (approved) + static resources
    ========================================================================== */
 
 (function () {
@@ -12,24 +12,93 @@
   let savedOnly = false;
   let query = "";
   let activeDrawerId = null;
+  let pendingOpenId = null;
+
   let teacherListenerBound = false;
 
   function teacherOnly() {
     return Boolean(window.OpenPHStudyPlan && window.OpenPHStudyPlan.isTeacherOnly());
   }
 
-  const CURRICULA = ["IB", "AP", "A-Level"];
-  const CURR_DOT = { IB: "var(--bk-teal)", AP: "var(--bk-coral)", "A-Level": "var(--bk-blue)" };
+  // Approved resources from the backend, normalised to the same shape as data.js entries.
+  let backendRes = [];
+  const htmlCache = new Map();
 
+  const CURRICULA = ["IB", "AP", "A-Level", "general"];
+  const CURR_DOT = { IB: "var(--bk-teal)", AP: "var(--bk-coral)", "A-Level": "var(--bk-blue)", general: "var(--bk-gray)" };
+  const KIND_LABEL = {
+    pdf: { zh: "PDF", en: "PDF" },
+    image: { zh: "图片", en: "Image" },
+    link: { zh: "链接", en: "Link" },
+    html: { zh: "交互 HTML", en: "Interactive HTML" }
+  };
+
+  const esc = (v) => window.OpenPH.esc(v);
+
+  function currLabel(c) {
+    return c === "general" ? window.OpenPH.t("通用", "General") : c;
+  }
+
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(u || "") ? u : "#";
+  }
+
+  /* ---------- Backend data ---------- */
+  function normalize(rec) {
+    const author = (rec.expand && rec.expand.author) || null;
+    let tags = rec.tags;
+    if (typeof tags === "string") { try { tags = JSON.parse(tags); } catch { tags = []; } }
+    if (!Array.isArray(tags)) tags = [];
+    const kind = KIND_LABEL[rec.kind] ? rec.kind : "pdf";
+    const curriculum = rec.curriculum === "通用" ? "general" : (rec.curriculum || "general");
+    const subject = rec.subject || "";
+    const uploader = author ? (author.name || t0("匿名读者", "Anonymous reader")) : t0("匿名读者", "Anonymous reader");
+    const copy = { title: rec.title || "", note: rec.summary || "", curator: uploader };
+    return {
+      backend: true,
+      rec,
+      id: rec.id,
+      kind,
+      curriculum,
+      subject,
+      glyph: subject.slice(0, 2) || KIND_LABEL[kind].zh.slice(0, 2),
+      sourceType: kind === "link" ? "external" : "internal",
+      sourceLabel: KIND_LABEL[kind],
+      url: rec.url || "",
+      updated: String(rec.created || "").slice(0, 10),
+      tags,
+      authorId: author ? author.id : rec.author,
+      uploader,
+      zh: copy,
+      en: copy
+    };
+  }
+
+  function t0(zh, en) {
+    return window.OpenPH.t(zh, en);
+  }
+
+  function loadBackend() {
+    if (!window.OpenPHApi) return Promise.resolve(false);
+    return window.OpenPHApi.listApproved()
+      .then((items) => { backendRes = items.map(normalize); return true; })
+      .catch(() => false); // offline / server down: keep whatever we have, static data still shows
+  }
+
+  function allResources() {
+    return [...backendRes, ...window.OpenPH.getAllResources()];
+  }
+
+  /* ---------- Filtering ---------- */
   function matchesQuery(r) {
     if (!query.trim()) return true;
-    const hay = `${r.curriculum} ${r.subject} ${r.zh.title} ${r.zh.note} ${r.en.title} ${r.en.note}`.toLowerCase();
+    const hay = `${r.curriculum} ${currLabel(r.curriculum)} ${r.subject} ${r.zh.title} ${r.zh.note} ${r.en.title} ${r.en.note} ${(r.tags || []).join(" ")} ${r.backend ? r.uploader : ""}`.toLowerCase();
     return hay.includes(query.trim().toLowerCase());
   }
 
   function getFiltered() {
     const bookmarks = window.OpenPH.state.bookmarks;
-    return window.OpenPH.getAllResources().filter((r) => {
+    return allResources().filter((r) => {
       if (currFilter !== "all" && r.curriculum !== currFilter) return false;
       if (subjFilter !== "all" && r.subject !== subjFilter) return false;
       if (typeFilter === "internal" && r.sourceType !== "internal") return false;
@@ -41,25 +110,36 @@
   }
 
   function renderCurrCounts() {
-    const all = window.OpenPH.getAllResources();
+    const all = allResources();
     document.querySelectorAll("[data-curr-count]").forEach((el) => {
       const c = el.dataset.currCount;
       el.textContent = c === "all" ? all.length : all.filter((r) => r.curriculum === c).length;
     });
+    // The "General" tab only appears when something is filed under it
+    const generalTab = document.getElementById("study-curr-general");
+    if (generalTab) {
+      const has = all.some((r) => r.curriculum === "general");
+      generalTab.style.display = has ? "" : "none";
+      if (!has && currFilter === "general") {
+        currFilter = "all";
+        document.querySelectorAll("#study-curr-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.curr === "all"));
+      }
+      if (window.OpenPH.syncSegmented) window.OpenPH.syncSegmented(document.getElementById("study-curr-tabs"), true);
+    }
   }
 
   function renderSubjects() {
     const wrap = document.getElementById("study-subj-chips");
     if (!wrap) return;
     const t = window.OpenPH.t;
-    const pool = window.OpenPH.getAllResources().filter((r) => currFilter === "all" || r.curriculum === currFilter);
+    const pool = allResources().filter((r) => currFilter === "all" || r.curriculum === currFilter);
     const counts = {};
-    pool.forEach((r) => { counts[r.subject] = (counts[r.subject] || 0) + 1; });
+    pool.forEach((r) => { if (r.subject) counts[r.subject] = (counts[r.subject] || 0) + 1; });
     const subjects = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
     if (subjFilter !== "all" && !counts[subjFilter]) subjFilter = "all";
     wrap.innerHTML = [
       `<button type="button" class="chip ${subjFilter === "all" ? "active" : ""}" data-subj="all">${t("全部", "All")}<span class="tab-count">${pool.length}</span></button>`,
-      ...subjects.map((sj) => `<button type="button" class="chip ${subjFilter === sj ? "active" : ""}" data-subj="${sj}">${sj}<span class="tab-count">${counts[sj]}</span></button>`)
+      ...subjects.map((sj) => `<button type="button" class="chip ${subjFilter === sj ? "active" : ""}" data-subj="${esc(sj)}">${esc(sj)}<span class="tab-count">${counts[sj]}</span></button>`)
     ].join("");
   }
 
@@ -68,25 +148,33 @@
     const t = window.OpenPH.t;
     const copy = r[lang];
     const saved = window.OpenPH.state.bookmarks.includes(r.id);
-    const label = (r.sourceLabel && r.sourceLabel[lang]) || "";
-    const primaryAction = r.sourceType === "internal"
-      ? `<button type="button" class="btn btn-primary btn-xs" data-read-res="${r.id}">${t("站内阅读", "Read guide")}</button>`
-      : `<a class="btn btn-secondary btn-xs" href="${r.url}" target="_blank" rel="noopener noreferrer">${t("前往外链 ↗", "Open link ↗")}</a>`;
+    let label;
+    if (r.backend) {
+      label = `${esc(r.sourceLabel[lang])} · <a href="me.html?u=${encodeURIComponent(r.authorId || "")}">${esc(r.uploader)}</a>`;
+    } else {
+      label = esc((r.sourceLabel && r.sourceLabel[lang]) || "");
+    }
+    let primaryAction;
+    if (r.sourceType === "internal") {
+      primaryAction = `<button type="button" class="btn btn-primary btn-xs" data-read-res="${esc(r.id)}">${t("站内阅读", "Read guide")}</button>`;
+    } else {
+      primaryAction = `<a class="btn btn-secondary btn-xs" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer"${r.backend ? ` data-view-res="${esc(r.id)}"` : ""}>${t("前往外链 ↗", "Open link ↗")}</a>`;
+    }
     return `
       <article class="study-card">
         <div class="study-card-top">
-          <span class="mini-cover study-cover" style="${window.OpenPH.coverStyle(r.id)}" aria-hidden="true">${r.glyph}</span>
-          <h3 class="study-card-title">${copy.title}</h3>
+          <span class="mini-cover study-cover" style="${window.OpenPH.coverStyle(r.id)}" aria-hidden="true">${esc(r.glyph)}</span>
+          <h3 class="study-card-title">${esc(copy.title)}</h3>
         </div>
         ${r.teacherTag ? `<span class="tag pl-teacher">${r.teacherTag.type === "preclass" ? t("老师指定 · 课前必看", "Teacher: watch before class") : t("老师推荐", "Teacher pick")}${r.teacherTag.teacher ? ` · ${window.OpenPHPlanner.esc(r.teacherTag.teacher)}` : ""}</span>` : ""}
-        <p class="study-card-note">${copy.note}</p>
+        <p class="study-card-note">${esc(copy.note)}</p>
         <div class="study-card-foot">
           <div class="study-card-meta">
-            <span class="lib-label"><span class="book-dot" style="--dot:${CURR_DOT[r.curriculum] || "var(--bk-gray)"}"></span>${r.curriculum} · ${r.subject}</span>
+            <span class="lib-label"><span class="book-dot" style="--dot:${CURR_DOT[r.curriculum] || "var(--bk-gray)"}"></span>${esc(currLabel(r.curriculum))}${r.subject ? " · " + esc(r.subject) : ""}</span>
             <i>${label}</i>
           </div>
           <div class="res-actions">
-            <button type="button" class="bm-btn ${saved ? "saved" : ""}" data-bm="${r.id}" aria-label="${t("收藏资料", "Bookmark resource")}" aria-pressed="${saved}" title="${saved ? t("取消收藏", "Remove bookmark") : t("收藏", "Bookmark")}">
+            <button type="button" class="bm-btn ${saved ? "saved" : ""}" data-bm="${esc(r.id)}" aria-label="${t("收藏资料", "Bookmark resource")}" aria-pressed="${saved}" title="${saved ? t("取消收藏", "Remove bookmark") : t("收藏", "Bookmark")}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
             </button>
             ${primaryAction}
@@ -116,7 +204,7 @@
         if (!items.length) return "";
         return `
           <section class="study-group">
-            <div class="study-group-head"><span class="lib-label">${c}</span><span class="study-group-count">${items.length}</span></div>
+            <div class="study-group-head"><span class="lib-label">${esc(currLabel(c))}</span><span class="study-group-count">${items.length}</span></div>
             <div class="study-cards">${items.map(cardHTML).join("")}</div>
           </section>`;
       }).join("");
@@ -130,6 +218,9 @@
     listEl.querySelectorAll("[data-read-res]").forEach((btn) => {
       btn.addEventListener("click", () => openDrawer(btn.dataset.readRes));
     });
+    listEl.querySelectorAll("[data-view-res]").forEach((a) => {
+      a.addEventListener("click", () => { if (window.OpenPHApi) window.OpenPHApi.addView(a.dataset.viewRes); });
+    });
     const clearBtn = listEl.querySelector("[data-clear-filters]");
     if (clearBtn) clearBtn.addEventListener("click", clearFilters);
   }
@@ -140,14 +231,14 @@
     const lang = window.OpenPH.state.lang;
     const t = window.OpenPH.t;
     const bookmarks = window.OpenPH.state.bookmarks;
-    const saved = window.OpenPH.getAllResources().filter((r) => bookmarks.includes(r.id));
+    const saved = allResources().filter((r) => bookmarks.includes(r.id));
     document.getElementById("study-saved-count").textContent = saved.length ? `(${saved.length})` : "";
     listEl.innerHTML = saved.length
       ? saved.map((r) => `
           <li>
-            <button type="button" class="saved-item" data-open-saved="${r.id}">
-              <span class="mini-cover saved-cover" style="${window.OpenPH.coverStyle(r.id)}" aria-hidden="true">${r.glyph}</span>
-              <span class="saved-title">${r[lang].title}</span>
+            <button type="button" class="saved-item" data-open-saved="${esc(r.id)}">
+              <span class="mini-cover saved-cover" style="${window.OpenPH.coverStyle(r.id)}" aria-hidden="true">${esc(r.glyph)}</span>
+              <span class="saved-title">${esc(r[lang].title)}</span>
             </button>
           </li>`).join("")
       : `<li class="saved-empty">${t("点资料卡片上的书签，就会收在这里。", "Tap the bookmark on any resource and it lands here.")}</li>`;
@@ -182,68 +273,88 @@
     document.querySelectorAll("#study-curr-tabs, #study-type-tabs").forEach((seg) => window.OpenPH.syncSegmented(seg, false));
   }
 
-  function openDrawer(resId) {
-    const res = window.OpenPH.getAllResources().find((r) => r.id === resId);
-    if (!res) return;
-    if (res.sourceType === "external") {
+  /* ---------- Reader window (centered, near full-screen) ---------- */
+  function loadHtmlText(res) {
+    if (htmlCache.has(res.id)) return Promise.resolve(htmlCache.get(res.id));
+    return fetch(window.OpenPHApi.fileUrl(res.rec))
+      .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then((text) => { htmlCache.set(res.id, text); return text; });
+  }
+
+  function staticDocHTML(res) {
+    const t = window.OpenPH.t;
+    const copy = res[window.OpenPH.state.lang];
+    const outlineHtml = (copy.outline || []).map((line) => `<li>${esc(line)}</li>`).join("");
+    return `
+      <p class="viewer-lead">${esc(copy.note)}</p>
+      <h3>${t("核心章节与考前重点", "Key Exam Highlights")}</h3>
+      <ul>${outlineHtml}</ul>
+      ${copy.formula ? `<h3>${t("核心公式", "Formulas")}</h3><div class="formula-card">${esc(copy.formula)}</div>` : ""}`;
+  }
+
+  function viewerActions(res) {
+    const t = window.OpenPH.t;
+    const saved = window.OpenPH.state.bookmarks.includes(res.id);
+    return [{
+      label: saved ? t("已收藏 ✓", "Bookmarked ✓") : t("收藏", "Bookmark"),
+      cls: `btn btn-sm ${saved ? "btn-secondary" : "btn-primary"}`,
+      onClick: () => {
+        window.OpenPH.toggleBookmark(res.id);
+        window.OpenPHViewer.setActions(viewerActions(res));
+      }
+    }];
+  }
+
+  // returns true when the resource exists
+  function openDrawer(resId, opts) {
+    const res = allResources().find((r) => r.id === resId);
+    if (!res) return false;
+    const rerender = !!(opts && opts.rerender);
+    if (res.sourceType === "external" && !res.backend) {
       window.open(res.url, "_blank", "noopener,noreferrer");
-      return;
+      return true;
+    }
+    if (!window.OpenPHViewer) return false;
+    // Language / bookmark refresh: only the bar changes, the open file keeps running
+    if (rerender && activeDrawerId === resId && window.OpenPHViewer.isOpen()) {
+      window.OpenPHViewer.setActions(viewerActions(res));
+      return true;
     }
     activeDrawerId = resId;
     const lang = window.OpenPH.state.lang;
-    const t = window.OpenPH.t;
     const copy = res[lang];
-    const saved = window.OpenPH.state.bookmarks.includes(res.id);
-
-    document.getElementById("drawer-tags").innerHTML = `
-      <span class="tag tag-brand">${res.curriculum}</span>
-      <span class="tag tag-neutral">${res.subject}</span>
-      <span class="tag tag-neutral">${res.sourceLabel[lang]}</span>
-    `;
-    document.getElementById("drawer-title").textContent = copy.title;
-    document.getElementById("drawer-curator").textContent = `${copy.curator} · ${res.updated}`;
-
-    const outlineHtml = (copy.outline || []).map((line) => `<li>${line}</li>`).join("");
-    document.getElementById("drawer-body").innerHTML = `
-      <p>${copy.note}</p>
-      <h3>${t("核心章节与考前重点", "Key Exam Highlights")}</h3>
-      <ul>${outlineHtml}</ul>
-      ${copy.formula ? `
-        <h3>${t("核心公式", "Formulas")}</h3>
-        <div class="formula-card">${copy.formula}</div>
-      ` : ""}
-    `;
-
-    const bmBtn = document.getElementById("drawer-bookmark-btn");
-    bmBtn.textContent = saved ? t("已收藏 ✓", "Bookmarked ✓") : t("收藏此讲义", "Bookmark guide");
-    bmBtn.onclick = () => {
-      window.OpenPH.toggleBookmark(res.id);
-      openDrawer(res.id);
+    const meta = res.backend
+      ? `<a href="me.html?u=${encodeURIComponent(res.authorId || "")}">${esc(res.uploader)}</a><span>${esc(res.updated)}</span>`
+      : `<span>${esc(copy.curator)}</span><span>${esc(res.updated)}</span>`;
+    const base = {
+      title: copy.title,
+      tags: [currLabel(res.curriculum), res.subject, res.sourceLabel[lang]].concat(res.backend ? res.tags || [] : []),
+      meta,
+      actions: viewerActions(res),
+      onClose: () => { if (activeDrawerId === resId) activeDrawerId = null; }
     };
 
-    const drawer = document.getElementById("study-drawer");
-    drawer.classList.add("open");
-    drawer.setAttribute("aria-hidden", "false");
+    if (res.backend) {
+      const fileUrl = window.OpenPHApi ? window.OpenPHApi.fileUrl(res.rec) : "";
+      if (res.kind === "pdf" || res.kind === "image") Object.assign(base, { kind: res.kind, src: fileUrl, newTab: fileUrl });
+      else if (res.kind === "link") Object.assign(base, { kind: "link", url: res.url, newTab: safeUrl(res.url) });
+      else if (res.kind === "html") Object.assign(base, { kind: "html", loadHtml: () => loadHtmlText(res) });
+      if (res.zh.note) base.meta += `<span class="viewer-note" title="${esc(res.zh.note)}">${esc(res.zh.note)}</span>`;
+      if (!rerender && window.OpenPHApi) window.OpenPHApi.addView(res.id);
+    } else {
+      Object.assign(base, { kind: "doc", docHTML: staticDocHTML(res) });
+    }
+
+    window.OpenPHViewer.open(base);
+    return true;
   }
 
-  function openSubmitResModal() {
-    const cfg = window.OPENPH_CONFIG || {};
-    if (!cfg.authEnabled) {
-      // No real accounts yet: send people to the external form instead of a local-only mock.
-      if (cfg.submitResourceUrl) window.open(cfg.submitResourceUrl, "_blank", "noopener");
-      return;
-    }
-    if (!window.OpenPH.state.user) {
-      window.OpenPH.showToast(window.OpenPH.t("推荐或投稿资料需先验证 PH 学校邮箱", "Please sign in with your PH school email to submit a resource."));
-      window.OpenPH.openAuthModal(openSubmitResModal);
-      return;
-    }
-    const modal = document.getElementById("submit-res-modal");
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-    document.getElementById("res-title-in").focus();
+  function tryOpenPending() {
+    if (!pendingOpenId) return;
+    if (openDrawer(pendingOpenId)) pendingOpenId = null;
   }
 
+  /* ---------- Init ---------- */
   function initStudy() {
     if (!document.getElementById("study-list")) return;
     currFilter = "all";
@@ -252,6 +363,7 @@
     savedOnly = false;
     query = "";
     activeDrawerId = null;
+    pendingOpenId = new URLSearchParams(window.location.search).get("open");
 
     document.getElementById("study-curr-tabs").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
@@ -289,68 +401,21 @@
       renderList();
     });
 
-    const drawer = document.getElementById("study-drawer");
-    document.getElementById("drawer-close").addEventListener("click", () => {
-      drawer.classList.remove("open");
-      drawer.setAttribute("aria-hidden", "true");
-    });
-    drawer.addEventListener("click", (e) => {
-      if (e.target === drawer) {
-        drawer.classList.remove("open");
-        drawer.setAttribute("aria-hidden", "true");
-      }
-    });
-
+    // Uploading needs the account backend. Until OPENPH_CONFIG.authEnabled is on,
+    // send people to the external form instead, or hide the button if there is none.
     const submitBtn = document.getElementById("btn-submit-resource");
     const subCfg = window.OPENPH_CONFIG || {};
-    if (!subCfg.authEnabled && !subCfg.submitResourceUrl) {
-      submitBtn.hidden = true;
-      const closed = document.getElementById("res-closed-note");
-      if (closed) closed.hidden = false;
-    }
-    submitBtn.addEventListener("click", openSubmitResModal);
-
-    const modal = document.getElementById("submit-res-modal");
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal || e.target.closest("[data-close-res]")) {
-        window.OpenPH.closeModal("submit-res-modal");
+    if (submitBtn && !subCfg.authEnabled) {
+      if (subCfg.submitResourceUrl) {
+        submitBtn.href = subCfg.submitResourceUrl;
+        submitBtn.target = "_blank";
+        submitBtn.rel = "noopener";
+      } else {
+        submitBtn.hidden = true;
+        const closed = document.getElementById("res-closed-note");
+        if (closed) closed.hidden = false;
       }
-    });
-
-    document.getElementById("submit-res-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("res-title-in").value.trim();
-      const curriculum = document.getElementById("res-curr-in").value;
-      const subject = document.getElementById("res-subj-in").value;
-      const url = document.getElementById("res-url-in").value.trim();
-      const note = document.getElementById("res-note-in").value.trim();
-      const u = window.OpenPH.state.user;
-      if (!title || !url || !note) return;
-
-      const host = (() => {
-        try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "Link"; }
-      })();
-
-      window.OpenPH.saveCustomResource({
-        id: "res-user-" + Date.now(),
-        curriculum,
-        subject,
-        glyph: subject.slice(0, 2),
-        tone: "green",
-        sourceType: "external",
-        sourceLabel: { zh: `外链 · ${host}`, en: `External · ${host}` },
-        url,
-        cnDirect: true,
-        updated: "2026-12",
-        bookmarks: 0,
-        zh: { title, note, curator: `${u.name} (${u.grade})` },
-        en: { title, note, curator: `${u.name} (${u.grade})` }
-      });
-
-      e.target.reset();
-      window.OpenPH.closeModal("submit-res-modal");
-      window.OpenPH.showToast(window.OpenPH.t("已提交", "Submitted"));
-    });
+    }
 
     if (window.OpenPHStudyPlan) window.OpenPHStudyPlan.initPlan();
     if (!teacherListenerBound) {
@@ -361,13 +426,18 @@
     window.OpenPH.setActiveRender(() => {
       if (window.OpenPHStudyPlan) window.OpenPHStudyPlan.renderPlan();
       renderAll();
-      if (activeDrawerId && drawer.classList.contains("open")) openDrawer(activeDrawerId);
+      if (activeDrawerId && window.OpenPHViewer && window.OpenPHViewer.isOpen()) openDrawer(activeDrawerId, { rerender: true });
     });
 
     renderAll();
+    tryOpenPending();
 
-    const openId = new URLSearchParams(window.location.search).get("open");
-    if (openId) openDrawer(openId);
+    loadBackend().then((ok) => {
+      if (!ok || !document.getElementById("study-list")) return;
+      renderAll();
+      syncSegs();
+      tryOpenPending();
+    });
   }
 
   window.OpenPH.registerPage("study", initStudy);

@@ -1,7 +1,7 @@
 /* ==========================================================================
    OpenPH v2 — Core Application Engine
    Theme (Daylight/Night) · Bilingual (ZH/EN) · Global Search (Cmd+K)
-   Preview School-Email OTP Auth · Dual-Track Voting w/ Anti-Spam & Upgrade
+   Email-Code Auth (PocketBase) · Dual-Track Voting w/ Anti-Spam & Upgrade
    ========================================================================== */
 
 (function () {
@@ -10,10 +10,8 @@
   const STORAGE = {
     theme: "openph_v2_theme",
     lang: "openph_v2_lang",
-    user: "openph_v2_user",
     votes: "openph_v2_votes",        // { [wishId]: 'anon' | 'verified' }
     customWishes: "openph_v2_custom_wishes",
-    customResources: "openph_v2_custom_resources",
     bookmarks: "openph_v2_bookmarks",
     nudges: "openph_v2_nudges"
   };
@@ -24,7 +22,6 @@
     user: null,
     votes: {},
     customWishes: [],
-    customResources: [],
     bookmarks: [],
     nudges: [],
     pendingAfterAuth: null,
@@ -66,10 +63,9 @@
       state.lang = pageDefaultLang;
     }
 
-    state.user = readJSON(STORAGE.user, null);
+    syncUser();
     state.votes = readJSON(STORAGE.votes, {});
     state.customWishes = readJSON(STORAGE.customWishes, []);
-    state.customResources = readJSON(STORAGE.customResources, []);
     state.bookmarks = readJSON(STORAGE.bookmarks, []);
     state.nudges = readJSON(STORAGE.nudges, []);
   }
@@ -150,11 +146,13 @@
   }
 
   function getAllResources() {
-    return [...state.customResources, ...window.OPENPH_DATA.studyResources];
+    return [...window.OPENPH_DATA.studyResources];
   }
 
   function getWishCounts(wish) {
-    const userVote = state.votes[wish.id];
+    // The stored vote is only "I voted"; whether it counts as verified follows the live login state.
+    const voted = state.votes[wish.id];
+    const userVote = voted ? (isVerified() ? "verified" : "anon") : undefined;
     const verified = wish.verifiedVotes + (userVote === "verified" ? 1 : 0);
     const anon = wish.anonVotes + (userVote === "anon" ? 1 : 0);
     return { verified, anon, total: verified + anon, userVote };
@@ -177,13 +175,13 @@
       writeJSON(STORAGE.votes, state.votes);
       showToast(t("已取消投票", "Vote removed"));
     } else {
-      const mode = state.user ? "verified" : "anon";
+      const mode = isVerified() ? "verified" : "anon";
       state.votes[wishId] = mode;
       writeJSON(STORAGE.votes, state.votes);
       if (mode === "verified") {
         showToast(t("已投出「校内认证票」· 计入社团立项统计", "Verified student vote recorded."));
       } else {
-        showToast(t("已记录匿名支持 · 登录 PH 邮箱可升级为认证票", "Support recorded · Sign in to upgrade to a Verified Vote."));
+        showToast(t("已记录匿名支持 · 用校内邮箱登录可升级为认证票", "Support recorded · Sign in with a campus email to upgrade to a Verified Vote."));
       }
     }
     document.dispatchEvent(new CustomEvent("openph:update"));
@@ -216,20 +214,106 @@
     document.dispatchEvent(new CustomEvent("openph:update"));
   }
 
-  /* ---------- PH School Email Auth Simulator (Preview) ---------- */
+  /* ---------- Helpers: escaping, current user, avatars ---------- */
+  const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
+  }
+
+  function api() {
+    return window.OpenPHApi || null;
+  }
+
+  function syncUser() {
+    const rec = api() ? api().currentUser() : null;
+    // board.js shows `grade` next to a wish, so never leave it empty
+    state.user = rec ? Object.assign({}, rec, { grade: rec.grade || "PH" }) : null;
+  }
+
+  function isVerified() {
+    return !!(state.user && state.user.campus);
+  }
+
+  function displayName(u) {
+    if (!u) return "";
+    return u.name || (u.email ? String(u.email).split("@")[0] : "") || t("读者", "Reader");
+  }
+
+  // size "xl" uses the original image; otherwise a 100x100 thumbnail.
+  function avatarHTML(u, size) {
+    const id = (u && u.id) || "anon";
+    const cls = size === "xl" ? "avatar avatar-xl" : "avatar";
+    const url = api() && u && u.avatar ? api().avatarUrl(u, size === "xl" ? "" : "100x100") : "";
+    const initial = esc((Array.from(displayName(u))[0] || "?").toUpperCase());
+    return `<span class="${cls}" style="${coverStyle(id)}">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : initial}</span>`;
+  }
+
+  /* ---------- Header account button + menu ---------- */
+  function guestBtnHTML() {
+    return `<button class="auth-btn" type="button" data-auth-btn data-zh="登录" data-en="Sign in" title="${esc(t("用邮箱验证码登录或注册", "Sign in or sign up with an email code"))}">${t("登录", "Sign in")}</button>`;
+  }
+
+  function acctHTML() {
+    const u = state.user;
+    const name = esc(displayName(u));
+    return `
+      <div class="acct" data-acct>
+        <button type="button" class="acct-btn" aria-haspopup="menu" aria-expanded="false">${avatarHTML(u)}<span class="acct-name">${name}</span></button>
+        <div class="acct-menu" role="menu" hidden>
+          <div class="acct-menu-head"><strong>${name}</strong><span>${u.campus ? t("校内认证", "Verified PH") : t("普通账号", "Standard account")}</span></div>
+          <a href="me.html" role="menuitem">${t("我的借阅证", "My reader card")}</a>
+          <a href="upload.html" role="menuitem">${t("上传资料", "Upload")}</a>
+          ${u.role === "moderator" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a>` : ""}
+          <button type="button" class="danger" role="menuitem" data-logout>${t("退出登录", "Sign out")}</button>
+        </div>
+      </div>`;
+  }
+
   function renderAuthButton() {
-    document.querySelectorAll("[data-auth-btn]").forEach((btn) => {
+    document.querySelectorAll("[data-auth-btn], .acct").forEach((el) => {
       if (state.user) {
-        btn.classList.add("signed-in");
-        const initial = (state.user.name || "P").charAt(0).toUpperCase();
-        btn.innerHTML = `<span class="auth-avatar">${initial}</span><span>${state.user.name} · ${state.user.grade}</span>`;
-        btn.title = t("点击查看校内认证状态或退出", "View verified status or sign out");
+        el.outerHTML = acctHTML();
+      } else if (el.classList.contains("acct")) {
+        el.outerHTML = guestBtnHTML();
       } else {
-        btn.classList.remove("signed-in");
-        btn.textContent = t("登录", "Sign in");
-        btn.title = t("使用 PH 学校邮箱验证登录", "Sign in with PH school email");
+        el.classList.remove("signed-in");
+        el.textContent = t("登录", "Sign in");
+        el.title = t("用邮箱验证码登录或注册", "Sign in or sign up with an email code");
       }
     });
+    refreshReviewBadge();
+  }
+
+  // Moderators: show how many uploads are waiting, on the avatar and in the menu
+  function refreshReviewBadge() {
+    const api = window.OpenPHApi;
+    if (!state.user || state.user.role !== "moderator" || !api || !api.pendingCount) return;
+    api.pendingCount().then((n) => {
+      document.querySelectorAll("[data-review-count]").forEach((el) => {
+        el.textContent = n;
+        el.hidden = n === 0;
+      });
+      document.querySelectorAll(".acct-btn").forEach((b) => b.classList.toggle("has-pending", n > 0));
+    }).catch(() => {});
+  }
+
+  function closeAcctMenus() {
+    document.querySelectorAll(".acct-menu").forEach((m) => { m.hidden = true; });
+    document.querySelectorAll(".acct-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  }
+
+  function handleAuthChange() {
+    syncUser();
+    renderAuthButton();
+    document.dispatchEvent(new CustomEvent("openph:auth", { detail: { user: state.user } }));
+    document.dispatchEvent(new CustomEvent("openph:update"));
+  }
+
+  /* ---------- Sign in / sign up modal (email code, 3 steps) ---------- */
+  let resendTimer = null;
+  function clearResendTimer() {
+    if (resendTimer) clearInterval(resendTimer);
+    resendTimer = null;
   }
 
   function ensureAuthModal() {
@@ -240,7 +324,7 @@
           <div class="modal-head">
             <div>
               <h2 id="auth-modal-title"></h2>
-              <p class="form-hint" id="auth-modal-sub" style="margin-top:4px"></p>
+              <p class="modal-sub" id="auth-modal-sub"></p>
             </div>
             <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
           </div>
@@ -257,188 +341,257 @@
     });
   }
 
+  function authEls() {
+    return {
+      title: document.getElementById("auth-modal-title"),
+      sub: document.getElementById("auth-modal-sub"),
+      body: document.getElementById("auth-modal-body")
+    };
+  }
+
+  function showAuthError(msg) {
+    const el = document.getElementById("auth-error");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+
   function openAuthModal(afterAction) {
+    if (state.user) {
+      if (typeof afterAction === "function") {
+        afterAction();
+      } else {
+        showToast(isVerified()
+          ? t("你已经登录了", "You're already signed in")
+          : t("你已登录，但不是校内认证账号，投票按普通票计算。", "Signed in, but not a campus-verified account — votes count as standard."));
+      }
+      return;
+    }
     state.pendingAfterAuth = afterAction || null;
     ensureAuthModal();
+    renderEmailStep("");
     const modal = document.getElementById("auth-modal");
-    const titleEl = document.getElementById("auth-modal-title");
-    const subEl = document.getElementById("auth-modal-sub");
-    const bodyEl = document.getElementById("auth-modal-body");
-
-    if (state.user) {
-      titleEl.textContent = t("已通过校内身份认证", "Verified PH Student");
-      subEl.textContent = t("你的投票自动计为「认证票」，可直接提痛点与推荐资料。", "Your votes count as Verified Votes and submissions are unlocked.");
-      const vCount = Object.values(state.votes).filter((v) => v === "verified").length;
-      bodyEl.innerHTML = `
-        <div style="padding:14px 16px;border-radius:var(--r-lg);background:var(--bg-subtle);border:1px solid var(--line-1);margin-bottom:16px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-            <strong>${state.user.name} (${state.user.grade})</strong>
-            <span class="tag tag-brand">${t("校内认证", "Verified")}</span>
-          </div>
-          <div style="font-size:13px;color:var(--ink-2);margin-top:4px">${state.user.email}</div>
-          <div style="font-size:12.5px;color:var(--ink-3);margin-top:8px">
-            ${t(`本浏览器已投出 ${vCount} 张认证票 · 30 天免重复登录态`, `${vCount} verified vote(s) in this browser · 30-day session`)}
-          </div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button type="button" class="btn btn-secondary btn-sm" data-close-modal>${t("关闭", "Close")}</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-sign-out" style="color:var(--danger)">${t("退出登录", "Sign out")}</button>
-        </div>
-      `;
-      bodyEl.querySelector("#btn-sign-out").addEventListener("click", () => {
-        state.user = null;
-        localStorage.removeItem(STORAGE.user);
-        renderAuthButton();
-        closeModal("auth-modal");
-        showToast(t("已退出登录（仍可免登录浏览与支持投票）", "Signed out (browsing & public voting still open)"));
-        document.dispatchEvent(new CustomEvent("openph:update"));
-      });
-    } else {
-      renderEmailStep(titleEl, subEl, bodyEl);
-    }
-
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
   }
 
-  function renderEmailStep(titleEl, subEl, bodyEl) {
-    titleEl.textContent = t("用 PH 学校邮箱登录", "Sign in with PH School Email");
-    subEl.textContent = t(
-      "无需设置密码，6 位验证码登录并保持 30 天免重复验证。当前预览版仅在本地模拟认证流程。",
-      "Passwordless 6-digit code with a 30-day session. Preview mode simulates verification locally."
+  function renderEmailStep(prefill) {
+    const { title, sub, body } = authEls();
+    clearResendTimer();
+    title.textContent = t("登录 / 注册", "Sign in / Sign up");
+    sub.textContent = t(
+      "输入邮箱，我们发一个 6 位验证码。没有账号会自动注册。",
+      "Enter your email and we'll send a 6-digit code. New emails are registered automatically."
     );
-    bodyEl.innerHTML = `
-      <form id="auth-email-form">
+    body.innerHTML = `
+      <form id="auth-email-form" novalidate>
         <div class="form-group">
-          <label for="auth-email-input">${t("学校邮箱", "School Email")}</label>
+          <label for="auth-email-input">${t("邮箱", "Email")}</label>
           <input class="input-field" id="auth-email-input" type="email" required
-            placeholder="name@ph.edu.cn" autocomplete="email">
-          <button type="button" class="demo-fill" id="btn-fill-demo">
-            ✦ ${t("一键填入预览体验账号 (alex.chen@ph.edu.cn)", "Fill demo student email (alex.chen@ph.edu.cn)")}
-          </button>
+            placeholder="you@example.com" autocomplete="email" value="${esc(prefill)}">
         </div>
-        <div class="form-group">
-          <label for="auth-grade-input">${t("所在年级（用于公开页匿名显示）", "Grade (shown anonymously on submissions)")}</label>
-          <select class="select-clean" id="auth-grade-input">
-            <option value="G9">G9</option>
-            <option value="G10">G10</option>
-            <option value="G11" selected>G11</option>
-            <option value="G12">G12</option>
-          </select>
-        </div>
+        <div class="form-error" id="auth-error" hidden></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
           <button type="button" class="btn btn-secondary btn-sm" data-close-modal>${t("暂不登录", "Cancel")}</button>
-          <button type="submit" class="btn btn-primary btn-sm">${t("获取 6 位验证码", "Send 6-digit code")}</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="auth-email-submit">${t("发送验证码", "Send code")}</button>
         </div>
       </form>
     `;
+    const input = body.querySelector("#auth-email-input");
+    const submit = body.querySelector("#auth-email-submit");
+    setTimeout(() => input.focus(), 30);
 
-    const input = bodyEl.querySelector("#auth-email-input");
-    bodyEl.querySelector("#btn-fill-demo").addEventListener("click", () => {
-      input.value = "alex.chen@ph.edu.cn";
-      input.focus();
-    });
-
-    bodyEl.querySelector("#auth-email-form").addEventListener("submit", (e) => {
+    body.querySelector("#auth-email-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = input.value.trim().toLowerCase();
-      if (!email || !email.includes("@")) {
-        showToast(t("请输入有效的学校邮箱", "Please enter a valid school email"));
+      const email = input.value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        showAuthError(t("请输入有效的邮箱", "Please enter a valid email"));
         return;
       }
-      const grade = bodyEl.querySelector("#auth-grade-input").value;
-      renderOtpStep(titleEl, subEl, bodyEl, email, grade);
+      if (!api()) {
+        showAuthError(t("暂时连不上服务器", "Can't reach the server right now"));
+        return;
+      }
+      showAuthError("");
+      submit.disabled = true;
+      submit.textContent = t("发送中…", "Sending…");
+      try {
+        const otpId = await api().requestCode(email);
+        renderCodeStep(email, otpId);
+      } catch (err) {
+        showAuthError(authErrorText(err));
+        submit.disabled = false;
+        submit.textContent = t("发送验证码", "Send code");
+      }
     });
   }
 
-  function renderOtpStep(titleEl, subEl, bodyEl, email, grade) {
-    const demoCode = "482910";
-    titleEl.textContent = t("输入 6 位验证码", "Enter 6-digit code");
-    subEl.textContent = t(
-      `已向 ${email} 发送验证码（预览演示码：${demoCode}）`,
-      `Verification code sent to ${email} (Preview demo code: ${demoCode})`
+  function authErrorText(err) {
+    const zh = api() ? api().friendlyError(err) : "暂时连不上服务器";
+    if (zh === "暂时连不上服务器") return t(zh, "Can't reach the server right now");
+    if (zh === "操作太频繁，请稍后再试") return t(zh, "Too many attempts — please try again later");
+    return zh;
+  }
+
+  function renderCodeStep(email, otpId) {
+    const { title, sub, body } = authEls();
+    clearResendTimer();
+    title.textContent = t("输入验证码", "Enter the code");
+    sub.innerHTML = t(
+      `验证码已发到 <strong>${esc(email)}</strong>，10 分钟内有效。没收到可以看看垃圾箱。`,
+      `Code sent to <strong>${esc(email)}</strong>. Valid for 10 minutes — check your spam folder if it doesn't show up.`
     );
-    bodyEl.innerHTML = `
-      <form id="auth-otp-form">
-        <div class="otp-grid" id="otp-grid">
-          ${[0, 1, 2, 3, 4, 5].map((i) => `<input class="otp-digit" inputmode="numeric" maxlength="1" data-otp-idx="${i}" aria-label="Digit ${i + 1}">`).join("")}
-        </div>
-        <button type="button" class="demo-fill" id="btn-fill-otp">
-          ✦ ${t(`一键填入演示码 ${demoCode}`, `Auto-fill demo code ${demoCode}`)}
-        </button>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-otp-back">${t("修改邮箱", "Change email")}</button>
-          <button type="submit" class="btn btn-primary btn-sm">${t("验证并登录", "Verify & sign in")}</button>
+    body.innerHTML = `
+      <form id="auth-code-form" novalidate>
+        <input class="code-input" id="auth-code-input" inputmode="numeric" maxlength="6"
+          autocomplete="one-time-code" placeholder="••••••" aria-label="${esc(t("6 位验证码", "6-digit code"))}">
+        <div class="form-error" id="auth-error" hidden></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px;flex-wrap:wrap">
+          <span style="display:flex;gap:4px">
+            <button type="button" class="btn btn-ghost btn-sm" id="auth-resend" disabled></button>
+            <button type="button" class="btn btn-ghost btn-sm" id="auth-change-email">${t("换个邮箱", "Change email")}</button>
+          </span>
+          <button type="submit" class="btn btn-primary btn-sm" id="auth-code-submit">${t("登录", "Sign in")}</button>
         </div>
       </form>
     `;
+    const form = body.querySelector("#auth-code-form");
+    const input = body.querySelector("#auth-code-input");
+    const submit = body.querySelector("#auth-code-submit");
+    const resend = body.querySelector("#auth-resend");
+    let currentOtp = otpId;
+    let busy = false;
+    setTimeout(() => input.focus(), 30);
 
-    const digits = [...bodyEl.querySelectorAll(".otp-digit")];
-    digits[0].focus();
-    digits.forEach((inp, idx) => {
-      inp.addEventListener("input", () => {
-        inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
-        if (inp.value && idx < 5) digits[idx + 1].focus();
-      });
-      inp.addEventListener("keydown", (ev) => {
-        if (ev.key === "Backspace" && !inp.value && idx > 0) digits[idx - 1].focus();
-      });
+    function startCountdown(seconds) {
+      clearResendTimer();
+      let left = seconds;
+      const paint = () => {
+        resend.disabled = left > 0;
+        resend.textContent = left > 0 ? t(`重新发送 (${left}s)`, `Resend (${left}s)`) : t("重新发送", "Resend");
+      };
+      paint();
+      resendTimer = setInterval(() => {
+        if (!document.body.contains(resend)) { clearResendTimer(); return; }
+        left -= 1;
+        paint();
+        if (left <= 0) clearResendTimer();
+      }, 1000);
+    }
+    startCountdown(60);
+
+    resend.addEventListener("click", async () => {
+      resend.disabled = true;
+      showAuthError("");
+      try {
+        currentOtp = await api().requestCode(email);
+        showToast(t("验证码已重新发送", "Code sent again"));
+        startCountdown(60);
+      } catch (err) {
+        showAuthError(authErrorText(err));
+        resend.disabled = false;
+      }
+    });
+    body.querySelector("#auth-change-email").addEventListener("click", () => renderEmailStep(email));
+
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "").slice(0, 6);
+      if (input.value.length === 6) form.requestSubmit();
     });
 
-    bodyEl.querySelector("#btn-fill-otp").addEventListener("click", () => {
-      demoCode.split("").forEach((c, i) => { digits[i].value = c; });
-      digits[5].focus();
-    });
-    bodyEl.querySelector("#btn-otp-back").addEventListener("click", () => {
-      renderEmailStep(titleEl, subEl, bodyEl);
-    });
-
-    bodyEl.querySelector("#auth-otp-form").addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const entered = digits.map((d) => d.value).join("");
-      if (entered.length < 6) {
-        showToast(t("请输入完整 6 位验证码", "Please enter all 6 digits"));
+      if (busy) return;
+      const code = input.value.trim();
+      if (code.length !== 6) {
+        showAuthError(t("请输入完整的 6 位验证码", "Please enter all 6 digits"));
         return;
       }
-      const rawName = email.split("@")[0].split(/[._-]/)[0] || "Student";
-      const name = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-      state.user = { email, name, grade, verifiedAt: Date.now() };
-      writeJSON(STORAGE.user, state.user);
-
-      // Upgrade any anonymous votes in this browser to Verified Votes!
-      let upgraded = 0;
-      Object.keys(state.votes).forEach((id) => {
-        if (state.votes[id] === "anon") {
-          state.votes[id] = "verified";
-          upgraded++;
-        }
-      });
-      if (upgraded > 0) writeJSON(STORAGE.votes, state.votes);
-
-      renderAuthButton();
-      closeModal("auth-modal");
-      document.dispatchEvent(new CustomEvent("openph:update"));
-
-      if (upgraded > 0) {
-        showToast(t(
-          `认证成功！你之前的 ${upgraded} 票已自动升级为「校内认证票」`,
-          `Signed in! ${upgraded} prior vote(s) upgraded to Verified Votes.`
-        ));
-      } else {
-        showToast(t(`欢迎回来，${name}（已认证）`, `Welcome, ${name} (Verified)`));
-      }
-
-      if (typeof state.pendingAfterAuth === "function") {
-        const cb = state.pendingAfterAuth;
-        state.pendingAfterAuth = null;
-        setTimeout(cb, 120);
+      busy = true;
+      showAuthError("");
+      submit.disabled = true;
+      try {
+        const auth = await api().verifyCode(currentOtp, code);
+        clearResendTimer();
+        if (!auth.record.name) renderNameStep();
+        else finishLogin();
+      } catch (err) {
+        const msg = (err && err.response && err.response.message) || "";
+        showAuthError(err && err.status === 400 && !/[㐀-鿿]/.test(msg)
+          ? t("验证码不对或已过期，请重新输入", "That code is wrong or expired")
+          : authErrorText(err));
+        input.select();
+      } finally {
+        busy = false;
+        submit.disabled = false;
       }
     });
+  }
+
+  function renderNameStep() {
+    const { title, sub, body } = authEls();
+    clearResendTimer();
+    title.textContent = t("给自己起个昵称", "Pick a display name");
+    sub.textContent = t("昵称会显示在你上传的资料旁边，之后可以在借阅证里修改。", "It's shown next to what you upload. You can change it later on your reader card.");
+    body.innerHTML = `
+      <form id="auth-name-form" novalidate>
+        <div class="form-group">
+          <label for="auth-name-input"><span>${t("昵称", "Display name")}</span><span class="field-count" data-count-for="auth-name-input">0/24</span></label>
+          <input class="input-field" id="auth-name-input" maxlength="24" required autocomplete="nickname">
+        </div>
+        <div class="form-error" id="auth-error" hidden></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
+          <button type="button" class="btn btn-secondary btn-sm" id="auth-name-skip">${t("先不设置", "Skip")}</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="auth-name-submit">${t("完成", "Done")}</button>
+        </div>
+      </form>
+    `;
+    const input = body.querySelector("#auth-name-input");
+    const count = body.querySelector("[data-count-for]");
+    const submit = body.querySelector("#auth-name-submit");
+    setTimeout(() => input.focus(), 30);
+    input.addEventListener("input", () => { count.textContent = `${input.value.length}/24`; });
+    body.querySelector("#auth-name-skip").addEventListener("click", () => finishLogin());
+    body.querySelector("#auth-name-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (!name) {
+        showAuthError(t("昵称不能为空", "Please enter a name"));
+        return;
+      }
+      showAuthError("");
+      submit.disabled = true;
+      try {
+        await api().updateProfile({ name });
+        finishLogin();
+      } catch (err) {
+        showAuthError(authErrorText(err));
+        submit.disabled = false;
+      }
+    });
+  }
+
+  function finishLogin() {
+    closeModal("auth-modal");
+    syncUser();
+    const name = displayName(state.user);
+    const votes = Object.keys(state.votes).length;
+    if (isVerified() && votes > 0) {
+      showToast(t(`欢迎，${name}！你之前的 ${votes} 票已计为「校内认证票」`, `Welcome, ${name}! Your ${votes} earlier vote(s) now count as Verified Votes.`));
+    } else {
+      showToast(t(`欢迎，${name}`, `Welcome, ${name}`));
+    }
+    if (typeof state.pendingAfterAuth === "function") {
+      const cb = state.pendingAfterAuth;
+      state.pendingAfterAuth = null;
+      setTimeout(cb, 120);
+    }
   }
 
   function closeModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
+    if (id === "auth-modal") clearResendTimer();
     el.classList.remove("open");
     el.setAttribute("aria-hidden", "true");
   }
@@ -624,9 +777,33 @@
       });
     });
 
-    document.querySelectorAll("[data-auth-btn]").forEach((btn) => {
-      btn.addEventListener("click", () => openAuthModal());
+    // Delegated so buttons rendered later (header swap, PJAX pages) also work
+    document.addEventListener("click", (e) => {
+      const opener = e.target.closest("[data-auth-btn], [data-open-auth]");
+      if (opener) {
+        e.preventDefault();
+        openAuthModal();
+        return;
+      }
+      const acctBtn = e.target.closest(".acct-btn");
+      if (acctBtn) {
+        const menu = acctBtn.parentElement.querySelector(".acct-menu");
+        const willOpen = menu.hidden;
+        closeAcctMenus();
+        menu.hidden = !willOpen;
+        acctBtn.setAttribute("aria-expanded", String(willOpen));
+        return;
+      }
+      if (e.target.closest("[data-logout]")) {
+        closeAcctMenus();
+        if (api()) api().logout();
+        showToast(t("已退出登录", "Signed out"));
+        return;
+      }
+      if (!e.target.closest(".acct")) closeAcctMenus();
     });
+
+    if (api()) api().onAuthChange(handleAuthChange);
 
     document.querySelectorAll("[data-open-cmd]").forEach((btn) => {
       btn.addEventListener("click", openCmdPalette);
@@ -641,9 +818,7 @@
         closeModal("auth-modal");
         closeModal("cmd-modal");
         closeModal("submit-wish-modal");
-        closeModal("submit-res-modal");
-        const drawer = document.getElementById("study-drawer");
-        if (drawer) drawer.classList.remove("open");
+        closeAcctMenus();
       }
     });
   }
@@ -774,9 +949,21 @@
     requestAnimationFrame(() => updateNavIndicator(false));
   }
 
+  const FULL_LOAD_PAGES = ["me", "upload", "review"];
+  function needsFullLoad(url) {
+    const file = url.pathname.split("/").pop();
+    return FULL_LOAD_PAGES.some((p) => file === p + ".html") || FULL_LOAD_PAGES.includes(document.body.dataset.page);
+  }
+
   async function navigateTo(rawUrl, push = true) {
     if (isNavigating) return;
     const targetUrl = new URL(rawUrl, window.location.href);
+
+    // Account pages carry their own overlays and scripts: always do a full page load
+    if (needsFullLoad(targetUrl)) {
+      window.location.href = targetUrl.href;
+      return;
+    }
 
     // Same page hash scroll only
     if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) {
@@ -791,6 +978,7 @@
 
     isNavigating = true;
     closeModal("cmd-modal");
+    if (window.OpenPHViewer) window.OpenPHViewer.close();
     closeModal("auth-modal");
 
     const mainEl = document.querySelector("main");
@@ -813,7 +1001,7 @@
       }
 
       // Remove old page-specific overlays before mounting new ones
-      ["study-drawer", "submit-res-modal", "submit-wish-modal"].forEach((id) => {
+      ["submit-wish-modal"].forEach((id) => {
         const old = document.getElementById(id);
         if (old) old.remove();
       });
@@ -832,7 +1020,7 @@
       mainEl.innerHTML = nextMain.innerHTML;
 
       // Mount page-specific modals/drawers from target doc
-      ["study-drawer", "submit-res-modal", "submit-wish-modal"].forEach((id) => {
+      ["submit-wish-modal"].forEach((id) => {
         const overlay = doc.getElementById(id);
         if (overlay) document.body.appendChild(document.importNode(overlay, true));
       });
@@ -892,6 +1080,7 @@
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       if (!url.pathname.endsWith(".html") && !url.pathname.endsWith("/")) return;
+      if (needsFullLoad(url)) return;
       e.preventDefault();
       navigateTo(url.href, true);
     });
@@ -959,6 +1148,10 @@
     showToast,
     openAuthModal,
     closeModal,
+    esc,
+    avatarHTML,
+    displayName,
+    isVerified,
     toggleVote,
     toggleBookmark,
     toggleNudge,
@@ -971,6 +1164,7 @@
     syncSegmented,
     coverRecipe,
     coverStyle,
+    refreshReviewBadge,
     registerPage(name, initFn) {
       pageRegistry[name] = initFn;
     },
@@ -982,11 +1176,6 @@
       writeJSON(STORAGE.customWishes, state.customWishes);
       state.votes[wish.id] = "verified";
       writeJSON(STORAGE.votes, state.votes);
-      document.dispatchEvent(new CustomEvent("openph:update"));
-    },
-    saveCustomResource(res) {
-      state.customResources.unshift(res);
-      writeJSON(STORAGE.customResources, state.customResources);
       document.dispatchEvent(new CustomEvent("openph:update"));
     }
   };

@@ -1,0 +1,196 @@
+/* ==========================================================================
+   openPH — centered reader window (PDF / image / link / interactive HTML / notes)
+   One instance per page, created on first use. Global: window.OpenPHViewer
+
+   OpenPHViewer.open({
+     title, tags: [string], meta: html,          // header
+     kind: "pdf" | "image" | "link" | "html" | "doc",
+     src,                                         // pdf / image file URL
+     url,                                         // link target
+     loadHtml: () => Promise<string>,             // html: fetched text, shown in a sandbox
+     docHTML,                                     // doc: trusted, already-escaped markup
+     newTab,                                      // URL for "open in new tab" (omit to hide)
+     actions: [{ label, cls, onClick }],          // buttons in the top bar
+     onClose
+   })
+   OpenPHViewer.setActions(actions) · close() · isOpen()
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  let root = null;
+  let current = null;
+  let lastFocus = null;
+  let token = 0;
+
+  const t = (zh, en) => (window.OpenPH ? window.OpenPH.t(zh, en) : zh);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeHref = (u) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : "#");
+
+  const ICON_NEWTAB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
+  const ICON_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5"/><path d="M20 4l-6 6"/><path d="M9 20H4v-5"/><path d="M4 20l6-6"/></svg>';
+  const ICON_SHRINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4"/><path d="M14 10l6-6"/><path d="M4 14h6v6"/><path d="M10 14l-6 6"/></svg>';
+  const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  function ensure() {
+    if (root && document.body.contains(root)) return root;
+    root = document.createElement("div");
+    root.className = "viewer-backdrop";
+    root.id = "openph-viewer";
+    root.setAttribute("aria-hidden", "true");
+    root.innerHTML = `
+      <div class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+        <header class="viewer-bar">
+          <div class="viewer-head">
+            <div class="viewer-tags"></div>
+            <h2 class="viewer-title" id="viewer-title"></h2>
+            <div class="viewer-meta"></div>
+          </div>
+          <div class="viewer-actions">
+            <div class="viewer-custom"></div>
+            <a class="viewer-icon" data-viewer-newtab target="_blank" rel="noopener noreferrer"></a>
+            <button type="button" class="viewer-icon" data-viewer-expand></button>
+            <button type="button" class="viewer-icon" data-viewer-close></button>
+          </div>
+        </header>
+        <div class="viewer-body"></div>
+      </div>`;
+    document.body.appendChild(root);
+
+    root.addEventListener("click", (e) => { if (e.target === root) close(); });
+    root.querySelector("[data-viewer-close]").addEventListener("click", close);
+    root.querySelector("[data-viewer-expand]").addEventListener("click", () => {
+      root.classList.toggle("is-max");
+      syncIcons();
+    });
+    return root;
+  }
+
+  function syncIcons() {
+    const max = root.classList.contains("is-max");
+    const ex = root.querySelector("[data-viewer-expand]");
+    ex.innerHTML = max ? ICON_SHRINK : ICON_EXPAND;
+    ex.title = max ? t("还原", "Restore") : t("铺满", "Fill screen");
+    ex.setAttribute("aria-label", ex.title);
+    const nt = root.querySelector("[data-viewer-newtab]");
+    nt.innerHTML = ICON_NEWTAB;
+    nt.title = t("在新标签页打开", "Open in new tab");
+    nt.setAttribute("aria-label", nt.title);
+    const cl = root.querySelector("[data-viewer-close]");
+    cl.innerHTML = ICON_CLOSE;
+    cl.title = t("关闭（Esc）", "Close (Esc)");
+    cl.setAttribute("aria-label", cl.title);
+  }
+
+  function bodyHTML(o) {
+    switch (o.kind) {
+      case "pdf":
+        return `<iframe class="viewer-frame" title="${esc(o.title)}" src="${esc(o.src)}"></iframe>`;
+      case "image":
+        return `<div class="viewer-image"><img src="${esc(o.src)}" alt="${esc(o.title)}"></div>`;
+      case "link":
+        return `<div class="viewer-link">
+            <p class="viewer-link-label">${esc(t("外部链接", "External link"))}</p>
+            <p class="viewer-link-url">${esc(o.url)}</p>
+            <a class="btn btn-primary" href="${esc(safeHref(o.url))}" target="_blank" rel="noopener noreferrer">${esc(t("打开链接 ↗", "Open link ↗"))}</a>
+          </div>`;
+      case "html":
+        return `<div class="viewer-html" data-viewer-html><p class="viewer-loading">${esc(t("加载中…", "Loading…"))}</p></div>`;
+      default:
+        return `<article class="viewer-doc">${o.docHTML || ""}</article>`;
+    }
+  }
+
+  // Interactive HTML: sandboxed srcdoc iframe — scripts run, but never with
+  // allow-same-origin, and the uploaded file is never used as the iframe src.
+  function mountHtml(o, myToken) {
+    const host = root.querySelector("[data-viewer-html]");
+    Promise.resolve()
+      .then(() => o.loadHtml())
+      .then((text) => {
+        if (myToken !== token || !host.isConnected) return;
+        const frame = document.createElement("iframe");
+        frame.className = "viewer-frame";
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.setAttribute("title", o.title || "HTML");
+        frame.srcdoc = text;
+        host.replaceChildren(frame);
+      })
+      .catch(() => {
+        if (myToken !== token || !host.isConnected) return;
+        host.innerHTML = `<p class="viewer-loading">${esc(t("加载失败，请稍后再试。", "Couldn't load this file. Please try again later."))}</p>`;
+      });
+  }
+
+  function setActions(actions) {
+    if (!root) return;
+    const box = root.querySelector(".viewer-custom");
+    box.replaceChildren();
+    (actions || []).forEach((a) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = a.cls || "btn btn-ghost btn-sm";
+      b.textContent = a.label;
+      b.addEventListener("click", () => a.onClick && a.onClick());
+      box.appendChild(b);
+    });
+  }
+
+  function open(o) {
+    ensure();
+    token += 1;
+    const myToken = token;
+    const wasOpen = root.classList.contains("open");
+    if (!wasOpen) lastFocus = document.activeElement;
+    if (current && current.onClose && wasOpen) current.onClose();
+    current = o;
+
+    root.dataset.kind = o.kind || "doc";
+    root.querySelector(".viewer-tags").innerHTML = (o.tags || []).filter(Boolean)
+      .map((tg) => `<span class="viewer-tag">${esc(tg)}</span>`).join("");
+    root.querySelector(".viewer-title").textContent = o.title || "";
+    root.querySelector(".viewer-meta").innerHTML = o.meta || "";
+    const nt = root.querySelector("[data-viewer-newtab]");
+    nt.hidden = !o.newTab;
+    if (o.newTab) nt.href = o.newTab; else nt.removeAttribute("href");
+    syncIcons();
+    setActions(o.actions);
+
+    root.querySelector(".viewer-body").innerHTML = bodyHTML(o);
+    if (o.kind === "html" && typeof o.loadHtml === "function") mountHtml(o, myToken);
+
+    root.classList.add("open");
+    root.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("viewer-lock");
+    if (!wasOpen) root.querySelector("[data-viewer-close]").focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!root || !root.classList.contains("open")) return;
+    token += 1;
+    root.classList.remove("open", "is-max");
+    root.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("viewer-lock");
+    // Drop the frame so a PDF or HTML tool stops running in the background
+    setTimeout(() => { if (!root.classList.contains("open")) root.querySelector(".viewer-body").replaceChildren(); }, 220);
+    const done = current;
+    current = null;
+    if (done && done.onClose) done.onClose();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && root && root.classList.contains("open")) {
+      e.stopPropagation();
+      close();
+    }
+  });
+
+  window.OpenPHViewer = {
+    open,
+    close,
+    setActions,
+    isOpen: () => !!(root && root.classList.contains("open"))
+  };
+})();

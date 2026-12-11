@@ -1,0 +1,37 @@
+{
+  "_说明": "复制为 config.json 使用（config.json 不进 git）。dev.sh 第一次运行会自动生成 config.json，并随机生成 superuser 密码。字段缺省时用括号里的默认值。同名环境变量优先于这里的值。",
+
+  "superuser": {
+    "_说明": "本地管理后台（http://127.0.0.1:8090/_/）的账号。dev.sh 启动前会用它 upsert superuser。",
+    "email": "admin@openph.local",
+    "password": "（dev.sh 自动随机生成，不要提交）"
+  },
+
+  "http": "127.0.0.1:8090",
+  "_http说明": "PocketBase 监听地址（默认 127.0.0.1:8090，只有本机能访问；改成 0.0.0.0:8090 后同一 Wi-Fi 的设备也能访问）",
+
+  "appUrl": "http://127.0.0.1:8090",
+  "_appUrl说明": "对外网址，用于邮件里的链接，对应环境变量 OPENPH_APP_URL",
+
+  "campusDomains": ["campus.test"],
+  "_campusDomains说明": "校内邮箱域名列表，完整域名匹配、大小写不敏感，子域名不算。对应环境变量 OPENPH_CAMPUS_DOMAINS（逗号分隔）。本地默认 campus.test；上线前换成学校真实后缀。",
+
+  "smtp": {
+    "host": "127.0.0.1",
+    "port": 1025,
+    "user": "",
+    "pass": "",
+    "sender": "no-reply@openph.local",
+    "_说明": "对应 OPENPH_SMTP_HOST/PORT/USER/PASS/SENDER。本地默认指向 Mailpit（无需账号密码）。上线时换成 DirectMail 的 SMTP 信息，密码只放服务器环境变量，不要写进仓库。"
+  },
+
+  "mailpit": {
+    "start": true,
+    "smtp": "127.0.0.1:1025",
+    "web": "127.0.0.1:8025",
+    "_说明": "dev.sh 是否顺带启动 Mailpit（收验证码邮件，网页在 web 地址）。端口已被占用时会跳过启动。"
+  },
+
+  "rateLimit": "on",
+  "_rateLimit说明": "on / off，对应 OPENPH_RATE_LIMIT。off 会关闭内置按 IP 限流（只建议测试用）。"
+}

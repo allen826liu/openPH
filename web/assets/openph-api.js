@@ -1,0 +1,215 @@
+/* ==========================================================================
+   openPH — thin wrapper around the PocketBase SDK (window.PocketBase).
+   Exposes a single global: window.OpenPHApi
+   Backend URL: same origin when the page is served by PocketBase; otherwise
+   window.OPENPH_API_URL, defaulting to http://127.0.0.1:8090.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  if (typeof window.PocketBase !== "function") {
+    // SDK failed to load: expose a stub so callers can degrade gracefully.
+    window.OpenPHApi = null;
+    return;
+  }
+
+  function resolveBase() {
+    if (window.OPENPH_API_URL) return String(window.OPENPH_API_URL).replace(/\/+$/, "");
+    const loc = window.location;
+    const local = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "[::1]";
+    // Hosted by PocketBase: dev server (port 8090) or any real domain.
+    if ((loc.protocol === "http:" || loc.protocol === "https:") && (!local || loc.port === "8090")) {
+      return loc.origin;
+    }
+    return "http://127.0.0.1:8090";
+  }
+
+  const BASE = resolveBase();
+  const pb = new window.PocketBase(BASE);
+  pb.autoCancellation(false);
+  const users = () => pb.collection("users");
+  const materials = () => pb.collection("materials");
+  const OPTS = { requestKey: null };
+
+  function currentUser() {
+    return pb.authStore.isValid && pb.authStore.record ? pb.authStore.record : null;
+  }
+
+  function onAuthChange(cb) {
+    return pb.authStore.onChange(() => cb(currentUser()), false);
+  }
+
+  function requestCode(email) {
+    return users().requestOTP(String(email).trim(), OPTS).then((r) => r.otpId);
+  }
+
+  function verifyCode(otpId, code) {
+    return users().authWithOTP(otpId, String(code).trim(), OPTS);
+  }
+
+  function logout() {
+    pb.authStore.clear();
+  }
+
+  function updateProfile(data) {
+    const me = currentUser();
+    if (!me) return Promise.reject(new Error("not signed in"));
+    return users().update(me.id, data, OPTS);
+  }
+
+  function getUser(id) {
+    return users().getOne(id, OPTS);
+  }
+
+  // thumb: a size string such as "100x100"; falsy = original file
+  function avatarUrl(user, thumb) {
+    if (!user || !user.avatar) return "";
+    return pb.files.getURL(user, user.avatar, thumb ? { thumb } : {});
+  }
+
+  function fileUrl(record) {
+    if (!record || !record.file) return "";
+    return pb.files.getURL(record, record.file);
+  }
+
+  function list(filter, extra) {
+    return materials().getList(1, 200, Object.assign({ filter, sort: "-created", expand: "author", requestKey: null }, extra || {}))
+      .then((res) => res.items);
+  }
+
+  function listApproved(filter) {
+    const base = 'status = "approved"';
+    return list(filter ? `${base} && (${filter})` : base);
+  }
+
+  function myMaterials() {
+    const me = currentUser();
+    if (!me) return Promise.resolve([]);
+    return list(pb.filter('author = {:id} && status != "removed"', { id: me.id }));
+  }
+
+  function userMaterials(userId) {
+    return list(pb.filter('author = {:id} && status = "approved"', { id: userId }));
+  }
+
+  // Uploads by me since 00:00 Asia/Shanghai today (removed ones count towards the daily limit)
+  function todayUploadCount() {
+    const me = currentUser();
+    if (!me) return Promise.resolve(0);
+    const shDay = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10).split("-").map(Number);
+    const startUtc = new Date(Date.UTC(shDay[0], shDay[1] - 1, shDay[2]) - 8 * 3600 * 1000);
+    const since = startUtc.toISOString().replace("T", " ");
+    return materials()
+      .getList(1, 1, { filter: pb.filter("author = {:id} && created >= {:since}", { id: me.id, since }), requestKey: null })
+      .then((res) => res.totalItems);
+  }
+
+  function createMaterial(formData) {
+    return materials().create(formData, OPTS);
+  }
+
+  function removeMaterial(id) {
+    return materials().update(id, { status: "removed" }, OPTS);
+  }
+
+  /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
+  function isModerator() {
+    const me = currentUser();
+    return !!(me && me.role === "moderator");
+  }
+
+  function listPending() {
+    return materials().getList(1, 200, { filter: 'status = "pending"', sort: "created", expand: "author", requestKey: null })
+      .then((res) => res.items);
+  }
+
+  function pendingCount() {
+    return materials().getList(1, 1, { filter: 'status = "pending"', requestKey: null }).then((res) => res.totalItems);
+  }
+
+  function listReviewed() {
+    return materials().getList(1, 40, {
+      filter: '(status = "approved" || status = "rejected") && reviewed_by != ""',
+      sort: "-reviewed_at", expand: "author,reviewed_by", requestKey: null
+    }).then((res) => res.items);
+  }
+
+  // status: "approved" | "rejected" | "pending" (undo)
+  function reviewMaterial(id, status, reason) {
+    return materials().update(id, { status, reject_reason: status === "rejected" ? String(reason || "").trim() : "" }, OPTS);
+  }
+
+  function addView(id) {
+    return fetch(`${BASE}/api/openph/materials/${encodeURIComponent(id)}/view`, { method: "POST" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+
+  /* ---------- Errors -> Chinese text ---------- */
+  const FIELD_ZH = {
+    title: "标题", summary: "简介", kind: "类型", file: "文件", url: "链接",
+    curriculum: "课程体系", subject: "学科", tags: "标签", name: "昵称",
+    bio: "简介", grade: "年级", avatar: "头像", email: "邮箱"
+  };
+  const hasCJK = (s) => /[㐀-鿿]/.test(s || "");
+
+  function isOffline(err) {
+    return !!err && (err.status === 0 || err.name === "TypeError") && !(err.isAbort);
+  }
+
+  function friendlyError(err) {
+    if (!err) return "出错了，请稍后再试";
+    if (isOffline(err)) return "暂时连不上服务器";
+    const msg = (err.response && err.response.message) || err.message || "";
+    if (hasCJK(msg)) return msg;
+    if (err.status === 429) return "操作太频繁，请稍后再试";
+    if (err.status === 401) return "登录已过期，请重新登录";
+    if (err.status === 403) return "没有权限做这件事";
+    if (err.status === 404) return "没找到这条内容，可能已被撤下";
+    if (err.status === 413) return "文件太大了";
+    if (err.status === 400) {
+      const data = (err.response && err.response.data) || {};
+      const key = Object.keys(data)[0];
+      if (key) return `「${FIELD_ZH[key] || key}」填写有误，请检查后再试`;
+      return "提交的内容有问题，请检查后再试";
+    }
+    return "出错了，请稍后再试";
+  }
+
+  // Keep a stale session from lingering: refresh once on load. Only a real
+  // auth rejection clears it; a network failure keeps the cached session.
+  if (pb.authStore.isValid) {
+    users().authRefresh(OPTS).catch((err) => {
+      if (err && (err.status === 401 || err.status === 403 || err.status === 404)) pb.authStore.clear();
+    });
+  }
+
+  window.OpenPHApi = {
+    base: BASE,
+    pb,
+    currentUser,
+    onAuthChange,
+    requestCode,
+    verifyCode,
+    logout,
+    updateProfile,
+    getUser,
+    avatarUrl,
+    fileUrl,
+    listApproved,
+    myMaterials,
+    userMaterials,
+    todayUploadCount,
+    createMaterial,
+    removeMaterial,
+    addView,
+    isModerator,
+    listPending,
+    pendingCount,
+    listReviewed,
+    reviewMaterial,
+    friendlyError,
+    isOffline
+  };
+})();

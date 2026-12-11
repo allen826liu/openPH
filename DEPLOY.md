@@ -4,7 +4,7 @@ openph.cn 是一台阿里云香港服务器上的静态站点，由 Caddy v2 提
 
 ## 日常更新：合并到 main 就行
 
-改了 `web/` 或 `deploy/` 并合并进 `main` 后，[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) 会自动：
+改了 `web/`、`deploy/` 或 `backend/` 的后端代码并合并进 `main` 后，[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) 会自动：
 
 1. 用 `rsync -az --delete` 把 `web/` 和 `deploy/` 同步到服务器的 `/opt/openph-site/`；
 2. 让服务器套用 `deploy/openph.caddy`；
@@ -15,6 +15,51 @@ openph.cn 是一台阿里云香港服务器上的静态站点，由 Caddy v2 提
 ```bash
 gh workflow run deploy.yml -R allen826liu/openPH
 ```
+
+## 后端（账号登录 / 上传）
+
+后端是 PocketBase（单个程序 + SQLite），只监听服务器本机 `127.0.0.1:8090`，Caddy 把 `https://openph.cn/api/*` 转给它。**不需要 root，也不需要服务器管理员**：它以 `openph-deploy` 身份运行，由这个账号自己的 crontab 看着。
+
+| 东西 | 在哪 | 谁管 |
+| :--- | :--- | :--- |
+| 后端代码 `pb_hooks/`、`pb_migrations/` | 仓库 `backend/` → 部署时复制进 `deploy/backend/` → 服务器 `/opt/openph-site/deploy/backend/` | 合并到 main 自动同步 |
+| 看门狗 `deploy/backend-run.sh` | 服务器 `/opt/openph-site/deploy/` | crontab 每分钟运行：没在跑就启动；代码变了就重启（新迁移在重启时执行）；崩溃后 1 分钟内拉起 |
+| PocketBase 程序（固定 0.40.6，核对 SHA-256） | `~/openph-backend/bin/` | 看门狗自动下载 |
+| 配置和发信密码 `.env`（权限 600） | `~/openph-backend/.env` | 只在服务器上，不进仓库 |
+| 数据库和上传文件 | `~/openph-backend/pb_data/`；每天 3 点自动备份到 `pb_data/backups/`，留 7 份 | 部署不会碰 |
+| 日志 | `~/openph-backend/logs/`（`run.log` 看门狗，`pocketbase.log` 后端） | |
+
+### 第一次安装（只做一次，约 3 分钟）
+
+前提：含后端的版本已经合并到 main，Actions 部署成功。然后在有维护者私钥的电脑上：
+
+```bash
+ssh -t -i ~/.ssh/openph_cn openph-deploy@47.76.156.205 'bash /opt/openph-site/deploy/backend-setup.sh'
+```
+
+它会问发信邮箱和 SMTP 授权码（QQ 邮箱：设置 → 账号 → 开启 POP3/SMTP 服务；163 邮箱：设置 → POP3/SMTP/IMAP），然后下载程序、建管理后台账号（密码只显示一次）、装 crontab、启动并检查 `https://openph.cn/api/health`。重复运行是安全的。
+
+服务器只放行出站 465 端口，所以 SMTP 固定走 465（SSL）。以后要换阿里云邮件推送，重新运行这个脚本、选择重新填写 `.env` 即可。
+
+### 上线前在线上试登录
+
+登录按钮默认关着（`web/assets/data.js` 的 `authEnabled: false`）。在任何设备上打开 `https://openph.cn/?auth_preview=1`，**只有这个浏览器**会显示登录；`?auth_preview=0` 关掉。测通后把 `authEnabled` 改成 `true` 合并，所有人可见。
+
+### 日常
+
+```bash
+bash /opt/openph-site/deploy/backend-run.sh status    # 状态 + 最近日志
+bash /opt/openph-site/deploy/backend-run.sh restart   # 手动重启
+tail -n 50 ~/openph-backend/logs/pocketbase.log
+```
+
+管理后台 `/_/` 不对外。要用时开 SSH 隧道，再在本机浏览器打开 `http://127.0.0.1:8090/_/`：
+
+```bash
+ssh -N -L 8090:127.0.0.1:8090 -i ~/.ssh/openph_cn openph-deploy@47.76.156.205
+```
+
+把某人设成审核员：后台 → users → 找到他 → `role` 改成 `moderator`。
 
 ## 改 Caddy 配置
 

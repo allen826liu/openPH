@@ -1,0 +1,448 @@
+// 冒烟测试：用 PocketBase JS SDK 走一遍注册 / 权限 / 上传 / 审核 / 限额。
+// 由 tests/run.sh 启动（需要 PB_URL、MAILPIT_URL、SU_EMAIL、SU_PASS）。
+import PocketBase, { ClientResponseError } from "pocketbase"
+
+const PB_URL = process.env.PB_URL
+const MAILPIT_URL = process.env.MAILPIT_URL
+const SU_EMAIL = process.env.SU_EMAIL
+const SU_PASS = process.env.SU_PASS
+
+// ---------- 小工具 ----------
+const results = []
+let currentSection = ""
+async function test(name, fn) {
+  try {
+    await fn()
+    results.push({ name, ok: true })
+    console.log(`  ok   ${name}`)
+  } catch (err) {
+    results.push({ name, ok: false, err })
+    console.log(`  FAIL ${name}\n       ${String(err && err.message || err).split("\n").join("\n       ")}`)
+  }
+}
+function section(s) { currentSection = s; console.log(`\n# ${s}`) }
+function assert(cond, msg) { if (!cond) throw new Error(msg || "assertion failed") }
+function eq(a, b, msg) { if (a !== b) throw new Error(`${msg || "不相等"}：期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}`) }
+
+// 期望请求失败；可指定 HTTP 状态码（单个或数组）
+async function fails(promise, status) {
+  try {
+    await promise
+  } catch (err) {
+    if (!(err instanceof ClientResponseError)) throw err
+    if (status !== undefined) {
+      const want = Array.isArray(status) ? status : [status]
+      if (!want.includes(err.status)) throw new Error(`期望状态码 ${want.join("/")}，实际 ${err.status}：${err.message}`)
+    }
+    return err
+  }
+  throw new Error("本应失败，但成功了")
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const newClient = () => { const pb = new PocketBase(PB_URL); pb.autoCancellation(false); return pb }
+
+async function mailCount(email) {
+  const r = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent("to:" + email)}`)
+  const j = await r.json()
+  return j.messages_count ?? (j.messages || []).length
+}
+async function latestCode(email, before) {
+  for (let i = 0; i < 40; i++) {
+    const r = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent("to:" + email)}`)
+    const j = await r.json()
+    if ((j.messages || []).length > before) {
+      const id = j.messages[0].ID
+      const m = await (await fetch(`${MAILPIT_URL}/api/v1/message/${id}`)).json()
+      const mt = /(?<!\d)(\d{6})(?!\d)/.exec(m.Text || m.HTML || "")
+      if (mt) return mt[1]
+    }
+    await sleep(150)
+  }
+  throw new Error(`没有收到 ${email} 的验证码邮件`)
+}
+// 请求验证码并返回 { otpId, code }
+async function requestCode(pb, email) {
+  const before = await mailCount(email)
+  const { otpId } = await pb.collection("users").requestOTP(email)
+  assert(otpId, "没有返回 otpId")
+  return { otpId, code: await latestCode(email, before) }
+}
+async function login(email) {
+  const pb = newClient()
+  const { otpId, code } = await requestCode(pb, email)
+  const auth = await pb.collection("users").authWithOTP(otpId, code)
+  return { pb, user: auth.record }
+}
+
+// ---------- 样例文件 ----------
+const PDF = () => new Blob(["%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"], { type: "application/pdf" })
+const PNG_BYTES = Uint8Array.from(Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"))
+const PNG = () => new Blob([PNG_BYTES], { type: "image/png" })
+const HTML = () => new Blob(["<!doctype html><html><head><title>t</title></head><body>hi</body></html>"], { type: "text/html" })
+const TEXT = () => new Blob(["just some plain text, nothing html-like here"], { type: "text/plain" })
+
+function form(fields, file) {
+  const f = new FormData()
+  for (const [k, v] of Object.entries(fields)) f.append(k, typeof v === "string" ? v : JSON.stringify(v))
+  if (file) f.append("file", file.blob, file.name)
+  return f
+}
+const base = { title: "测试资料", curriculum: "IB", subject: "Chemistry" }
+const pdfForm = (extra = {}) => form({ ...base, kind: "pdf", ...extra }, { blob: PDF(), name: "a.pdf" })
+const imgForm = (extra = {}) => form({ ...base, kind: "image", ...extra }, { blob: PNG(), name: "a.png" })
+const htmlForm = (extra = {}) => form({ ...base, kind: "html", ...extra }, { blob: HTML(), name: "a.html" })
+const linkForm = (extra = {}) => form({ ...base, kind: "link", url: "https://example.com/x", ...extra })
+const M = (pb) => pb.collection("materials")
+
+// ---------- 开始 ----------
+const admin = newClient()
+await admin.collection("_superusers").authWithPassword(SU_EMAIL, SU_PASS)
+
+const stamp = Date.now().toString(36)
+const mail = (n) => `${n}-${stamp}@gmail.test`
+const campusMail = (n) => `${n}-${stamp}@campus.test`
+
+let alice, bob, carol, mod
+const state = {}
+
+section("注册与登录（邮箱验证码）")
+await test("新邮箱请求验证码 -> 从 Mailpit 读到 6 位码 -> 登录成功", async () => {
+  alice = await login(mail("alice"))
+  assert(alice.pb.authStore.isValid, "登录后 authStore 应有效")
+  eq(alice.user.email, mail("alice"))
+})
+await test("新用户默认值：role=user、campus=false、邮箱不公开", async () => {
+  const u = await admin.collection("users").getOne(alice.user.id)
+  eq(u.role, "user"); eq(u.campus, false); eq(u.emailVisibility, false)
+})
+await test("再次登录（已存在的邮箱）同样成功", async () => {
+  const again = await login(mail("alice"))
+  eq(again.user.id, alice.user.id)
+})
+await test("错误的验证码登录失败", async () => {
+  const pb = newClient()
+  const { otpId, code } = await requestCode(pb, mail("wrongcode"))
+  const bad = code === "000000" ? "111111" : "000000"
+  await fails(pb.collection("users").authWithOTP(otpId, bad), 400)
+  assert(!pb.authStore.isValid)
+})
+await test("同一邮箱 10 分钟内第 4 次请求验证码被拒（429）", async () => {
+  const pb = newClient(); const e = mail("ratelimit")
+  for (let i = 0; i < 3; i++) await pb.collection("users").requestOTP(e)
+  const err = await fails(pb.collection("users").requestOTP(e), 429)
+  assert(/频繁|稍后|分钟/.test(err.message), "应有中文提示：" + err.message)
+})
+await test("验证码计数表 otp_log 对外不可读（未登录、普通用户都不行）", async () => {
+  await fails(newClient().collection("otp_log").getList(1, 1), [403, 404])
+  const { pb } = await login(mail("otplog"))
+  await fails(pb.collection("otp_log").getList(1, 1), [403, 404])
+})
+await test("邮箱格式不对被拒", async () => {
+  await fails(newClient().collection("users").requestOTP("not-an-email"), 400)
+})
+await test("不能绕过验证码直接创建用户", async () => {
+  await fails(newClient().collection("users").create({ email: mail("direct"), password: "12345678", passwordConfirm: "12345678", role: "moderator" }), [400, 403])
+})
+
+section("个人资料")
+await test("设置昵称、简介、年级、头像成功", async () => {
+  const f = new FormData()
+  f.append("name", "小爱"); f.append("bio", "我是 Alice"); f.append("grade", "G11")
+  f.append("avatar", PNG(), "me.png")
+  const u = await alice.pb.collection("users").update(alice.user.id, f)
+  eq(u.name, "小爱"); eq(u.bio, "我是 Alice"); eq(u.grade, "G11"); assert(u.avatar, "头像应已保存")
+})
+await test("头像缩略图 100x100 可访问", async () => {
+  const u = await alice.pb.collection("users").getOne(alice.user.id)
+  const url = alice.pb.files.getURL(u, u.avatar, { thumb: "100x100" })
+  const r = await fetch(url)
+  eq(r.status, 200)
+})
+await test("昵称超过 24 字被拒；简介超过 200 字被拒", async () => {
+  await fails(alice.pb.collection("users").update(alice.user.id, { name: "x".repeat(25) }), 400)
+  await fails(alice.pb.collection("users").update(alice.user.id, { bio: "x".repeat(201) }), 400)
+})
+await test("头像不能是 SVG / 超过 1MB", async () => {
+  const f1 = new FormData(); f1.append("avatar", new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: "image/svg+xml" }), "a.svg")
+  await fails(alice.pb.collection("users").update(alice.user.id, f1), 400)
+  const big = new Uint8Array(1048576 + 100); big.set(PNG_BYTES)
+  const f2 = new FormData(); f2.append("avatar", new Blob([big], { type: "image/png" }), "big.png")
+  await fails(alice.pb.collection("users").update(alice.user.id, f2), 400)
+})
+await test("不能改自己的 campus / role", async () => {
+  await fails(alice.pb.collection("users").update(alice.user.id, { campus: true }), [400, 403, 404])
+  await fails(alice.pb.collection("users").update(alice.user.id, { role: "moderator" }), [400, 403, 404])
+  const u = await admin.collection("users").getOne(alice.user.id)
+  eq(u.campus, false); eq(u.role, "user")
+})
+await test("不能改自己的邮箱 / 公开邮箱设置", async () => {
+  await fails(alice.pb.collection("users").update(alice.user.id, { email: mail("evil") }), [400, 403, 404])
+  await fails(alice.pb.collection("users").update(alice.user.id, { emailVisibility: true }), [400, 403, 404])
+})
+await test("不能改别人的资料", async () => {
+  bob = await login(mail("bob"))
+  await fails(alice.pb.collection("users").update(bob.user.id, { name: "hacked" }), [403, 404])
+  const u = await admin.collection("users").getOne(bob.user.id)
+  assert(u.name !== "hacked")
+})
+await test("任何人可按 id 查看用户，但看不到邮箱；没有公开列表", async () => {
+  const anon = newClient()
+  const u = await anon.collection("users").getOne(alice.user.id)
+  eq(u.name, "小爱")
+  assert(!u.email, "邮箱不应公开")
+  await fails(anon.collection("users").getList(1, 10), [400, 403])
+  await fails(alice.pb.collection("users").getList(1, 10), [400, 403])
+})
+
+section("校内认证")
+await test("校内邮箱注册后 campus=true（大小写不敏感）", async () => {
+  carol = await login(campusMail("carol"))
+  eq((await admin.collection("users").getOne(carol.user.id)).campus, true)
+  const upper = await login(`Upper-${stamp}@CAMPUS.TEST`)
+  eq((await admin.collection("users").getOne(upper.user.id)).campus, true)
+  const other = await login(`o-${stamp}@other.edu`)
+  eq((await admin.collection("users").getOne(other.user.id)).campus, true)
+})
+await test("普通邮箱 campus=false；子域名（x.campus.test）不算校内", async () => {
+  eq((await admin.collection("users").getOne(alice.user.id)).campus, false)
+  const sub = await login(`sub-${stamp}@x.campus.test`)
+  eq((await admin.collection("users").getOne(sub.user.id)).campus, false)
+  const look = await login(`look-${stamp}@campus.test.evil.com`)
+  eq((await admin.collection("users").getOne(look.user.id)).campus, false)
+})
+await test("每次保存都重算 campus（管理员手改成 true 会被改回去）", async () => {
+  const u = await admin.collection("users").update(alice.user.id, { campus: true })
+  eq(u.campus, false)
+})
+
+section("上传：普通账号")
+await test("普通账号传 PDF -> pending，author 是自己", async () => {
+  const m = await M(alice.pb).create(pdfForm())
+  eq(m.status, "pending"); eq(m.author, alice.user.id); eq(m.views, 0)
+  state.alicePdf = m
+})
+await test("普通账号传图片 / 链接 -> pending", async () => {
+  eq((await M(alice.pb).create(imgForm())).status, "pending")
+  state.aliceLink = await M(alice.pb).create(linkForm())
+  eq(state.aliceLink.status, "pending")
+})
+await test("普通账号传 HTML 被拒（403，中文提示）", async () => {
+  const err = await fails(M(alice.pb).create(htmlForm()), 403)
+  assert(/校内/.test(err.message), err.message)
+})
+await test("未登录不能上传", async () => {
+  await fails(M(newClient()).create(linkForm()), [400, 401, 403])
+})
+await test("非校内账号同时 pending 最多 5 条", async () => {
+  const h = await login(mail("harry"))
+  for (let i = 0; i < 5; i++) await M(h.pb).create(linkForm({ title: `p${i}` }))
+  const err = await fails(M(h.pb).create(linkForm()), 429)
+  assert(/审核/.test(err.message), err.message)
+})
+
+section("上传：校内账号")
+await test("校内账号传 PDF / 链接 -> approved", async () => {
+  state.carolPdf = await M(carol.pb).create(pdfForm())
+  eq(state.carolPdf.status, "approved")
+  state.carolLink = await M(carol.pb).create(linkForm())
+  eq(state.carolLink.status, "approved")
+})
+await test("校内账号传 HTML -> pending", async () => {
+  state.carolHtml = await M(carol.pb).create(htmlForm())
+  eq(state.carolHtml.status, "pending")
+})
+
+section("上传校验")
+await test("kind=pdf 但文件是 PNG 被拒（MIME 不符）", async () => {
+  await fails(M(alice.pb).create(form({ ...base, kind: "pdf" }, { blob: PNG(), name: "fake.pdf" })), 400)
+})
+await test("kind=image 但文件是 PDF 被拒；kind=html 但文件不是 HTML 被拒", async () => {
+  await fails(M(alice.pb).create(form({ ...base, kind: "image" }, { blob: PDF(), name: "a.png" })), 400)
+  await fails(M(carol.pb).create(form({ ...base, kind: "html" }, { blob: TEXT(), name: "a.html" })), 400)
+})
+await test("kind=link 却带文件被拒；kind=pdf 带 url 被拒；缺文件被拒；缺链接被拒", async () => {
+  await fails(M(alice.pb).create(form({ ...base, kind: "link", url: "https://example.com" }, { blob: PDF(), name: "a.pdf" })), 400)
+  await fails(M(alice.pb).create(form({ ...base, kind: "pdf", url: "https://example.com" }, { blob: PDF(), name: "a.pdf" })), 400)
+  await fails(M(alice.pb).create(form({ ...base, kind: "pdf" })), 400)
+  await fails(M(alice.pb).create(form({ ...base, kind: "link" })), 400)
+})
+await test("链接必须是 http/https（javascript: 被拒）", async () => {
+  await fails(M(alice.pb).create(linkForm({ url: "javascript:alert(1)" })), 400)
+})
+await test("标签：最多 6 个、每个 ≤20 字、必须是字符串数组", async () => {
+  await fails(M(alice.pb).create(linkForm({ tags: ["1", "2", "3", "4", "5", "6", "7"] })), 400)
+  await fails(M(alice.pb).create(linkForm({ tags: ["x".repeat(21)] })), 400)
+  await fails(M(alice.pb).create(linkForm({ tags: [1, 2] })), 400)
+  await fails(M(alice.pb).create(linkForm({ tags: "abc" })), 400)
+  const ok = await M(carol.pb).create(linkForm({ tags: ["a", "b", "c", "d", "e", "f"] }))
+  eq(ok.tags.length, 6)
+})
+await test("文件大小上限：图片 >5MB 被拒", async () => {
+  const big = new Uint8Array(5 * 1048576 + 10); big.set(PNG_BYTES)
+  await fails(M(alice.pb).create(form({ ...base, kind: "image" }, { blob: new Blob([big], { type: "image/png" }), name: "big.png" })), 400)
+})
+await test("标题必填、≤80 字", async () => {
+  await fails(M(alice.pb).create(linkForm({ title: "" })), 400)
+  await fails(M(alice.pb).create(linkForm({ title: "x".repeat(81) })), 400)
+})
+
+section("客户端伪造字段无效")
+await test("自己传 status=approved、author=别人、views、reviewed_* 都被忽略", async () => {
+  const m = await M(alice.pb).create(linkForm({
+    status: "approved", author: carol.user.id, views: "999",
+    reviewed_by: carol.user.id, reviewed_at: "2020-01-01 00:00:00.000Z", reject_reason: "x",
+  }))
+  eq(m.status, "pending"); eq(m.author, alice.user.id); eq(m.views, 0)
+  eq(m.reviewed_by, ""); eq(m.reviewed_at, ""); eq(m.reject_reason, "")
+})
+
+section("可见性")
+await test("未登录只能看到 approved", async () => {
+  const anon = newClient()
+  const list = await M(anon).getFullList()
+  assert(list.length > 0)
+  assert(list.every((m) => m.status === "approved"), "列表里混进了非 approved")
+  assert(list.some((m) => m.id === state.carolPdf.id))
+  await fails(M(anon).getOne(state.alicePdf.id), 404)
+  await fails(M(anon).getOne(state.carolHtml.id), 404)
+})
+await test("作者能看到自己的 pending", async () => {
+  eq((await M(alice.pb).getOne(state.alicePdf.id)).id, state.alicePdf.id)
+  const list = await M(alice.pb).getFullList({ filter: `author = "${alice.user.id}"` })
+  assert(list.some((m) => m.id === state.alicePdf.id))
+})
+await test("别的用户看不到别人的 pending", async () => {
+  await fails(M(bob.pb).getOne(state.alicePdf.id), 404)
+  const list = await M(bob.pb).getFullList()
+  assert(list.every((m) => m.status === "approved"))
+  assert(!list.some((m) => m.id === state.alicePdf.id))
+})
+await test("列表可以展开作者（公开资料 + 作者昵称）", async () => {
+  const list = await M(newClient()).getList(1, 5, { expand: "author", filter: `id = "${state.carolPdf.id}"` })
+  eq(list.items[0].expand.author.id, carol.user.id)
+  assert(!list.items[0].expand.author.email, "展开的作者也不能带邮箱")
+})
+
+section("作者修改 / 删除")
+await test("作者能在 pending 时改标题 / 简介 / 标签", async () => {
+  const m = await M(alice.pb).update(state.alicePdf.id, { title: "新标题", summary: "简介", tags: ["a"] })
+  eq(m.title, "新标题"); eq(m.tags[0], "a")
+})
+await test("作者不能改 kind / url / views / reviewed_by / author", async () => {
+  await fails(M(alice.pb).update(state.aliceLink.id, { url: "https://evil.example" }), [400, 403, 404])
+  await fails(M(alice.pb).update(state.aliceLink.id, { kind: "pdf" }), [400, 403, 404])
+  await fails(M(alice.pb).update(state.aliceLink.id, { views: 500 }), [400, 403, 404])
+  await fails(M(alice.pb).update(state.aliceLink.id, { reviewed_by: alice.user.id }), [400, 403, 404])
+  await fails(M(alice.pb).update(state.aliceLink.id, { author: bob.user.id }), [400, 403, 404])
+})
+await test("作者把 pending 改成 approved 失败（也不能改成 rejected）", async () => {
+  await fails(M(alice.pb).update(state.alicePdf.id, { status: "approved" }), [400, 403, 404])
+  await fails(M(alice.pb).update(state.alicePdf.id, { status: "rejected" }), [400, 403, 404])
+  eq((await admin.collection("materials").getOne(state.alicePdf.id)).status, "pending")
+})
+await test("别人不能改我的资料", async () => {
+  await fails(M(bob.pb).update(state.alicePdf.id, { title: "x" }), [403, 404])
+  await fails(M(bob.pb).update(state.carolPdf.id, { status: "removed" }), [403, 404])
+})
+await test("作者不能直接 DELETE（真删只有 superuser）", async () => {
+  await fails(M(alice.pb).delete(state.aliceLink.id), [403, 404])
+})
+await test("作者把自己的资料改成 removed 成功（pending 和 approved 都行）", async () => {
+  eq((await M(alice.pb).update(state.aliceLink.id, { status: "removed" })).status, "removed")
+  eq((await M(carol.pb).update(state.carolLink.id, { status: "removed" })).status, "removed")
+  await fails(M(newClient()).getOne(state.carolLink.id), 404) // 公开不可见
+})
+await test("approved 的资料作者不能再改标题", async () => {
+  await fails(M(carol.pb).update(state.carolPdf.id, { title: "改标题" }), [400, 403, 404])
+})
+await test("removed 的资料不能被作者「复活」", async () => {
+  await fails(M(carol.pb).update(state.carolLink.id, { status: "approved" }), [400, 403, 404])
+  await fails(M(carol.pb).update(state.carolLink.id, { status: "pending" }), [400, 403, 404])
+})
+
+section("审核（moderator）")
+await test("superuser 把用户提升为 moderator", async () => {
+  mod = await login(mail("mod"))
+  await admin.collection("users").update(mod.user.id, { role: "moderator" })
+  eq((await mod.pb.collection("users").getOne(mod.user.id)).role, "moderator")
+})
+await test("moderator 能看到别人的 pending", async () => {
+  const m = await M(mod.pb).getOne(state.alicePdf.id)
+  eq(m.status, "pending")
+  const pend = await M(mod.pb).getFullList({ filter: 'status = "pending"' })
+  assert(pend.some((x) => x.id === state.alicePdf.id))
+})
+await test("moderator 审核通过 -> reviewed_by / reviewed_at 自动写入，资料公开可见", async () => {
+  const m = await M(mod.pb).update(state.alicePdf.id, { status: "approved" })
+  eq(m.status, "approved"); eq(m.reviewed_by, mod.user.id)
+  assert(m.reviewed_at && !m.reviewed_at.startsWith("0001"), "reviewed_at 应有值：" + m.reviewed_at)
+  eq((await M(newClient()).getOne(state.alicePdf.id)).id, state.alicePdf.id)
+})
+await test("moderator 审核时不能伪造 reviewed_by（只改别的字段时保持原样）", async () => {
+  const m = await M(mod.pb).update(state.alicePdf.id, { summary: "mod 改的", reviewed_by: bob.user.id })
+  eq(m.reviewed_by, mod.user.id)
+})
+await test("moderator 驳回并写原因；作者能看到原因", async () => {
+  const m = await M(mod.pb).update(state.carolHtml.id, { status: "rejected", reject_reason: "内容不合适" })
+  eq(m.status, "rejected")
+  const mine = await M(carol.pb).getOne(state.carolHtml.id)
+  eq(mine.reject_reason, "内容不合适")
+  await fails(M(newClient()).getOne(state.carolHtml.id), 404)
+})
+await test("普通用户改不了 reject_reason / 审核信息", async () => {
+  await fails(M(bob.pb).update(state.alicePdf.id, { status: "removed" }), [403, 404])
+})
+await test("moderator 不能真删除（只有 superuser）", async () => {
+  await fails(M(mod.pb).delete(state.alicePdf.id), [403, 404])
+})
+
+section("浏览数")
+await test("approved 资料 +1（不需要登录）", async () => {
+  const id = state.carolPdf.id
+  for (let i = 1; i <= 2; i++) {
+    const r = await fetch(`${PB_URL}/api/openph/materials/${id}/view`, { method: "POST" })
+    eq(r.status, 200); eq((await r.json()).views, i)
+  }
+  eq((await admin.collection("materials").getOne(id)).views, 2)
+})
+await test("pending 资料不加浏览数（404）", async () => {
+  const p = await M(alice.pb).create(linkForm({ title: "待审" }))
+  const r = await fetch(`${PB_URL}/api/openph/materials/${p.id}/view`, { method: "POST" })
+  eq(r.status, 404)
+  eq((await admin.collection("materials").getOne(p.id)).views, 0)
+  const r2 = await fetch(`${PB_URL}/api/openph/materials/nonexistent000/view`, { method: "POST" })
+  eq(r2.status, 404)
+})
+
+section("每日限额")
+await test("每天最多 10 条，第 11 条被拒（429，中文提示）", async () => {
+  const f = await login(campusMail("frank"))
+  for (let i = 0; i < 10; i++) await M(f.pb).create(linkForm({ title: `d${i}` }))
+  const err = await fails(M(f.pb).create(linkForm({ title: "第11条" })), 429)
+  assert(/每日|上限|今天/.test(err.message), err.message)
+  // removed 的也算已创建
+  const mine = await M(f.pb).getFullList({ filter: `author = "${f.user.id}"` })
+  await M(f.pb).update(mine[0].id, { status: "removed" })
+  await fails(M(f.pb).create(linkForm()), 429)
+})
+
+section("删除账号")
+await test("删除账号后其资料不可见（级联删除）", async () => {
+  const g = await login(campusMail("gina"))
+  const m = await M(g.pb).create(linkForm({ title: "gina 的资料" }))
+  eq((await M(newClient()).getOne(m.id)).id, m.id)
+  await g.pb.collection("users").delete(g.user.id)
+  await fails(M(newClient()).getOne(m.id), 404)
+  await fails(admin.collection("materials").getOne(m.id), 404)
+  await fails(newClient().collection("users").getOne(g.user.id), 404)
+})
+await test("不能删除别人的账号", async () => {
+  await fails(bob.pb.collection("users").delete(alice.user.id), [403, 404])
+})
+
+// ---------- 汇总 ----------
+const failed = results.filter((r) => !r.ok)
+console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (共 ${results.length} 项)`)
+process.exit(failed.length ? 1 : 0)

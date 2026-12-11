@@ -26,7 +26,7 @@ openph.cn {
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "SAMEORIGIN"
 		# 页面 <head> 内有一段主题初始化内联脚本，暂时放行 'unsafe-inline'
-		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 		-Server
 	}
 
@@ -36,6 +36,15 @@ openph.cn {
 
 	@dynamic not path /assets/fonts/*
 	header @dynamic Cache-Control "no-cache"
+
+	# 后端 API（PocketBase，只监听本机 127.0.0.1:8090）。管理后台 /_/ 不对外，用 SSH 隧道访问。
+	# 资料文件上限 20 MB，加上表单其余字段留一点余量。
+	handle /api/* {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy 127.0.0.1:8090
+	}
 
 	handle {
 		root * /opt/openph-site/web
