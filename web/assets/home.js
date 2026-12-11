@@ -203,7 +203,7 @@
             if (!visible(line)) continue;
             const t = Math.min(Math.max(line.height * 0.46, 3), 22);
             put({ left: line.left, top: line.top + (line.height - t) / 2, width: line.width, height: t },
-              `background:${cs.color};opacity:0.28;border-radius:${t / 2}px;`);
+              `background:${cs.color};opacity:0.28;border-radius:2px;`);
           }
         }
       }
