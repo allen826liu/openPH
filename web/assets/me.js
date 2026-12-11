@@ -15,7 +15,8 @@
     pdf: { zh: "PDF", en: "PDF" },
     image: { zh: "图片", en: "Image" },
     link: { zh: "链接", en: "Link" },
-    html: { zh: "交互 HTML", en: "Interactive HTML" }
+    html: { zh: "交互 HTML", en: "Interactive HTML" },
+    markdown: { zh: "Markdown", en: "Markdown" }
   };
   const STAMP = {
     approved: { cls: "stamp-approved", zh: "已上架", en: "LIVE" },

@@ -31,7 +31,9 @@ module.exports = {
       if ([...t].length > 20) throw new BadRequestError("每个标签最多 20 个字。")
     }
   },
-  MAX_SIZE: { pdf: 20 * MB, image: 5 * MB, html: 2 * MB },
+  MAX_SIZE: { pdf: 20 * MB, image: 5 * MB, html: 2 * MB, markdown: 2 * MB },
+  KIND_NAME: { pdf: "PDF", image: "图片", html: "HTML", markdown: "Markdown" },
+  MARKDOWN_EXT: /\.(md|markdown|txt)$/i,
 
   // 校内域名：OPENPH_CAMPUS_DOMAINS，逗号分隔。完整域名匹配（子域名不算），大小写不敏感。
   campusDomains() {
@@ -110,5 +112,28 @@ module.exports = {
       if (/<\s*(!doctype\s+html|html|head|body|meta|title|script|style|div|p|h[1-6]|a|span|svg)\b/.test(s)) return "html"
     }
     return null
+  },
+
+  // Markdown / 纯文本：不能是 PDF 或图片，不含 NUL，并且是合法 UTF-8（只看文件头，末尾被截断的多字节字符不算错）
+  isUtf8Text(bytes) {
+    const b = bytes
+    if (b.length === 0) return false
+    const real = this.sniff(b)
+    if (real === "pdf" || real === "image") return false
+    let i = 0
+    while (i < b.length) {
+      const c = b[i]
+      if (c === 0) return false
+      let n = 0
+      if (c < 0x80) n = 0
+      else if (c >= 0xc2 && c <= 0xdf) n = 1
+      else if (c >= 0xe0 && c <= 0xef) n = 2
+      else if (c >= 0xf0 && c <= 0xf4) n = 3
+      else return false
+      if (i + n >= b.length) return true // 头部恰好截在一个字符中间
+      for (let k = 1; k <= n; k++) if ((b[i + k] & 0xc0) !== 0x80) return false
+      i += n + 1
+    }
+    return true
   },
 }

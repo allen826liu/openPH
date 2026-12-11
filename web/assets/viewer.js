@@ -4,10 +4,11 @@
 
    OpenPHViewer.open({
      title, tags: [string], meta: html,          // header
-     kind: "pdf" | "image" | "link" | "html" | "doc",
+     kind: "pdf" | "image" | "link" | "html" | "markdown" | "doc",
      src,                                         // pdf / image file URL
      url,                                         // link target
      loadHtml: () => Promise<string>,             // html: fetched text, shown in a sandbox
+     loadText: () => Promise<string>,             // markdown: fetched text, rendered by OpenPHMarkdown
      docHTML,                                     // doc: trusted, already-escaped markup
      newTab,                                      // URL for "open in new tab" (omit to hide)
      actions: [{ label, cls, onClick }],          // buttons in the top bar
@@ -95,6 +96,8 @@
             <p class="viewer-link-url">${esc(o.url)}</p>
             <a class="btn btn-primary" href="${esc(safeHref(o.url))}" target="_blank" rel="noopener noreferrer">${esc(t("打开链接 ↗", "Open link ↗"))}</a>
           </div>`;
+      case "markdown":
+        return `<article class="viewer-md" data-viewer-md><p class="viewer-loading">${esc(t("加载中…", "Loading…"))}</p></article>`;
       case "html":
         return `<div class="viewer-html" data-viewer-html><p class="viewer-loading">${esc(t("加载中…", "Loading…"))}</p></div>`;
       default:
@@ -116,6 +119,24 @@
         frame.setAttribute("title", o.title || "HTML");
         frame.srcdoc = text;
         host.replaceChildren(frame);
+      })
+      .catch(() => {
+        if (myToken !== token || !host.isConnected) return;
+        host.innerHTML = `<p class="viewer-loading">${esc(t("加载失败，请稍后再试。", "Couldn't load this file. Please try again later."))}</p>`;
+      });
+  }
+
+  // Markdown notes: rendered by markdown.js, which escapes everything from the file
+  function mountMarkdown(o, myToken) {
+    const host = root.querySelector("[data-viewer-md]");
+    Promise.resolve()
+      .then(() => o.loadText())
+      .then((text) => {
+        if (myToken !== token || !host.isConnected) return;
+        host.innerHTML = window.OpenPHMarkdown
+          ? window.OpenPHMarkdown.render(text)
+          : `<pre class="viewer-md-raw">${esc(text)}</pre>`;
+        host.scrollTop = 0;
       })
       .catch(() => {
         if (myToken !== token || !host.isConnected) return;
@@ -159,6 +180,7 @@
 
     root.querySelector(".viewer-body").innerHTML = bodyHTML(o);
     if (o.kind === "html" && typeof o.loadHtml === "function") mountHtml(o, myToken);
+    if (o.kind === "markdown" && typeof o.loadText === "function") mountMarkdown(o, myToken);
 
     root.classList.add("open");
     root.setAttribute("aria-hidden", "false");

@@ -82,6 +82,8 @@ const PNG_BYTES = Uint8Array.from(Buffer.from(
 const PNG = () => new Blob([PNG_BYTES], { type: "image/png" })
 const HTML = () => new Blob(["<!doctype html><html><head><title>t</title></head><body>hi</body></html>"], { type: "text/html" })
 const TEXT = () => new Blob(["just some plain text, nothing html-like here"], { type: "text/plain" })
+const MD = () => new Blob(["# 第四章\n\n- **需求** 和 <b>供给</b>\n"], { type: "text/markdown" })
+const GBK = () => new Blob([Uint8Array.from([0x23, 0x20, 0xc4, 0xe3, 0xba, 0xc3, 0x0a])], { type: "text/markdown" })
 
 function form(fields, file) {
   const f = new FormData()
@@ -267,6 +269,14 @@ await test("kind=link 却带文件被拒；kind=pdf 带 url 被拒；缺文件�
   await fails(M(alice.pb).create(form({ ...base, kind: "pdf", url: "https://example.com" }, { blob: PDF(), name: "a.pdf" })), 400)
   await fails(M(alice.pb).create(form({ ...base, kind: "pdf" })), 400)
   await fails(M(alice.pb).create(form({ ...base, kind: "link" })), 400)
+})
+await test("Markdown：.md/.txt 可传（校内 -> approved）；扩展名不对、PDF 冒充、非 UTF-8 被拒", async () => {
+  const md = await M(carol.pb).create(form({ ...base, kind: "markdown" }, { blob: MD(), name: "notes.md" }))
+  eq(md.status, "approved")
+  await fails(M(carol.pb).create(form({ ...base, kind: "markdown" }, { blob: MD(), name: "notes.html" })), 400)
+  await fails(M(carol.pb).create(form({ ...base, kind: "markdown" }, { blob: PDF(), name: "a.md" })), 400)
+  await fails(M(carol.pb).create(form({ ...base, kind: "markdown" }, { blob: GBK(), name: "a.md" })), 400)
+  await fails(M(carol.pb).create(form({ ...base, kind: "markdown", url: "https://example.com" }, { blob: MD(), name: "a.md" })), 400)
 })
 await test("链接必须是 http/https（javascript: 被拒）", async () => {
   await fails(M(alice.pb).create(linkForm({ url: "javascript:alert(1)" })), 400)

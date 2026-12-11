@@ -17,7 +17,8 @@
     pdf: { zh: "PDF", en: "PDF" },
     image: { zh: "图片", en: "Image" },
     link: { zh: "链接", en: "Link" },
-    html: { zh: "交互 HTML", en: "Interactive HTML" }
+    html: { zh: "交互 HTML", en: "Interactive HTML" },
+    markdown: { zh: "Markdown", en: "Markdown" }
   };
   const QUICK_REASONS = [
     ["和已有资料重复", "Duplicate of an existing item"],
@@ -272,6 +273,7 @@
     if (m.kind === "pdf" || m.kind === "image") Object.assign(o, { src: fileUrl, newTab: fileUrl });
     else if (m.kind === "link") Object.assign(o, { url: m.url, newTab: /^https?:\/\//i.test(m.url || "") ? m.url : "" });
     else if (m.kind === "html") o.loadHtml = () => fetch(fileUrl).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+    else if (m.kind === "markdown") o.loadText = () => fetch(fileUrl).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
 
     const waiting = m.status === "pending" && !done.has(m.id);
     o.actions = waiting ? [

@@ -71,12 +71,12 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 
 ### 资料（`materials`）
 
-字段：`title(≤80)` `summary(≤500)` `kind(pdf|image|link|html)` `file` `url` `curriculum(IB|AP|A-Level|通用)` `subject` `tags(JSON 字符串数组，≤6 个、每个≤20 字)` `author` `status(pending|approved|rejected|removed)` `reject_reason` `reviewed_by` `reviewed_at` `views` `created` `updated`。
+字段：`title(≤80)` `summary(≤500)` `kind(pdf|image|link|html|markdown)` `file` `url` `curriculum(IB|AP|A-Level|通用)` `subject` `tags(JSON 字符串数组，≤6 个、每个≤20 字)` `author` `status(pending|approved|rejected|removed)` `reject_reason` `reviewed_by` `reviewed_at` `views` `created` `updated`。
 
-- **上传**：`pb.collection("materials").create(formData)`，formData 里放 `title/kind/curriculum/subject/summary/tags(JSON.stringify)` 以及 `file`（pdf/image/html）或 `url`（link）。返回的 `status` 告诉你「已公开」(`approved`) 还是「等待审核」(`pending`)。
-  - 规则：普通账号 PDF/图片/链接 → `pending`，HTML → 403「只有校内认证账号可以上传 HTML 资料」；校内账号 PDF/图片/链接 → `approved`，HTML → `pending`。
+- **上传**：`pb.collection("materials").create(formData)`，formData 里放 `title/kind/curriculum/subject/summary/tags(JSON.stringify)` 以及 `file`（pdf/image/html/markdown）或 `url`（link）。返回的 `status` 告诉你「已公开」(`approved`) 还是「等待审核」(`pending`)。
+  - 规则：普通账号 PDF/图片/链接 → `pending`，HTML → 403「只有校内认证账号可以上传 HTML 资料」；校内账号 PDF/图片/链接/Markdown → `approved`，HTML → `pending`。Markdown 和 PDF 一样，普通账号 → `pending`。
   - 客户端传的 `status/author/views/reviewed_*/reject_reason` 一律被覆盖。
-  - 校验失败 400：文件内容必须和 `kind` 一致（按文件头判断，不看扩展名；图片 jpeg/png/gif/webp）；大小 PDF ≤20MB、图片 ≤5MB、HTML ≤2MB；link 的 url 必须 http(s)；文件类不能带 url，link 不能带文件。
+  - 校验失败 400：文件内容必须和 `kind` 一致（按文件头判断，不看扩展名；图片 jpeg/png/gif/webp）；大小 PDF ≤20MB、图片 ≤5MB、HTML ≤2MB、Markdown ≤2MB；Markdown 只收 .md/.markdown/.txt，必须是 UTF-8 纯文本；link 的 url 必须 http(s)；文件类不能带 url，link 不能带文件。
   - 限额 429：每个账号每天（Asia/Shanghai 自然日）最多 10 条（含已删除的）；非校内账号同时 pending 最多 5 条。
 - **列表/详情**：`getList(page, perPage, { filter, sort: "-created", expand: "author" })`。未登录只返回 `approved`；登录者额外能看到自己的所有状态；moderator 看到全部。「我的上传历史」：`filter: 'author = "<me>"'`。
 - **文件地址**：`pb.files.getURL(record, record.file)`（HTML 资料阶段 2 会走独立子域名）。

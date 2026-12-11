@@ -70,6 +70,10 @@
                 <label for="kind-pdf"><span class="kind-name">PDF</span><span class="kind-desc" data-zh="讲义、试卷、笔记扫描，20 MB 以内" data-en="Notes, papers, scans · up to 20 MB">讲义、试卷、笔记扫描，20 MB 以内</span></label>
               </div>
               <div class="kind-opt">
+                <input type="radio" name="kind" id="kind-markdown" value="markdown">
+                <label for="kind-markdown"><span class="kind-name">Markdown</span><span class="kind-desc" data-zh="Obsidian、Typora 笔记，.md 文件，2 MB 以内" data-en="Obsidian / Typora notes, .md · up to 2 MB">Obsidian、Typora 笔记，.md 文件，2 MB 以内</span></label>
+              </div>
+              <div class="kind-opt">
                 <input type="radio" name="kind" id="kind-image" value="image">
                 <label for="kind-image"><span class="kind-name" data-zh="图片" data-en="Image">图片</span><span class="kind-desc" data-zh="思维导图、板书照片，5 MB 以内" data-en="Mind maps, board photos · up to 5 MB">思维导图、板书照片，5 MB 以内</span></label>
               </div>
@@ -163,9 +167,9 @@
           <section class="aside-block">
             <div class="aside-label" data-zh="上架规则" data-en="Shelving rules">上架规则</div>
             <ul class="rule-list">
-              <li><span data-zh="校内认证 · PDF / 图片 / 链接" data-en="Verified · PDF / image / link">校内认证 · PDF / 图片 / 链接</span><span class="stamp stamp-approved" data-zh="直接上架" data-en="LIVE">直接上架</span></li>
+              <li><span data-zh="校内认证 · PDF / Markdown / 图片 / 链接" data-en="Verified · PDF / Markdown / image / link">校内认证 · PDF / Markdown / 图片 / 链接</span><span class="stamp stamp-approved" data-zh="直接上架" data-en="LIVE">直接上架</span></li>
               <li><span data-zh="校内认证 · 交互 HTML" data-en="Verified · HTML">校内认证 · 交互 HTML</span><span class="stamp stamp-pending" data-zh="先审核" data-en="REVIEW">先审核</span></li>
-              <li><span data-zh="其他邮箱 · PDF / 图片 / 链接" data-en="Other emails · PDF / image / link">其他邮箱 · PDF / 图片 / 链接</span><span class="stamp stamp-pending" data-zh="先审核" data-en="REVIEW">先审核</span></li>
+              <li><span data-zh="其他邮箱 · PDF / Markdown / 图片 / 链接" data-en="Other emails · PDF / Markdown / image / link">其他邮箱 · PDF / Markdown / 图片 / 链接</span><span class="stamp stamp-pending" data-zh="先审核" data-en="REVIEW">先审核</span></li>
             </ul>
             <div class="quota">
               <div class="quota-text"><span data-zh="今天还能上传" data-en="Left today">今天还能上传</span><span id="up-quota-text">8 / 10</span></div>
@@ -219,6 +223,7 @@
   <script src="assets/openph-api.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/markdown.js"></script>
   <script src="assets/viewer.js"></script>
   <script src="assets/upload.js"></script>
 </body>
