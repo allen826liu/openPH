@@ -148,7 +148,7 @@
           <div class="lib-label">${t("按 Unit", "By unit")}</div>
           ${unitsHTML}
         </div>
-        <p class="pl-sub">${t("资料由同学和老师推荐，链接都指向原网站。发现失效或更好的资料，欢迎投稿。", "Resources are suggested by students and teachers and link to the original sites. Found a broken or better link? Submit it.")}</p>
+        <p class="pl-sub">${t("目前收录的是公开学习资源，链接都指向原网站；老师推荐的资料会单独标注。", "These are public study resources linking to their original sites; teacher picks are marked separately.")}</p>
       </div>`;
   }
 
@@ -213,7 +213,11 @@
     document.querySelectorAll("[data-view-pane]").forEach((p) => { p.hidden = p.dataset.viewPane !== view; });
     document.querySelectorAll("#study-view-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     const seg = document.getElementById("study-view-tabs");
-    if (seg && window.OpenPH.syncSegmented) requestAnimationFrame(() => window.OpenPH.syncSegmented(seg, false));
+    if (window.OpenPH.syncSegmented) {
+      if (seg) window.OpenPH.syncSegmented(seg, false);
+      const pane = document.querySelector(`[data-view-pane="${view}"]`);
+      if (pane) pane.querySelectorAll(".segmented").forEach((s) => window.OpenPH.syncSegmented(s, true));
+    }
     document.body.dataset.studyView = view;
     try {
       const url = new URL(window.location.href);

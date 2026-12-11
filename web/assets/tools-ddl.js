@@ -141,7 +141,7 @@
         course: document.getElementById("ddl-course").value,
         type: document.getElementById("ddl-type").value,
         date,
-        time: /^\d{2}:\d{2}$/.test(time) ? time : "",
+        time: /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : "",
         done: false,
         created: P.todayISO()
       });
@@ -206,7 +206,7 @@
       const text = await P.pickFile();
       if (text === null) return;
       const n = P.importBackup("ddl", text);
-      window.OpenPH.showToast(n < 0 ? t("这不是 OpenPH 的 DDL 备份文件", "That isn't an OpenPH deadline backup") : t(`已导入 ${n} 条`, `Imported ${n}`));
+      window.OpenPH.showToast(n === -2 ? t("保存失败：浏览器存储已满或被禁用", "Couldn't save: storage is full or blocked") : n < 0 ? t("这不是 OpenPH 的 DDL 备份文件", "That isn't an OpenPH deadline backup") : t(`已导入 ${n} 条`, `Imported ${n}`));
       renderDDL();
     });
   }

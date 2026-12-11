@@ -222,7 +222,7 @@ window.OPENPH_STUDY = {
         { q: { zh: "匀加速：位移与 t 的关系", en: "Constant a: Δx in terms of t" }, a: "Δx = v₀·t + ½·a·t²" },
         { q: { zh: "匀加速：不含 t 的公式", en: "Constant a: equation without t" }, a: "v² = v₀² + 2a·Δx" },
         { q: { zh: "平均速度（匀加速时）", en: "Average velocity (constant a)" }, a: "v̄ = Δx / Δt = (v₀ + v) / 2" },
-        { q: { zh: "抛体运动：水平方向加速度", en: "Projectile: horizontal acceleration" }, a: "aₓ = 0（忽略空气阻力）" }
+        { q: { zh: "抛体运动：水平方向加速度", en: "Projectile: horizontal acceleration" }, a: { zh: "aₓ = 0（忽略空气阻力）", en: "aₓ = 0 (ignoring air resistance)" } }
       ],
       pitfalls: [
         { zh: "位移（有方向）和路程（没有方向）不是一回事。", en: "Displacement has a direction; distance does not." },
@@ -237,10 +237,10 @@ window.OPENPH_STUDY = {
       unit: 2,
       title: { zh: "AP Micro · Unit 2 供给与需求", en: "AP Micro · Unit 2 Supply and Demand" },
       items: [
-        { q: { zh: "需求价格弹性", en: "Price elasticity of demand" }, a: "Ed = %ΔQd / %ΔP（取绝对值）" },
-        { q: { zh: "|Ed| > 1 时降价，总收入怎么变？", en: "If |Ed| > 1 and price falls, total revenue…" }, a: "增加（富有弹性）" },
-        { q: { zh: "消费者剩余在图上的位置", en: "Where consumer surplus sits on the graph" }, a: "需求曲线以下、价格线以上的面积" },
-        { q: { zh: "有效的价格上限画在哪里？", en: "Where is a binding price ceiling drawn?" }, a: "均衡价格以下，造成短缺" }
+        { q: { zh: "需求价格弹性", en: "Price elasticity of demand" }, a: { zh: "Ed = %ΔQd / %ΔP（取绝对值）", en: "Ed = %ΔQd / %ΔP (absolute value)" } },
+        { q: { zh: "|Ed| > 1 时降价，总收入怎么变？", en: "If |Ed| > 1 and price falls, total revenue…" }, a: { zh: "增加（富有弹性）", en: "Rises (elastic demand)" } },
+        { q: { zh: "消费者剩余在图上的位置", en: "Where consumer surplus sits on the graph" }, a: { zh: "需求曲线以下、价格线以上的面积", en: "Area below the demand curve and above the price" } },
+        { q: { zh: "有效的价格上限画在哪里？", en: "Where is a binding price ceiling drawn?" }, a: { zh: "均衡价格以下，造成短缺", en: "Below the equilibrium price, causing a shortage" } }
       ],
       pitfalls: [
         { zh: "价格变化只会沿曲线移动（需求量变化），不会让曲线平移。", en: "A price change moves along the curve (change in quantity demanded); it does not shift the curve." },
@@ -254,11 +254,11 @@ window.OPENPH_STUDY = {
       unit: 10,
       title: { zh: "AP Calc BC · Unit 10 级数判别法", en: "AP Calc BC · Unit 10 Series Tests" },
       items: [
-        { q: { zh: "几何级数 Σ arⁿ 何时收敛？和是多少？", en: "When does Σ arⁿ converge, and to what?" }, a: "|r| < 1 时收敛，和为 a / (1 − r)" },
+        { q: { zh: "几何级数 Σ arⁿ 何时收敛？和是多少？", en: "When does Σ arⁿ converge, and to what?" }, a: { zh: "|r| < 1 时收敛，和为 a / (1 − r)", en: "Converges when |r| < 1; sum = a / (1 − r)" } },
         { q: { zh: "p 级数 Σ 1/nᵖ 何时收敛？", en: "When does Σ 1/nᵖ converge?" }, a: "p > 1" },
-        { q: { zh: "第 n 项判别法能证明什么？", en: "What can the nth-term test prove?" }, a: "只能证明发散：若 lim aₙ ≠ 0 则发散" },
-        { q: { zh: "比值判别法", en: "Ratio test" }, a: "L = lim |aₙ₊₁ / aₙ|：L < 1 收敛，L > 1 发散，L = 1 无法判断" },
-        { q: { zh: "交错级数误差界", en: "Alternating series error bound" }, a: "|误差| ≤ 第一项被舍去的项的绝对值" }
+        { q: { zh: "第 n 项判别法能证明什么？", en: "What can the nth-term test prove?" }, a: { zh: "只能证明发散：若 lim aₙ ≠ 0 则发散", en: "Only divergence: if lim aₙ ≠ 0, the series diverges" } },
+        { q: { zh: "比值判别法", en: "Ratio test" }, a: { zh: "L = lim |aₙ₊₁ / aₙ|：L < 1 收敛，L > 1 发散，L = 1 无法判断", en: "L = lim |aₙ₊₁ / aₙ|: L < 1 converges, L > 1 diverges, L = 1 inconclusive" } },
+        { q: { zh: "交错级数误差界", en: "Alternating series error bound" }, a: { zh: "|误差| ≤ 第一项被舍去的项的绝对值", en: "|error| ≤ absolute value of the first omitted term" } }
       ],
       pitfalls: [
         { zh: "lim aₙ = 0 不代表级数收敛（例：调和级数 Σ 1/n 发散）。", en: "lim aₙ = 0 does not mean the series converges (the harmonic series diverges)." },
@@ -272,7 +272,7 @@ window.OPENPH_STUDY = {
       title: { zh: "AP Chemistry · Unit 7 化学平衡", en: "AP Chemistry · Unit 7 Equilibrium" },
       items: [
         { q: { zh: "aA + bB ⇌ cC + dD 的 K 表达式", en: "K for aA + bB ⇌ cC + dD" }, a: "K = [C]ᶜ[D]ᵈ / ([A]ᵃ[B]ᵇ)" },
-        { q: { zh: "Q < K 时反应往哪边进行？", en: "If Q < K, which way does the reaction shift?" }, a: "向正反应方向（生成物一侧）" },
+        { q: { zh: "Q < K 时反应往哪边进行？", en: "If Q < K, which way does the reaction shift?" }, a: { zh: "向正反应方向（生成物一侧）", en: "Forward, toward products" } },
         { q: { zh: "反应式反过来写，K 变成？", en: "Reverse the reaction: new K?" }, a: "1 / K" },
         { q: { zh: "反应式系数乘以 n，K 变成？", en: "Multiply coefficients by n: new K?" }, a: "Kⁿ" }
       ],

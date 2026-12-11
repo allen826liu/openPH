@@ -167,6 +167,8 @@
 
   function clearFilters() {
     currFilter = "all"; subjFilter = "all"; typeFilter = "all"; savedOnly = false; query = "";
+    const teacherBox = document.getElementById("study-teacher-only");
+    if (teacherBox && teacherBox.checked) { teacherBox.checked = false; teacherBox.dispatchEvent(new Event("change")); }
     const input = document.getElementById("study-search-input");
     if (input) input.value = "";
     document.querySelectorAll("#study-curr-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.curr === "all"));

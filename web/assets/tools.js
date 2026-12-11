@@ -84,6 +84,7 @@
 
   let activeToolFilter = "all";
   let activeTab = "gpa";
+  let searchOutsideBound = false;
   let ibState = loadJSON(IB_KEY, clone(DEFAULT_IB));
   let gpaRows = loadJSON(GPA_KEY, clone(DEFAULT_GPA));
   let gpaExtra = Object.assign(clone(DEFAULT_GPA_EXTRA), loadJSON(GPA_EXTRA_KEY, {}));
@@ -129,7 +130,14 @@
     input.addEventListener("input", update);
     input.addEventListener("focus", () => { if (input.value.trim()) update(); });
     clearBtn.addEventListener("click", () => { input.value = ""; update(); input.focus(); });
-    document.addEventListener("click", (e) => { if (!shell.contains(e.target)) dropdown.classList.remove("open"); });
+    if (!searchOutsideBound) {
+      searchOutsideBound = true;
+      document.addEventListener("click", (e) => {
+        const sh = document.getElementById("home-search-shell");
+        const dd = document.getElementById("home-search-results");
+        if (sh && dd && !sh.contains(e.target)) dd.classList.remove("open");
+      });
+    }
     dropdown.addEventListener("click", (e) => {
       const item = e.target.closest("[data-sr-tool]");
       if (item && item.dataset.srTool) {
@@ -263,6 +271,10 @@
     }
     const seg = document.querySelector(".wb-tabs");
     if (seg && window.OpenPH.syncSegmented) window.OpenPH.syncSegmented(seg, false);
+    const panelEl = document.getElementById(`panel-${tab}`);
+    if (panelEl && window.OpenPH.syncSegmented) {
+      panelEl.querySelectorAll(".segmented").forEach((s) => window.OpenPH.syncSegmented(s, true));
+    }
     const btn = document.querySelector(`[data-wb-tab="${tab}"]`);
     if (btn && btn.scrollIntoView && seg && seg.scrollWidth > seg.clientWidth) {
       btn.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
@@ -357,12 +369,18 @@
   function apCfg() { return window.OPENPH_DATA.apCurves[apSubjectKey]; }
   function frqMaxOf(cfg) { return cfg.frqMax || 100; }
 
-  function initAP() {
+  function fillAPOptions() {
     const sel = document.getElementById("ap-subject-select");
     if (!sel) return;
     sel.innerHTML = Object.entries(window.OPENPH_DATA.apCurves)
       .map(([k, v]) => `<option value="${k}">${esc(v.name)}${v.cuts ? "" : window.OpenPH.t(" · 只算得分率", " · % only")}</option>`).join("");
     sel.value = apSubjectKey;
+  }
+
+  function initAP() {
+    const sel = document.getElementById("ap-subject-select");
+    if (!sel) return;
+    fillAPOptions();
 
     const mcqSlider = document.getElementById("ap-mcq-slider");
     const frqSlider = document.getElementById("ap-frq-slider");
@@ -446,53 +464,80 @@
     gpaRows.forEach((r) => { const p = rowPoints(r); uwSum += p.uw; wSum += p.w; });
     const n = gpaRows.length;
     const prevN = Math.max(0, Math.floor(num(gpaExtra.prevN) || 0));
-    const prevW = num(gpaExtra.prevW);
-    const prevUW = num(gpaExtra.prevUW);
-    const hasPrev = prevN > 0 && prevW !== null;
+    const inRange = (v, max) => (v !== null && v >= 0 && v <= max ? v : null);
+    const prevW = inRange(num(gpaExtra.prevW), 6);
+    const prevUW = inRange(num(gpaExtra.prevUW), 4.5);
+    const hasPrev = prevN > 0 && (prevW !== null || prevUW !== null);
     return {
       n, uwSum, wSum,
       w: n ? wSum / n : 0,
       uw: n ? uwSum / n : 0,
       hasPrev, prevN,
-      cumW: hasPrev ? (prevW * prevN + wSum) / (prevN + n) : null,
+      prevW, prevUW,
+      cumW: hasPrev && prevW !== null ? (prevW * prevN + wSum) / (prevN + n) : null,
       cumUW: hasPrev && prevUW !== null ? (prevUW * prevN + uwSum) / (prevN + n) : null
     };
   }
 
-  // Greedy: raise one letter step at a time on the course with the biggest weighted gain,
-  // until the (cumulative) weighted GPA reaches the target.
+  // Exact plan: the fewest single-letter steps that lift the (cumulative) weighted GPA to the
+  // target. Small knapsack over courses: dp[c] = best total gain using c steps.
   function gpaPlan(target) {
     const letters = rules().letters.map((l) => l.letter);
-    const rows = gpaRows.map((r) => Object.assign({}, r));
     const tot = gpaTotals();
-    const denom = tot.hasPrev ? tot.prevN + tot.n : tot.n;
-    const base = tot.hasPrev ? (num(gpaExtra.prevW) * tot.prevN) : 0;
-    let sum = tot.wSum;
-    const steps = [];
-    const cur = () => (base + sum) / denom;
-    let guard = 0;
-    while (cur() < target - 1e-9 && guard++ < 200) {
-      let best = null;
-      rows.forEach((r, idx) => {
-        const i = letters.indexOf(r.grade);
-        // find the next letter up that is actually worth more
-        for (let j = i - 1; j >= 0; j--) {
-          const now = points(r.grade) + bonus(r.tier, points(r.grade));
-          const next = points(letters[j]) + bonus(r.tier, points(letters[j]));
-          if (next > now + 1e-9) {
-            const gain = next - now;
-            if (!best || gain > best.gain) best = { idx, to: letters[j], gain };
-            break;
-          }
+    const useCum = tot.cumW !== null;
+    const denom = useCum ? tot.prevN + tot.n : tot.n;
+    const base = useCum ? tot.prevW * tot.prevN : 0;
+    const need = target * denom - base - tot.wSum; // extra weighted points needed
+    const wp = (tier, letter) => points(letter) + bonus(tier, points(letter));
+
+    // For each course: the ladder of letters that are each worth more than the last
+    const ladders = gpaRows.map((r) => {
+      const steps = [];
+      let curL = r.grade;
+      for (let j = letters.indexOf(curL) - 1; j >= 0; j--) {
+        if (wp(r.tier, letters[j]) > wp(r.tier, curL) + 1e-9) {
+          steps.push({ from: curL, to: letters[j], gain: wp(r.tier, letters[j]) - wp(r.tier, curL) });
+          curL = letters[j];
         }
-      });
-      if (!best) break;
-      const r = rows[best.idx];
-      steps.push({ name: r.name, from: r.grade, to: best.to, gain: best.gain / denom });
-      sum += best.gain;
-      r.grade = best.to;
-    }
-    return { steps, reached: cur() >= target - 1e-9, final: cur() };
+      }
+      return steps;
+    });
+    const maxSteps = ladders.reduce((a, l) => a + l.length, 0);
+    const totalGain = ladders.reduce((a, l) => a + l.reduce((b, x) => b + x.gain, 0), 0);
+    const finalBest = (base + tot.wSum + totalGain) / denom;
+    if (need > totalGain + 1e-9) return { steps: [], reached: false, final: finalBest };
+
+    // dp over courses; choice[i][c] = steps taken on course i when c steps are used in total
+    let dp = new Array(maxSteps + 1).fill(-Infinity);
+    dp[0] = 0;
+    const choice = [];
+    ladders.forEach((lad, i) => {
+      const prefix = [0];
+      lad.forEach((x) => prefix.push(prefix[prefix.length - 1] + x.gain));
+      const next = new Array(maxSteps + 1).fill(-Infinity);
+      const pick = new Array(maxSteps + 1).fill(0);
+      for (let c = 0; c <= maxSteps; c++) {
+        if (dp[c] === -Infinity) continue;
+        for (let k = 0; k < prefix.length && c + k <= maxSteps; k++) {
+          const v = dp[c] + prefix[k];
+          if (v > next[c + k] + 1e-12) { next[c + k] = v; pick[c + k] = k; }
+        }
+      }
+      choice[i] = pick;
+      dp = next;
+    });
+    let used = 0;
+    while (used <= maxSteps && !(dp[used] >= need - 1e-9)) used++;
+    // walk back to recover how many steps each course takes
+    const takes = new Array(ladders.length).fill(0);
+    let c = used;
+    for (let i = ladders.length - 1; i >= 0; i--) { takes[i] = choice[i][c]; c -= takes[i]; }
+    const steps = [];
+    takes.forEach((k, i) => {
+      ladders[i].slice(0, k).forEach((x) => steps.push({ name: gpaRows[i].name, from: x.from, to: x.to, gain: x.gain / denom }));
+    });
+    const gained = steps.reduce((a, x) => a + x.gain * denom, 0);
+    return { steps, reached: true, final: (base + tot.wSum + gained) / denom };
   }
 
   function renderGPA() {
@@ -527,15 +572,15 @@
       const el = document.getElementById({ prevW: "gpa-prev-w", prevUW: "gpa-prev-uw", prevN: "gpa-prev-n" }[k]);
       if (el && document.activeElement !== el) el.value = gpaExtra[k];
     });
-    if ((gpaExtra.prevN || gpaExtra.prevW) && document.getElementById("gpa-cum")) document.getElementById("gpa-cum").open = true;
 
     const tot = gpaTotals();
     document.getElementById("gpa-weighted").textContent = tot.n ? tot.w.toFixed(2) : "–";
     document.getElementById("gpa-unweighted").textContent = tot.n ? tot.uw.toFixed(2) : "–";
     const cumLine = document.getElementById("gpa-cum-line");
+    const cumParts = (zhW, zhU) => [tot.cumW !== null ? `${zhW} ${tot.cumW.toFixed(2)}` : "", tot.cumUW !== null ? `${zhU} ${tot.cumUW.toFixed(2)}` : ""].filter(Boolean).join(" · ");
     cumLine.textContent = tot.hasPrev
-      ? t(`本学期 ${tot.n} 门。合并以前 ${tot.prevN} 门后：加权 ${tot.cumW.toFixed(2)}${tot.cumUW !== null ? ` · 未加权 ${tot.cumUW.toFixed(2)}` : ""}`,
-          `${tot.n} courses this term. With ${tot.prevN} earlier: weighted ${tot.cumW.toFixed(2)}${tot.cumUW !== null ? ` · unweighted ${tot.cumUW.toFixed(2)}` : ""}`)
+      ? t(`本学期 ${tot.n} 门。合并以前 ${tot.prevN} 门后：${cumParts("加权", "未加权")}`,
+          `${tot.n} courses this term. With ${tot.prevN} earlier: ${cumParts("weighted", "unweighted")}`)
       : t(`本学期 ${tot.n} 门课程，每门权重相同。`, `${tot.n} courses this term, equally weighted.`);
 
     const sel = document.getElementById("gpa-target-select");
@@ -548,7 +593,7 @@
 
     const advice = document.getElementById("gpa-advice");
     const planEl = document.getElementById("gpa-plan");
-    const now = tot.hasPrev ? tot.cumW : tot.w;
+    const now = tot.cumW !== null ? tot.cumW : tot.w;
     if (!tot.n) {
       advice.className = "advice-box";
       advice.textContent = t("先添加至少一门课程。", "Add at least one course first.");
@@ -575,6 +620,8 @@
 
   function bindGPA() {
     const container = document.getElementById("gpa-rows");
+    const cumBox = document.getElementById("gpa-cum");
+    if (cumBox && (gpaExtra.prevN || gpaExtra.prevW || gpaExtra.prevUW)) cumBox.open = true;
     container.addEventListener("change", (e) => {
       const el = e.target.closest("[data-gpa-field]");
       if (!el) return;
@@ -639,10 +686,12 @@
       tbl.innerHTML = "";
       return;
     }
-    const w = wPct / 100;
-    const needed = (min) => (min - cur * (1 - w)) / w;
-    const best = cur * (1 - w) + 100 * w;
-    const worst = cur * (1 - w);
+    // Work in whole percentages and round away IEEE noise (90 × 0.7 = 62.99999…)
+    const clean = (v) => Math.round(v * 1e6) / 1e6;
+    const needed = (min) => clean((min * 100 - cur * (100 - wPct)) / wPct);
+    const best = clean((cur * (100 - wPct) + 100 * wPct) / 100);
+    const worst = clean((cur * (100 - wPct)) / 100);
+    const up1 = (v) => (Math.ceil(clean(v * 10)) / 10).toFixed(1);
     const row = letterRow(finalState.target);
     const n = needed(row.min);
     const name = finalState.course ? `${finalState.course} ` : "";
@@ -656,15 +705,15 @@
       advice.className = "advice-box";
       advice.textContent = t(`期末满分总评也只有 ${best.toFixed(1)}%（${letterForPct(best)}），到不了 ${finalState.target}。`, `Even 100 on the final gives ${best.toFixed(1)}% (${letterForPct(best)}), short of ${finalState.target}.`);
     } else {
-      need.textContent = (Math.ceil(n * 10) / 10).toFixed(1);
+      need.textContent = up1(n);
       advice.className = "advice-box";
-      advice.textContent = t(`${name}期末考到 ${(Math.ceil(n * 10) / 10).toFixed(1)}% 以上，总评就能拿 ${finalState.target}（≥ ${row.min}%）。`, `${name}Score ${(Math.ceil(n * 10) / 10).toFixed(1)}%+ on the final to get ${finalState.target} (≥ ${row.min}%).`);
+      advice.textContent = t(`${name}期末考到 ${up1(n)}% 以上，总评就能拿 ${finalState.target}（≥ ${row.min}%）。`, `${name}Score ${up1(n)}%+ on the final to get ${finalState.target} (≥ ${row.min}%).`);
     }
 
     tbl.innerHTML = `<thead><tr><th>${t("等级", "Letter")}</th><th>${t("总评线", "Cutoff")}</th><th>${t("期末要考", "Final needed")}</th></tr></thead><tbody>` +
       passing.map((l) => {
         const v = needed(l.min);
-        const cell = v <= 0 ? t("已稳", "Secured") : v > 100 ? t("到不了", "Out of reach") : `${(Math.ceil(v * 10) / 10).toFixed(1)}%`;
+        const cell = v <= 0 ? t("已稳", "Secured") : v > 100 ? t("到不了", "Out of reach") : `${up1(v)}%`;
         const cls = v <= 0 ? "ok" : v > 100 ? "no" : "";
         return `<tr class="${l.letter === finalState.target ? "on" : ""}"><td>${esc(l.letter)}</td><td>${l.min}%</td><td class="${cls}">${cell}</td></tr>`;
       }).join("") + "</tbody>";
@@ -777,7 +826,10 @@
     });
     document.getElementById("ap-copy-btn").addEventListener("click", () => {
       const cfg = apCfg();
-      copyText(`OpenPH ${cfg.name}: ${document.getElementById("ap-score-num").textContent}/5 (${document.getElementById("ap-pct-badge").textContent})`);
+      const pctText = document.getElementById("ap-pct-badge").textContent;
+      copyText(Array.isArray(cfg.cuts)
+        ? `OpenPH ${cfg.name}: ${document.getElementById("ap-score-num").textContent}/5 (${pctText})`
+        : `OpenPH ${cfg.name}: ${pctText}`);
     });
     document.getElementById("gpa-add-btn").addEventListener("click", () => {
       if (gpaRows.length >= 20) return;
@@ -801,7 +853,7 @@
     });
 
     function renderAll() {
-      renderToolDock(); renderIB(); renderAP(); renderGPA(); renderFinal(); renderSchedule();
+      renderToolDock(); renderIB(); fillAPOptions(); renderAP(); renderGPA(); renderFinal(); renderSchedule();
       if (ext.renderDDL) ext.renderDDL();
       if (ext.renderMistakes) ext.renderMistakes();
     }

@@ -73,7 +73,7 @@
             ${c ? `<span class="tag tag-neutral">${esc(c.name)}${unit ? ` · U${unit.n}` : ""}</span>` : ""}
             <span class="tag tag-neutral">${reasonLabel(m.reason, t)}</span>
             ${ref}
-            <span>${t("记于", "Logged")} ${esc(m.created)} · ${t(`复习 ${Math.min(m.stage, 3)}/3`, `${Math.min(m.stage, 3)}/3 reviews`)}</span>
+            <span>${t("记于", "Logged")} ${esc(m.created)} · ${t(`复习 ${Math.min(m.stage || 0, 3)}/3`, `${Math.min(m.stage || 0, 3)}/3 reviews`)}</span>
           </div>
           ${actions}
         </div>
@@ -208,7 +208,7 @@
       const text = await P.pickFile();
       if (text === null) return;
       const n = P.importBackup("mistakes", text);
-      window.OpenPH.showToast(n < 0 ? t("这不是 OpenPH 的错题备份文件", "That isn't an OpenPH mistake backup") : t(`已导入 ${n} 道`, `Imported ${n}`));
+      window.OpenPH.showToast(n === -2 ? t("保存失败：浏览器存储已满或被禁用", "Couldn't save: storage is full or blocked") : n < 0 ? t("这不是 OpenPH 的错题备份文件", "That isn't an OpenPH mistake backup") : t(`已导入 ${n} 道`, `Imported ${n}`));
       renderMistakes();
     });
   }

@@ -122,7 +122,13 @@
   }
 
   /* ---------- .ics export ---------- */
-  function icsEscape(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsEscape(s) {
+    return String(s || "")
+      .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
+      .replace(/\r\n|\r|\n/g, "\\n")
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");
+  }
+  const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   function icsFold(line) {
     // RFC 5545: lines over 75 octets are folded; keep it simple by splitting characters
     const out = [];
@@ -136,12 +142,17 @@
   function buildICS(items, lang) {
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OpenPH//DDL//ZH", "CALSCALE:GREGORIAN"];
+    if (items.some((d) => d.time && TIME_RE.test(d.time))) {
+      // China has no DST: a fixed +08:00 zone is enough for RFC 5545 clients
+      lines.push("BEGIN:VTIMEZONE", "TZID:Asia/Shanghai", "BEGIN:STANDARD", "DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0800", "TZOFFSETTO:+0800", "TZNAME:CST", "END:STANDARD", "END:VTIMEZONE");
+    }
     items.forEach((d) => {
       const day = d.date.replace(/-/g, "");
       lines.push("BEGIN:VEVENT");
-      lines.push(`UID:${icsEscape(d.id)}@openph.cn`);
+      lines.push(`UID:${String(d.id).replace(/[^A-Za-z0-9._-]/g, "")}@openph.cn`);
       lines.push(`DTSTAMP:${stamp}`);
-      if (d.time && /^\d{2}:\d{2}$/.test(d.time)) {
+      if (d.time && TIME_RE.test(d.time)) {
         const hm = d.time.replace(":", "");
         lines.push(`DTSTART;TZID=Asia/Shanghai:${day}T${hm}00`);
         lines.push(`DURATION:PT1H`);
@@ -178,7 +189,37 @@
     downloadText(`openph-${kind}-${todayISO()}.json`, JSON.stringify(data, null, 2), "application/json");
   }
 
-  // Returns number of items imported, or -1 if the file is not a matching backup
+  const str = (v, max) => (typeof v === "string" ? v.replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, max) : "");
+  const isoOr = (v, fallback) => (typeof v === "string" && parseISO(v) ? v : fallback);
+  function cleanId(v) { const id = str(v, 60).replace(/[^A-Za-z0-9._-]/g, ""); return id || null; }
+  function cleanDeadline(x) {
+    if (!x || typeof x !== "object") return null;
+    const id = cleanId(x.id);
+    const title = str(x.title, 60);
+    if (!id || !title || !isoOr(x.date, null)) return null;
+    return {
+      id, title, date: x.date,
+      time: typeof x.time === "string" && TIME_RE.test(x.time) ? x.time : "",
+      course: str(x.course, 40), type: str(x.type, 20) || "other",
+      done: x.done === true, created: isoOr(x.created, todayISO())
+    };
+  }
+  function cleanMistake(x) {
+    if (!x || typeof x !== "object") return null;
+    const id = cleanId(x.id);
+    const note = str(x.note, 300);
+    if (!id || !note) return null;
+    const stage = Math.min(3, Math.max(0, Math.floor(Number(x.stage)) || 0));
+    const created = isoOr(x.created, todayISO());
+    return {
+      id, note, created, stage,
+      next: stage >= 3 ? "" : isoOr(x.next, addDaysISO(todayISO(), 1)),
+      course: str(x.course, 40), unit: str(String(x.unit == null ? "" : x.unit), 6),
+      reason: str(x.reason, 20) || "other", ref: str(x.ref, 200)
+    };
+  }
+
+  // Returns number of items imported, -1 if the file is not a matching backup, -2 if saving failed
   function importBackup(kind, text) {
     let data;
     try { data = JSON.parse(text); } catch { return -1; }
@@ -186,10 +227,18 @@
     if (kind === "mistakes" && data.kind !== "openph-mistakes") return -1;
     if (kind === "ddl" && data.kind !== "openph-ddl") return -1;
     const key = kind === "mistakes" ? KEYS.mistakes : KEYS.ddl;
+    const limit = kind === "mistakes" ? 500 : 300;
     const existing = load(key, []);
     const ids = new Set(existing.map((x) => x.id));
-    const clean = data.items.filter((x) => x && typeof x.id === "string" && !ids.has(x.id));
-    save(key, existing.concat(clean));
+    const clean = [];
+    for (const x of data.items) {
+      if (existing.length + clean.length >= limit) break;
+      const item = kind === "mistakes" ? cleanMistake(x) : cleanDeadline(x);
+      if (!item || ids.has(item.id)) continue;
+      ids.add(item.id);
+      clean.push(item);
+    }
+    if (clean.length && !save(key, existing.concat(clean))) return -2;
     if (kind === "ddl") {
       if (Array.isArray(data.subs)) saveSubscriptions(Array.from(new Set(subscriptions().concat(data.subs.filter((s) => typeof s === "string")))));
       if (Array.isArray(data.donePublic)) saveDonePublic(Array.from(new Set(donePublic().concat(data.donePublic.filter((s) => typeof s === "string")))));
