@@ -111,25 +111,6 @@
     });
   }
 
-  function renderCurrCounts() {
-    const all = allResources();
-    document.querySelectorAll("[data-curr-count]").forEach((el) => {
-      const c = el.dataset.currCount;
-      el.textContent = c === "all" ? all.length : all.filter((r) => r.curriculum === c).length;
-    });
-    // The "General" tab only appears when something is filed under it
-    const generalTab = document.getElementById("study-curr-general");
-    if (generalTab) {
-      const has = all.some((r) => r.curriculum === "general");
-      generalTab.style.display = has ? "" : "none";
-      if (!has && currFilter === "general") {
-        currFilter = "all";
-        document.querySelectorAll("#study-curr-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.curr === "all"));
-      }
-      if (window.OpenPH.syncSegmented) window.OpenPH.syncSegmented(document.getElementById("study-curr-tabs"), true);
-    }
-  }
-
   function renderSubjects() {
     const wrap = document.getElementById("study-subj-chips");
     if (!wrap) return;
@@ -200,7 +181,8 @@
           <p>${savedOnly ? t("收藏里还没有符合条件的资料。", "No bookmarks match these filters.") : teacherOnly() ? t("还没有老师推荐的资料。老师可以通过投稿表单推荐。", "No teacher picks yet. Teachers can recommend through the submission form.") : t("这一格书架暂时是空的，换个学科试试。", "Nothing on this shelf yet — try another subject.")}</p>
           <button type="button" class="btn btn-ghost btn-sm" data-clear-filters>${t("清空筛选", "Clear filters")}</button>
         </div>`;
-    } else if (currFilter === "all") {
+    } else if (currFilter === "all" && filtered.some((r) => r.curriculum !== "AP")) {
+      // Group headings only help when something is filed outside AP
       listEl.innerHTML = CURRICULA.map((c) => {
         const items = filtered.filter((r) => r.curriculum === c);
         if (!items.length) return "";
@@ -252,7 +234,6 @@
   }
 
   function renderAll() {
-    renderCurrCounts();
     renderSubjects();
     renderList();
     renderSaved();
@@ -264,7 +245,6 @@
     if (teacherBox && teacherBox.checked) { teacherBox.checked = false; teacherBox.dispatchEvent(new Event("change")); }
     const input = document.getElementById("study-search-input");
     if (input) input.value = "";
-    document.querySelectorAll("#study-curr-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.curr === "all"));
     document.querySelectorAll("#study-type-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.rtype === "all"));
     renderAll();
     syncSegs();
@@ -272,7 +252,7 @@
 
   function syncSegs() {
     if (!window.OpenPH.syncSegmented) return;
-    document.querySelectorAll("#study-curr-tabs, #study-type-tabs").forEach((seg) => window.OpenPH.syncSegmented(seg, false));
+    document.querySelectorAll("#study-type-tabs").forEach((seg) => window.OpenPH.syncSegmented(seg, false));
   }
 
   /* ---------- Reader window (centered, near full-screen) ---------- */
@@ -368,16 +348,6 @@
     query = "";
     activeDrawerId = null;
     pendingOpenId = new URLSearchParams(window.location.search).get("open");
-
-    document.getElementById("study-curr-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      currFilter = btn.dataset.curr;
-      subjFilter = "all";
-      document.querySelectorAll("#study-curr-tabs button").forEach((b) => b.classList.toggle("active", b === btn));
-      renderSubjects();
-      renderList();
-    });
 
     document.getElementById("study-subj-chips").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-subj]");

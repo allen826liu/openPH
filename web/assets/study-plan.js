@@ -326,7 +326,7 @@
   }
 
   function setView(view) {
-    if (!["roadmap", "library", "sheets"].includes(view)) view = "roadmap";
+    if (!["roadmap", "library", "sheets"].includes(view)) view = "library";
     document.querySelectorAll("[data-view-pane]").forEach((p) => { p.hidden = p.dataset.viewPane !== view; });
     document.querySelectorAll("#study-view-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     const seg = document.getElementById("study-view-tabs");
@@ -338,7 +338,7 @@
     document.body.dataset.studyView = view;
     try {
       const url = new URL(window.location.href);
-      if (view === "roadmap") url.searchParams.delete("view"); else url.searchParams.set("view", view);
+      if (view === "library") url.searchParams.delete("view"); else url.searchParams.set("view", view);
       history.replaceState(history.state, "", url.pathname + url.search + url.hash);
     } catch {}
   }
@@ -471,7 +471,7 @@
     const wantSheet = (P.study().cheatSheets || []).find((x) => x.id === params.get("sheet"));
     if (wantSheet) state.sheetCourse = wantSheet.course;
     renderPlan();
-    setView(wantSheet ? "sheets" : params.get("view") || "roadmap");
+    setView(wantSheet ? "sheets" : params.get("view") || (wantCourse ? "roadmap" : "library"));
     if (wantSheet) {
       const target = document.getElementById(`sheet-${wantSheet.id}`);
       if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);

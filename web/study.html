@@ -66,28 +66,19 @@
           <h1 data-zh="学习资料" data-en="Study Hub">学习资料</h1>
         </div>
         <div class="segmented seg-lg study-views" id="study-view-tabs" role="tablist" aria-label="View">
-          <button type="button" class="active" data-view="roadmap" data-zh="课程路线图" data-en="Roadmap">课程路线图</button>
-          <button type="button" data-view="library" data-zh="资料库" data-en="Resources">资料库</button>
+          <button type="button" class="active" data-view="library" data-zh="资料库" data-en="Resources">资料库</button>
+          <button type="button" data-view="roadmap" data-zh="课程路线图" data-en="Roadmap">课程路线图</button>
           <button type="button" data-view="sheets" data-zh="速查卡" data-en="Cheat sheets">速查卡</button>
         </div>
       </section>
 
       <div class="lib-layout">
         <div class="lib-main">
-          <div id="study-roadmap" data-view-pane="roadmap"></div>
+          <div id="study-roadmap" data-view-pane="roadmap" hidden></div>
           <div id="study-sheets" data-view-pane="sheets" hidden></div>
-          <div data-view-pane="library" hidden>
+          <div data-view-pane="library">
           <div class="filter-step">
-            <div class="step-label"><span class="step-num">1</span><span data-zh="课程体系" data-en="Curriculum">课程体系</span></div>
-            <div class="segmented seg-lg" id="study-curr-tabs" role="tablist" aria-label="Curriculum">
-              <button type="button" class="active" data-curr="all"><span data-zh="全部" data-en="All">全部</span><span class="tab-count" data-curr-count="all"></span></button>
-              <button type="button" data-curr="AP">AP<span class="tab-count" data-curr-count="AP"></span></button>
-              <button type="button" data-curr="general" id="study-curr-general" style="display:none"><span data-zh="通用" data-en="General">通用</span><span class="tab-count" data-curr-count="general"></span></button>
-            </div>
-          </div>
-
-          <div class="filter-step">
-            <div class="step-label"><span class="step-num">2</span><span data-zh="学科" data-en="Subject">学科</span></div>
+            <div class="step-label"><span data-zh="学科" data-en="Subject">学科</span></div>
             <div class="subj-row">
               <div class="chip-row subj-chips" id="study-subj-chips" role="tablist" aria-label="Subject"></div>
               <div class="inline-search">
