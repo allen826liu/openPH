@@ -124,6 +124,16 @@
               <div class="history-side"><span class="stamp stamp-rejected" data-zh="未通过" data-en="REJECTED">未通过</span></div>
             </div>
           </div>
+
+          <!-- Own profile only: files saved with "Only me" on the upload page -->
+          <section class="private-shelf" id="me-private" hidden style="display:none">
+            <div class="ledger-head">
+              <h2 class="ledger-title" data-zh="私密资料" data-en="Private files">私密资料</h2>
+              <a class="btn btn-secondary btn-sm" href="upload.html?private=1" data-zh="+ 存一份" data-en="+ Save a file">+ 存一份</a>
+            </div>
+            <p class="ledger-sub"><span data-zh="只有你登录这个账号时能看到，换设备也能打开。" data-en="Only you can see these, on any device signed in to this account.">只有你登录这个账号时能看到，换设备也能打开。</span> <span id="me-private-usage"></span></p>
+            <div class="history" id="me-private-list"></div>
+          </section>
         </div>
       </div>
     </div>

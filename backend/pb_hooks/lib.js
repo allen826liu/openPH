@@ -31,6 +31,57 @@ module.exports = {
       if ([...t].length > 20) throw new BadRequestError("每个标签最多 20 个字。")
     }
   },
+  // 类型 / 文件 / 链接的校验（公开资料和私密资料共用）。返回文件大小（链接为 0）。
+  checkUpload(r) {
+    const kind = r.getString("kind")
+    const files = r.getUnsavedFiles("file")
+    const url = r.getString("url").trim()
+    if (kind === "link") {
+      if (files.length > 0) throw new BadRequestError("链接类资料不能带文件。")
+      if (!url) throw new BadRequestError("请填写链接地址。")
+      if (!/^https?:\/\/[^\s]+$/i.test(url)) throw new BadRequestError("链接必须以 http:// 或 https:// 开头。")
+      return 0
+    }
+    if (kind === "pdf" || kind === "image" || kind === "html" || kind === "markdown") {
+      if (url) throw new BadRequestError("文件类资料不需要填写链接地址。")
+      if (files.length !== 1) throw new BadRequestError("请选择 1 个文件。")
+      const f = files[0]
+      if (f.size > this.MAX_SIZE[kind]) {
+        throw new BadRequestError(`文件太大了：${this.KIND_NAME[kind]} 最大 ${this.MAX_SIZE[kind] / MB} MB。`)
+      }
+      const head = this.head(f, 1024)
+      if (kind === "markdown") {
+        if (!this.MARKDOWN_EXT.test(f.originalName || f.name || "")) {
+          throw new BadRequestError("Markdown 资料请上传 .md、.markdown 或 .txt 文件。")
+        }
+        if (!this.isUtf8Text(head)) {
+          throw new BadRequestError("Markdown 文件需要是 UTF-8 编码的纯文本，请检查后重新上传。")
+        }
+      } else if (this.sniff(head) !== kind) {
+        throw new BadRequestError(`文件内容和所选类型不一致（所选：${this.KIND_NAME[kind]}），请检查后重新上传。`)
+      }
+      return f.size
+    }
+    throw new BadRequestError("请选择资料类型。")
+  },
+
+  // 私密资料：每人总空间（OPENPH_PRIVATE_QUOTA_MB，默认 200）、总条数、每天条数
+  privateQuotaBytes() {
+    const mb = parseInt($os.getenv("OPENPH_PRIVATE_QUOTA_MB") || "", 10)
+    return (mb > 0 ? mb : 200) * MB
+  },
+  PRIVATE_MAX_ITEMS: 500,
+  PRIVATE_MAX_PER_DAY: 30,
+
+  privateUsage(ownerId) {
+    const row = new DynamicModel({ used: 0, count: 0 })
+    $app.db()
+      .newQuery("SELECT COALESCE(SUM(size), 0) AS used, COUNT(*) AS count FROM private_materials WHERE owner = {:o}")
+      .bind({ o: ownerId })
+      .one(row)
+    return { used: row.used, count: row.count }
+  },
+
   MAX_SIZE: { pdf: 20 * MB, image: 5 * MB, html: 2 * MB, markdown: 2 * MB },
   KIND_NAME: { pdf: "PDF", image: "图片", html: "HTML", markdown: "Markdown" },
   MARKDOWN_EXT: /\.(md|markdown|txt)$/i,

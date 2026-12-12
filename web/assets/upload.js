@@ -41,6 +41,10 @@
   let quotaToken = 0;
   let bound = false;
   let lockOrig = null;
+  let visibility = "public"; // "public" | "private"
+  let usageToken = 0;
+
+  const isPrivate = () => visibility === "private";
 
   const currentKind = () => (document.querySelector('input[name="kind"]:checked') || {}).value || "pdf";
   const me = () => (window.OpenPHApi ? window.OpenPHApi.currentUser() : null);
@@ -103,8 +107,11 @@
     const htmlRadio = $("kind-html");
     const lock = $("kind-html-lock");
     if (!lockOrig) lockOrig = { zh: lock.dataset.zh, en: lock.dataset.en };
-    htmlRadio.disabled = !campus;
-    if (campus) {
+    htmlRadio.disabled = !campus && !isPrivate();
+    if (isPrivate()) {
+      lock.dataset.zh = "只有你能打开";
+      lock.dataset.en = "Only you can open it";
+    } else if (campus) {
       lock.dataset.zh = "需审核";
       lock.dataset.en = "Reviewed first";
     } else {
@@ -113,7 +120,7 @@
     }
     lock.textContent = t(lock.dataset.zh, lock.dataset.en);
     lock.style.display = "";
-    if (!campus && htmlRadio.checked) {
+    if (htmlRadio.disabled && htmlRadio.checked) {
       $("kind-pdf").checked = true;
       chosenFile = null;
       applyKind();
@@ -143,6 +150,10 @@
   }
 
   function renderOutcome() {
+    if (isPrivate()) {
+      $("up-outcome").textContent = t("只有你自己登录后能看到，不进资料库，不用审核。", "Only you can see it when signed in. Not listed, not reviewed.");
+      return;
+    }
     const u = me();
     const live = u && u.campus && currentKind() !== "html";
     $("up-outcome").textContent = live
@@ -176,6 +187,44 @@
     }
   }
 
+  function applyVisibility() {
+    const priv = isPrivate();
+    document.querySelectorAll("#up-vis-tabs button").forEach((b) => {
+      const on = b.dataset.vis === visibility;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    if (window.OpenPH.syncSegmented) window.OpenPH.syncSegmented($("up-vis-tabs"), false);
+    const hint = $("up-vis-hint");
+    hint.textContent = priv
+      ? t("只存给自己：换设备登录同一个账号也能看，别人看不到。", "Just for you: open it on any device with this account. Nobody else can see it.")
+      : t("所有人都能在资料库里看到，可能需要先审核。", "Everyone can find it in Resources. It may be reviewed first.");
+    $("up-curr-wrap").style.display = priv ? "none" : "";
+    $("up-subj-in").required = !priv;
+    document.querySelectorAll("[data-public-only]").forEach((el) => { el.hidden = priv; el.style.display = priv ? "none" : ""; });
+    const pa = $("up-private-aside");
+    pa.hidden = !priv;
+    pa.style.display = priv ? "" : "none";
+    $("up-submit").textContent = priv ? t("存起来", "Save it") : t("放上书架", "Shelve it");
+    try {
+      const url = new URL(window.location.href);
+      if (priv) url.searchParams.set("private", "1"); else url.searchParams.delete("private");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    } catch {}
+  }
+
+  async function renderUsage() {
+    const token = ++usageToken;
+    if (!me() || !isPrivate()) return;
+    const u = await window.OpenPHApi.privateUsage();
+    if (token !== usageToken) return;
+    const text = $("up-private-usage");
+    const bar = $("up-private-bar");
+    if (!u) { text.textContent = "—"; bar.style.width = "0%"; return; }
+    text.textContent = `${u.used ? fmtSize(u.used) : "0 MB"} / ${Math.round(u.quota / MB)} MB`;
+    bar.style.width = Math.min(100, (u.used / u.quota) * 100) + "%";
+  }
+
   function renderState() {
     const signedIn = !!me();
     const gate = $("up-gate");
@@ -185,6 +234,7 @@
     desk.hidden = !signedIn;
     desk.style.display = signedIn ? "" : "none";
     if (!signedIn) return;
+    applyVisibility();
     applyAccount();
     renderPreview();
     renderOutcome();
@@ -282,14 +332,16 @@
       return;
     }
     if (!title) { showError(t("请填写标题", "Please enter a title")); return; }
-    if (!subject) { showError(t("请填写学科", "Please enter a subject")); return; }
+    if (!subject && !isPrivate()) { showError(t("请填写学科", "Please enter a subject")); return; }
 
     const fd = new FormData();
     fd.append("title", title);
     fd.append("kind", kind);
-    // the backend stores "general" as 通用
-    const curr = $("up-curr-in").value;
-    fd.append("curriculum", curr === "general" ? "通用" : curr);
+    if (!isPrivate()) {
+      // the backend stores "general" as 通用
+      const curr = $("up-curr-in").value;
+      fd.append("curriculum", curr === "general" ? "通用" : curr);
+    }
     fd.append("subject", subject);
     fd.append("summary", $("up-summary-in").value.trim());
     fd.append("tags", JSON.stringify(tags));
@@ -301,6 +353,12 @@
     btn.disabled = true;
     showError("");
     try {
+      if (isPrivate()) {
+        await window.OpenPHApi.createPrivate(fd);
+        window.OpenPH.showToast(t("已存进私密资料", "Saved to your private files"));
+        setTimeout(() => { window.location.href = "me.html#private"; }, 700);
+        return;
+      }
       const rec = await window.OpenPHApi.createMaterial(fd);
       window.OpenPH.showToast(rec && rec.status === "approved"
         ? t("已上架", "It's on the shelf")
@@ -311,6 +369,7 @@
       submitting = false;
       btn.disabled = false;
       renderQuota();
+      renderUsage();
     }
   }
 
@@ -374,17 +433,30 @@
 
     $("upload-form").addEventListener("submit", submit);
 
+    $("up-vis-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-vis]");
+      if (!btn || btn.dataset.vis === visibility) return;
+      visibility = btn.dataset.vis;
+      showError("");
+      applyVisibility();
+      applyAccount();
+      renderOutcome();
+      renderUsage();
+    });
+
     // Language switch (runs after the declarative texts were swapped) and login changes
-    document.addEventListener("openph:update", () => { applyKind(); renderState(); });
-    document.addEventListener("openph:auth", () => { renderState(); renderQuota(); });
+    document.addEventListener("openph:update", () => { applyKind(); renderState(); renderUsage(); });
+    document.addEventListener("openph:auth", () => { renderState(); renderQuota(); renderUsage(); });
   }
 
   function init() {
     if (!$("up-desk")) return;
+    visibility = new URLSearchParams(window.location.search).get("private") === "1" ? "private" : "public";
     bind();
     applyKind();
     renderState();
     renderQuota();
+    renderUsage();
   }
 
   window.OpenPH.registerPage("upload", init);

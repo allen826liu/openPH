@@ -36,6 +36,7 @@ export OPENPH_SMTP_HOST=127.0.0.1 OPENPH_SMTP_PORT="$SMTP_PORT" OPENPH_SMTP_USER
 export OPENPH_SMTP_SENDER="no-reply@openph.test"
 export OPENPH_APP_URL="http://127.0.0.1:$PB_PORT"
 export OPENPH_RATE_LIMIT=off   # 测试里同一个 IP 会注册很多账号，关掉按 IP 的限流
+export OPENPH_PRIVATE_QUOTA_MB=1   # 私密空间限额测试用小一点
 
 # 必须先建 superuser 再 serve：空数据目录直接 serve 会在浏览器里弹出安装页
 SU_EMAIL="test-admin@openph.test"

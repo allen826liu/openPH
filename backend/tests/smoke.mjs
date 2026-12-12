@@ -438,6 +438,84 @@ await test("每天最多 10 条，第 11 条被拒（429，中文提示）", asy
   await fails(M(f.pb).create(linkForm()), 429)
 })
 
+section("私密资料")
+const P = (pb) => pb.collection("private_materials")
+const pbase = { title: "我的私密笔记", subject: "Chemistry" }
+const pPdf = (extra = {}, blob = PDF()) => form({ ...pbase, kind: "pdf", ...extra }, { blob, name: "p.pdf" })
+const pMd = (extra = {}) => form({ ...pbase, kind: "markdown", ...extra }, { blob: MD(), name: "p.md" })
+const pLink = (extra = {}) => form({ ...pbase, kind: "link", url: "https://example.com/p", ...extra })
+await test("普通账号也能存私密资料，owner 强制为本人，size 由服务端记录", async () => {
+  const r = await P(alice.pb).create(pPdf({ owner: bob.user.id, size: 999999999 }))
+  eq(r.owner, alice.user.id)
+  eq(r.size, (await PDF().arrayBuffer()).byteLength)
+  state.priv = r
+})
+await test("私密 Markdown / 链接可以存；类型和内容不符照样拒绝", async () => {
+  await P(alice.pb).create(pMd())
+  await P(alice.pb).create(pLink())
+  await fails(P(alice.pb).create(form({ ...pbase, kind: "pdf" }, { blob: PNG(), name: "x.pdf" })), 400)
+  await fails(P(alice.pb).create(form({ ...pbase, kind: "markdown" }, { blob: GBK(), name: "x.md" })), 400)
+})
+await test("别人、未登录、moderator 都看不到私密资料", async () => {
+  await fails(P(bob.pb).getOne(state.priv.id), 404)
+  await fails(P(newClient()).getOne(state.priv.id), [403, 404])
+  await fails(P(mod.pb).getOne(state.priv.id), 404)
+  eq((await P(bob.pb).getList(1, 50)).totalItems, 0)
+  eq((await P(mod.pb).getList(1, 50)).totalItems, 0)
+  eq((await P(newClient()).getList(1, 50)).totalItems, 0)
+  // 也不会混进公开资料
+  eq((await M(mod.pb).getList(1, 200, { filter: `title = "我的私密笔记"` })).totalItems, 0)
+})
+await test("本人换个会话（另一台设备）也能列出和打开", async () => {
+  const again = await login(mail("alice"))
+  const list = await P(again.pb).getFullList()
+  assert(list.length >= 3, `只列出 ${list.length} 条`)
+  eq((await P(again.pb).getOne(state.priv.id)).title, "我的私密笔记")
+})
+await test("文件是 protected：没 token 打不开，本人 token 能打开，别人的 token 打不开", async () => {
+  const url = alice.pb.files.getURL(state.priv, state.priv.file)
+  const bare = await fetch(url)
+  assert(bare.status === 403 || bare.status === 404, `无 token 状态码 ${bare.status}`)
+  const tok = await alice.pb.files.getToken()
+  const ok = await fetch(`${url}?token=${tok}`)
+  eq(ok.status, 200)
+  assert((await ok.text()).startsWith("%PDF-"), "内容不对")
+  const btok = await bob.pb.files.getToken()
+  const other = await fetch(`${url}?token=${btok}`)
+  assert(other.status === 403 || other.status === 404, `别人 token 状态码 ${other.status}`)
+})
+await test("本人可以改标题和标签，不能改类型/文件/owner；别人不能改也不能删", async () => {
+  const u = await P(alice.pb).update(state.priv.id, { title: "改个名", tags: JSON.stringify(["期末"]) })
+  eq(u.title, "改个名")
+  await fails(P(alice.pb).update(state.priv.id, { kind: "link" }), 403)
+  await fails(P(alice.pb).update(state.priv.id, { owner: bob.user.id }), 403)
+  await fails(P(bob.pb).update(state.priv.id, { title: "x" }), 404)
+  await fails(P(bob.pb).delete(state.priv.id), 404)
+})
+await test("用量接口：要登录，返回已用空间和条数", async () => {
+  const r0 = await fetch(`${PB_URL}/api/openph/private/usage`)
+  eq(r0.status, 401)
+  const r = await fetch(`${PB_URL}/api/openph/private/usage`, { headers: { Authorization: alice.pb.authStore.token } })
+  const j = await r.json()
+  eq(j.count, 3)
+  eq(j.quota, 1024 * 1024)
+  assert(j.used > 0, "used 应该大于 0")
+})
+await test("本人删除后真的没了，空间释放", async () => {
+  await P(alice.pb).delete(state.priv.id)
+  await fails(P(alice.pb).getOne(state.priv.id), 404)
+  await fails(admin.collection("private_materials").getOne(state.priv.id), 404)
+})
+await test("超出私密空间被拒（测试环境限额 1 MB）", async () => {
+  const h = await login(mail("hana"))
+  const big = () => new Blob(["%PDF-1.4\n" + "x".repeat(600 * 1024)], { type: "application/pdf" })
+  await P(h.pb).create(pPdf({}, big()))
+  const err = await fails(P(h.pb).create(pPdf({}, big())), 400)
+  assert(/空间/.test(err.message), err.message)
+  // 私密资料不占公开上传的每日额度
+  await M(h.pb).create(linkForm({ title: "hana 公开" }))
+})
+
 section("删除账号")
 await test("删除账号后其资料不可见（级联删除）", async () => {
   const g = await login(campusMail("gina"))
@@ -447,6 +525,12 @@ await test("删除账号后其资料不可见（级联删除）", async () => {
   await fails(M(newClient()).getOne(m.id), 404)
   await fails(admin.collection("materials").getOne(m.id), 404)
   await fails(newClient().collection("users").getOne(g.user.id), 404)
+})
+await test("删除账号后私密资料一起删掉", async () => {
+  const g2 = await login(campusMail("gwen"))
+  const p = await P(g2.pb).create(pLink())
+  await g2.pb.collection("users").delete(g2.user.id)
+  await fails(admin.collection("private_materials").getOne(p.id), 404)
 })
 await test("不能删除别人的账号", async () => {
   await fails(bob.pb.collection("users").delete(alice.user.id), [403, 404])
