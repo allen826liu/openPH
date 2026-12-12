@@ -146,7 +146,7 @@
     return `
       <article class="study-card">
         <div class="study-card-top">
-          <span class="mini-cover study-cover" style="${window.OpenPH.coverStyle(r.id)}" aria-hidden="true">${esc(r.glyph)}</span>
+          ${window.OpenPH.subjectCover(r.subject, "study-cover")}
           <h3 class="study-card-title">${esc(copy.title)}</h3>
         </div>
         ${r.teacherTag ? `<span class="tag pl-teacher">${r.teacherTag.type === "preclass" ? t("老师指定 · 课前必看", "Teacher: watch before class") : t("老师推荐", "Teacher pick")}${r.teacherTag.teacher ? ` · ${window.OpenPHPlanner.esc(r.teacherTag.teacher)}` : ""}</span>` : ""}
@@ -216,21 +216,48 @@
     const t = window.OpenPH.t;
     const bookmarks = window.OpenPH.state.bookmarks;
     const saved = allResources().filter((r) => bookmarks.includes(r.id));
-    document.getElementById("study-saved-count").textContent = saved.length ? `(${saved.length})` : "";
+    document.getElementById("study-saved-count").textContent = saved.length ? String(saved.length) : "";
     listEl.innerHTML = saved.length
       ? saved.map((r) => `
           <li>
             <button type="button" class="saved-item" data-open-saved="${esc(r.id)}">
-              <span class="mini-cover saved-cover" style="${window.OpenPH.coverStyle(r.id)}" aria-hidden="true">${esc(r.glyph)}</span>
+              ${window.OpenPH.subjectCover(r.subject, "saved-cover")}
               <span class="saved-title">${esc(r[lang].title)}</span>
             </button>
           </li>`).join("")
       : `<li class="saved-empty">${t("点资料卡片上的书签，就会收在这里。", "Tap the bookmark on any resource and it lands here.")}</li>`;
     listEl.querySelectorAll("[data-open-saved]").forEach((btn) => {
-      btn.addEventListener("click", () => openDrawer(btn.dataset.openSaved));
+      btn.addEventListener("click", () => { setShelfOpen(false, false); openDrawer(btn.dataset.openSaved); });
     });
     const toggle = document.getElementById("study-saved-only");
     if (toggle) toggle.checked = savedOnly;
+  }
+
+  /* ---------- Bookmarks popover (header button) ---------- */
+  function setShelfOpen(open, focusBack = true) {
+    const btn = document.getElementById("shelf-toggle");
+    const panel = document.getElementById("study-shelf");
+    if (!btn || !panel) return;
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (!open && focusBack) btn.focus();
+  }
+
+  function bindShelf() {
+    const btn = document.getElementById("shelf-toggle");
+    const panel = document.getElementById("study-shelf");
+    if (!btn || !panel) return;
+    btn.addEventListener("click", () => setShelfOpen(panel.hidden));
+    panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); setShelfOpen(false); } });
+    btn.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) setShelfOpen(false); });
+    if (!document.documentElement.dataset.shelfBound) {
+      document.documentElement.dataset.shelfBound = "1";
+      document.addEventListener("pointerdown", (e) => {
+        const box = document.querySelector(".shelf-pop");
+        const p = document.getElementById("study-shelf");
+        if (box && p && !p.hidden && !box.contains(e.target)) setShelfOpen(false, false);
+      });
+    }
   }
 
   function renderAll() {
@@ -364,6 +391,8 @@
       document.querySelectorAll("#study-type-tabs button").forEach((b) => b.classList.toggle("active", b === btn));
       renderList();
     });
+
+    bindShelf();
 
     document.getElementById("study-saved-only").addEventListener("change", (e) => {
       savedOnly = e.target.checked;

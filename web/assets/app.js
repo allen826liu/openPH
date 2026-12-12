@@ -1205,6 +1205,42 @@
     return `--c1:${r.c1};--c2:${r.c2};--c3:${r.c3};--band:${r.band};--cover-ink:${r.ink}`;
   }
 
+  /* ---------- Subject covers ----------
+     One colour and one short name per subject, so a resource's subject reads at a glance.
+     Subjects are typed freely by uploaders ("AP Chemistry", "Chem", "化学"), so match loosely. */
+  const SUBJECTS = [
+    [/chem|化学/i, "化学", "Chem", "#2F7D62"],
+    [/phys|物理/i, "物理", "Phys", "#2F64B0"],
+    [/environ|环境/i, "环境", "Env", "#5E7F2E"],
+    [/bio|生物/i, "生物", "Bio", "#4E8A3A"],
+    [/stat|统计/i, "统计", "Stats", "#8A4F9E"],
+    [/calc|math|微积分|数学/i, "数学", "Math", "#5B4BA8"],
+    [/comput|\bcs[ap]?\b|编程|计算机/i, "CS", "CS", "#3A4048"],
+    [/english|literature|英语|英文|文学/i, "英语", "Eng", "#C2503A"],
+    [/econ|micro|macro|经济/i, "经济", "Econ", "#B07A14"],
+    [/psych|心理/i, "心理", "Psych", "#B84E75"],
+    [/hist|历史/i, "历史", "Hist", "#8A5A3B"],
+    [/gov|polit|政治/i, "政治", "Gov", "#27466B"],
+    [/geo|地理/i, "地理", "Geo", "#2E7F8F"],
+    [/chinese|spanish|french|german|japanese|latin|中文|语言/i, "语言", "Lang", "#9C3535"],
+    [/\bart\b|drawing|design|music|艺术|美术|音乐/i, "艺术", "Arts", "#C9702A"]
+  ];
+
+  function subjectInfo(subject) {
+    const s = String(subject || "").replace(/^ap\s+/i, "").trim();
+    const hit = SUBJECTS.find(([re]) => re.test(s));
+    if (hit) return { zh: hit[1], en: hit[2], color: hit[3] };
+    const short = Array.from(s).slice(0, 2).join("") || "?";
+    return { zh: short, en: short, color: "#76746E" };
+  }
+
+  // A small book: the subject's colour, its name in big type, the English short name under it
+  function subjectCover(subject, cls = "") {
+    const i = subjectInfo(subject);
+    const en = state.lang === "en";
+    return `<span class="subj-cover ${cls}" style="--sc:${i.color}" aria-hidden="true"><b>${esc(en ? i.en : i.zh)}</b>${en || i.zh === i.en ? "" : `<i>${esc(i.en)}</i>`}</span>`;
+  }
+
   /* ---------- Public API ---------- */
   window.OpenPH = {
     state,
@@ -1229,6 +1265,8 @@
     watchScrollFade,
     coverRecipe,
     coverStyle,
+    subjectInfo,
+    subjectCover,
     refreshReviewBadge,
     registerPage(name, initFn) {
       pageRegistry[name] = initFn;

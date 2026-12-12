@@ -65,10 +65,41 @@
         <div>
           <h1 data-zh="学习资料" data-en="Study Hub">学习资料</h1>
         </div>
-        <div class="segmented seg-lg study-views" id="study-view-tabs" role="tablist" aria-label="View">
-          <button type="button" class="active" data-view="library" data-zh="资料库" data-en="Resources">资料库</button>
-          <button type="button" data-view="roadmap" data-zh="课程路线图" data-en="Roadmap">课程路线图</button>
-          <button type="button" data-view="sheets" data-zh="速查卡" data-en="Cheat sheets">速查卡</button>
+        <div class="study-head-side">
+          <div class="segmented seg-lg study-views" id="study-view-tabs" role="tablist" aria-label="View">
+            <button type="button" class="active" data-view="library" data-zh="资料库" data-en="Resources">资料库</button>
+            <button type="button" data-view="roadmap" data-zh="课程路线图" data-en="Roadmap">课程路线图</button>
+            <button type="button" data-view="sheets" data-zh="速查卡" data-en="Cheat sheets">速查卡</button>
+          </div>
+          <div class="study-head-tools">
+            <div class="shelf-pop">
+              <button type="button" class="btn btn-secondary btn-sm shelf-toggle" id="shelf-toggle" aria-expanded="false" aria-controls="study-shelf">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <span data-zh="我的收藏" data-en="Bookmarks">我的收藏</span><span class="shelf-count" id="study-saved-count"></span>
+              </button>
+              <aside class="lib-aside shelf-panel" id="study-shelf" aria-label="My shelf" hidden>
+                <section class="aside-block">
+                  <ul class="saved-list" id="study-saved-list"></ul>
+                  <label class="aside-toggle">
+                    <input type="checkbox" id="study-saved-only">
+                    <span data-zh="列表里只看收藏" data-en="Show only bookmarks">列表里只看收藏</span>
+                  </label>
+                  <label class="aside-toggle">
+                    <input type="checkbox" id="study-teacher-only">
+                    <span data-zh="只看老师推荐" data-en="Teacher picks only">只看老师推荐</span>
+                  </label>
+                </section>
+                <section class="aside-block" id="study-oh" hidden>
+                  <div class="aside-label" data-zh="老师答疑时间" data-en="Teacher office hours">老师答疑时间</div>
+                  <ul class="pl-oh" id="study-oh-list"></ul>
+                </section>
+              </aside>
+            </div>
+            <a class="btn btn-primary btn-sm aside-cta" id="btn-submit-resource" href="upload.html"
+              title="讲义、真题、外链都可以；校内认证账号直接上架，其他账号审核后上架"
+              data-zh="+ 投稿" data-en="+ Submit">+ 投稿</a>
+            <span class="shelf-closed" id="res-closed-note" hidden data-zh="投稿入口还在准备" data-en="Submissions open soon">投稿入口还在准备</span>
+          </div>
         </div>
       </section>
 
@@ -101,30 +132,6 @@
           </div>
         </div>
 
-        <aside class="lib-aside" aria-label="My shelf">
-          <section class="aside-block">
-            <div class="aside-label"><span data-zh="我的收藏" data-en="My bookmarks">我的收藏</span> <span id="study-saved-count"></span></div>
-            <ul class="saved-list" id="study-saved-list"></ul>
-            <label class="aside-toggle">
-              <input type="checkbox" id="study-saved-only">
-              <span data-zh="列表里只看收藏" data-en="Show only bookmarks">列表里只看收藏</span>
-            </label>
-            <label class="aside-toggle">
-              <input type="checkbox" id="study-teacher-only">
-              <span data-zh="只看老师推荐" data-en="Teacher picks only">只看老师推荐</span>
-            </label>
-          </section>
-          <section class="aside-block" id="study-oh" hidden>
-            <div class="aside-label" data-zh="老师答疑时间" data-en="Teacher office hours">老师答疑时间</div>
-            <ul class="pl-oh" id="study-oh-list"></ul>
-          </section>
-          <section class="aside-block">
-            <h2 class="aside-title" data-zh="有好资料？" data-en="Know a great resource?">有好资料？</h2>
-            <p class="aside-text" data-zh="讲义、真题、外链都可以，校内认证账号直接上架，其他账号审核后上架。" data-en="Notes, past papers and links are all welcome. Verified PH accounts go live right away; other accounts are reviewed first.">讲义、真题、外链都可以，校内认证账号直接上架，其他账号审核后上架。</p>
-            <p class="aside-text" id="res-closed-note" hidden data-zh="提交入口还在准备，开放后会放在这里。" data-en="Submissions aren't open yet; the link will appear here.">提交入口还在准备，开放后会放在这里。</p>
-            <a class="btn btn-primary btn-sm aside-cta" id="btn-submit-resource" href="upload.html" data-zh="+ 投稿" data-en="+ Submit">+ 投稿</a>
-          </section>
-        </aside>
       </div>
     </div>
   </main>

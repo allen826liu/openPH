@@ -133,8 +133,13 @@
     titleEl.classList.toggle("is-empty", !title);
     $("up-preview-meta").textContent = `${currText} · ${subject || "—"}`;
     const cover = $("up-preview-cover");
-    cover.textContent = subject ? Array.from(subject).slice(0, 2).join("") : KINDS[kind].abbr;
-    setCover(cover, subject || kind);
+    if (subject) cover.outerHTML = window.OpenPH.subjectCover(subject, "study-cover").replace("<span ", '<span id="up-preview-cover" ');
+    else {
+      cover.className = "mini-cover";
+      cover.removeAttribute("style");
+      cover.textContent = KINDS[kind].abbr;
+      setCover(cover, kind);
+    }
   }
 
   function renderOutcome() {
