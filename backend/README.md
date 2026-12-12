@@ -5,7 +5,7 @@
 ```
 backend/
 ├─ bin/pocketbase        二进制（不进 git，版本 0.40.6）
-├─ pb_migrations/        JS 迁移：应用设置、users 扩展、materials 表
+├─ pb_migrations/        JS 迁移：应用设置、users 扩展、materials 表、private_materials 表
 ├─ pb_hooks/             JS 钩子：校内认证 / 注册发码 / 上传校验 / 限额 / 审核记录 / 浏览数
 ├─ dev.sh                本地一键启动
 ├─ config.example.json   配置项说明（config.json 由 dev.sh 自动生成，不进 git）
@@ -85,6 +85,19 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 - **浏览数**：`fetch("/api/openph/materials/<id>/view", { method: "POST" })` → `{ views }`；只对 approved 生效，其它返回 404（不需要登录）。
 - **moderator**：可改任何字段；改 `status` 时服务端自动写 `reviewed_by`（本人）和 `reviewed_at`，不能伪造；驳回时可同时写 `reject_reason`，作者能看到。
 
+### 私密资料（`private_materials`）
+
+只有上传者本人能看；同一个账号换设备登录也能看。不进资料库、不审核、不计浏览数，moderator 也看不到（superuser 和能登服务器的人除外）。
+
+字段：`title(≤80)` `summary(≤500)` `kind(pdf|image|link|html|markdown)` `file(protected)` `url` `subject` `tags` `owner` `size` `created` `updated`。
+
+- **保存**：`pb.collection("private_materials").create(formData)`。文件校验和公开资料一样（共用 `lib.checkUpload`）；任何账号都能存，包括 HTML（只有本人在沙盒里打开）。`owner` 和 `size` 由服务端写，客户端传的会被覆盖。
+- **限额**：每人总空间 `OPENPH_PRIVATE_QUOTA_MB`（默认 200 MB），超出 400；最多 500 条；每天 30 条（429）。不占公开上传的每日 10 条额度。
+- **列表/详情/修改/删除**：规则都是 `owner = 本人`，别人请求一律 404。可改 `title/summary/subject/tags`，其它字段 403。DELETE 是真删，文件一起删掉。
+- **文件**：`file` 是 protected，下载要带本人的 token：`pb.files.getURL(rec, rec.file, { token: await pb.files.getToken() })`。没有 token 或用别人的 token 都打不开。
+- **用量**：`GET /api/openph/private/usage`（要登录）→ `{ used, count, quota, maxItems }`，单位字节。
+- 删除账号时私密资料级联删除。
+
 ### 错误格式
 
 `{ "status": 429, "message": "今天已经上传了 10 条资料…", "data": {} }`。字段级校验（标题过长等）是 `data.<字段>.message`（PocketBase 英文），自定义校验是顶层 `message`（中文）。
@@ -93,6 +106,7 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
+| `OPENPH_PRIVATE_QUOTA_MB` | 200 | 每个账号私密资料的总空间（MB） |
 | `OPENPH_CAMPUS_DOMAINS` | 空（dev.sh 默认 `campus.test`） | 校内邮箱域名，逗号分隔。**完整域名匹配**：`a@campus.test` 算，`a@x.campus.test` 不算（子域名不算，要算就把子域名也列上）；大小写不敏感；每次用户保存都重算 `campus` |
 | `OPENPH_SMTP_HOST` / `OPENPH_SMTP_PORT` | `127.0.0.1` / `1025` | SMTP（本地 Mailpit）；端口 465 自动用隐式 TLS |
 | `OPENPH_SMTP_USER` / `OPENPH_SMTP_PASS` | 空 | SMTP 账号密码（上线用，别提交） |

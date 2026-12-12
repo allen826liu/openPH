@@ -118,6 +118,43 @@
     return materials().update(id, { status: "removed" }, OPTS);
   }
 
+  /* ---------- Private materials (only the owner can list, open or download) ---------- */
+  const privates = () => pb.collection("private_materials");
+
+  function privateList() {
+    if (!currentUser()) return Promise.resolve([]);
+    return privates().getFullList({ sort: "-created", requestKey: null });
+  }
+
+  function createPrivate(formData) {
+    return privates().create(formData, OPTS);
+  }
+
+  function deletePrivate(id) {
+    return privates().delete(id, OPTS);
+  }
+
+  function privateUsage() {
+    if (!currentUser()) return Promise.resolve(null);
+    return fetch(`${BASE}/api/openph/private/usage`, { headers: { Authorization: pb.authStore.token } })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+
+  // Protected files need a short-lived token tied to the signed-in account
+  function privateFetch(record) {
+    if (!record || !record.file) return Promise.reject(new Error("no file"));
+    return pb.files.getToken(OPTS).then((tok) => fetch(pb.files.getURL(record, record.file, { token: tok })))
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r; });
+  }
+  // pdf / image: a blob: URL the caller revokes when done
+  function privateBlobUrl(record) {
+    return privateFetch(record).then((r) => r.blob()).then((b) => URL.createObjectURL(b));
+  }
+  function privateText(record) {
+    return privateFetch(record).then((r) => r.text());
+  }
+
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
     const me = currentUser();
@@ -223,6 +260,12 @@
     createMaterial,
     removeMaterial,
     addView,
+    privateList,
+    createPrivate,
+    deletePrivate,
+    privateUsage,
+    privateBlobUrl,
+    privateText,
     isModerator,
     listPending,
     pendingCount,

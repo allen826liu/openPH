@@ -38,6 +38,10 @@
   let loaded = false;
   let loadToken = 0;
   let bound = false;
+  let privItems = [];         // own private files
+  let privState = "idle";     // idle | loading | ready | error
+  let privUsage = null;
+  let privToken = 0;
 
   function show(el, on) {
     if (!el) return;
@@ -176,11 +180,121 @@
     wrap.innerHTML = list.map(rowHTML).join("");
   }
 
+  /* ---------- Private files ---------- */
+  const MB = 1024 * 1024;
+  const fmtSize = (n) => (n >= MB ? (n / MB).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
+
+  function privRowHTML(m) {
+    const kind = KIND[m.kind] || KIND.pdf;
+    const meta = [];
+    if (m.subject) meta.push(`<span>${esc(m.subject)}</span>`);
+    meta.push(`<span>${esc(t(kind.zh, kind.en))}</span>`);
+    if (m.size) meta.push(`<span>${esc(fmtSize(m.size))}</span>`);
+    meta.push(`<span>${esc(dateOnly(m.created))}</span>`);
+    const cover = esc((m.subject || kind.zh).slice(0, 2));
+    return `
+      <div class="history-row">
+        <span class="mini-cover" style="${O().coverStyle(m.id)}" aria-hidden="true">${cover}</span>
+        <div class="history-main">
+          <button type="button" class="history-title" data-open-private="${esc(m.id)}">${esc(m.title)}</button>
+          <div class="history-meta">${meta.join("")}</div>
+        </div>
+        <div class="history-side">
+          <button type="button" class="text-btn" data-delete-private="${esc(m.id)}">${t("删除", "Delete")}</button>
+        </div>
+      </div>`;
+  }
+
+  function renderPrivate() {
+    const sec = $("me-private");
+    if (!sec) return;
+    show(sec, isSelf && !!profileUser);
+    if (!isSelf) return;
+    const usage = $("me-private-usage");
+    usage.textContent = privUsage
+      ? t(`已用 ${privUsage.used ? fmtSize(privUsage.used) : "0 MB"} / ${Math.round(privUsage.quota / MB)} MB`, `${privUsage.used ? fmtSize(privUsage.used) : "0 MB"} of ${Math.round(privUsage.quota / MB)} MB used`)
+      : "";
+    const list = $("me-private-list");
+    if (privState === "loading" || privState === "idle") {
+      list.innerHTML = `<div class="history-empty">${t("翻找中…", "Looking it up…")}</div>`;
+    } else if (privState === "error") {
+      list.innerHTML = `<div class="history-empty">${t("私密资料暂时加载不出来，请稍后再试。", "Couldn't load your private files. Please try again later.")}</div>`;
+    } else if (!privItems.length) {
+      list.innerHTML = `<div class="history-empty">${t("还没有私密资料。上传时选「只有我自己」就会存到这里。", "No private files yet. Choose “Only me” when uploading.")}</div>`;
+    } else {
+      list.innerHTML = privItems.map(privRowHTML).join("");
+    }
+  }
+
+  async function loadPrivate() {
+    const token = ++privToken;
+    privState = "loading";
+    renderPrivate();
+    try {
+      const [rows, usage] = await Promise.all([window.OpenPHApi.privateList(), window.OpenPHApi.privateUsage()]);
+      if (token !== privToken) return;
+      privItems = rows;
+      privUsage = usage;
+      privState = "ready";
+    } catch {
+      if (token !== privToken) return;
+      privState = "error";
+    }
+    renderPrivate();
+    if (window.location.hash === "#private") $("me-private").scrollIntoView({ block: "start" });
+  }
+
+  async function openPrivate(id) {
+    const m = privItems.find((x) => x.id === id);
+    if (!m || !window.OpenPHViewer) return;
+    const kind = KIND[m.kind] ? m.kind : "pdf";
+    const base = {
+      title: m.title,
+      tags: [t("私密", "Private"), m.subject].concat(Array.isArray(m.tags) ? m.tags : []),
+      meta: `<span>${esc(t("只有你能看到", "Only you can see this"))}</span><span>${esc(dateOnly(m.created))}</span>`
+    };
+    const api = window.OpenPHApi;
+    if (kind === "link") {
+      window.OpenPHViewer.open(Object.assign(base, { kind: "link", url: m.url, newTab: /^https?:\/\//i.test(m.url || "") ? m.url : "" }));
+    } else if (kind === "markdown") {
+      window.OpenPHViewer.open(Object.assign(base, { kind: "markdown", loadText: () => api.privateText(m) }));
+    } else if (kind === "html") {
+      window.OpenPHViewer.open(Object.assign(base, { kind: "html", loadHtml: () => api.privateText(m) }));
+    } else {
+      // pdf / image: download with this account's file token, show from a local blob: URL
+      let src;
+      try {
+        src = await api.privateBlobUrl(m);
+      } catch (err) {
+        O().showToast(t("打不开这个文件，请稍后再试", "Couldn't open this file. Please try again."));
+        return;
+      }
+      window.OpenPHViewer.open(Object.assign(base, {
+        kind, src, newTab: src,
+        onClose: () => setTimeout(() => URL.revokeObjectURL(src), 1000)
+      }));
+    }
+  }
+
+  async function deletePrivate(id) {
+    const m = privItems.find((x) => x.id === id);
+    if (!m) return;
+    if (!window.confirm(t(`删除「${m.title}」？删除后无法恢复。`, `Delete “${m.title}”? This can't be undone.`))) return;
+    try {
+      await window.OpenPHApi.deletePrivate(id);
+      O().showToast(t("已删除", "Deleted"));
+      loadPrivate();
+    } catch (err) {
+      O().showToast(window.OpenPHApi.friendlyError(err));
+    }
+  }
+
   function renderAll() {
     if (!profileUser) return;
     renderCard();
     renderStats();
     renderHistory();
+    renderPrivate();
   }
 
   /* ---------- Loading ---------- */
@@ -209,6 +323,11 @@
     document.querySelectorAll("#me-status-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.status === "all"));
 
     isSelf = !targetId || (me && targetId === me.id);
+    privItems = [];
+    privUsage = null;
+    privState = "idle";
+    privToken++;
+    show($("me-private"), false);
 
     if (!targetId && !me) {
       show($("me-gate"), true);
@@ -230,6 +349,7 @@
       if (isSelf) {
         profileUser = me;
         renderCard();
+        loadPrivate();
         items = await window.OpenPHApi.myMaterials();
       } else {
         profileUser = await window.OpenPHApi.getUser(targetId);
@@ -372,6 +492,13 @@
     $("me-history").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-remove]");
       if (btn) onRemove(btn.dataset.remove);
+    });
+
+    $("me-private-list").addEventListener("click", (e) => {
+      const open = e.target.closest("[data-open-private]");
+      if (open) { openPrivate(open.dataset.openPrivate); return; }
+      const del = e.target.closest("[data-delete-private]");
+      if (del) deletePrivate(del.dataset.deletePrivate);
     });
 
     $("btn-edit-profile").addEventListener("click", openProfileModal);

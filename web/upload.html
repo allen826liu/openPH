@@ -63,7 +63,16 @@
       <div class="desk-layout" id="up-desk">
         <form class="lib-main" id="upload-form" novalidate>
           <div class="desk-step">
-            <div class="step-label"><span class="step-num">1</span><span data-zh="资料类型" data-en="Type">资料类型</span></div>
+            <div class="step-label"><span class="step-num">1</span><span data-zh="谁能看" data-en="Who can see it">谁能看</span></div>
+            <div class="segmented seg-lg" id="up-vis-tabs" role="radiogroup" aria-label="Visibility">
+              <button type="button" class="active" data-vis="public" role="radio" aria-checked="true" data-zh="公开到资料库" data-en="Share in Resources">公开到资料库</button>
+              <button type="button" data-vis="private" role="radio" aria-checked="false" data-zh="只有我自己" data-en="Only me">只有我自己</button>
+            </div>
+            <div class="field-hint" id="up-vis-hint" data-zh="所有人都能在资料库里看到，可能需要先审核。" data-en="Everyone can find it in Resources. It may be reviewed first.">所有人都能在资料库里看到，可能需要先审核。</div>
+          </div>
+
+          <div class="desk-step">
+            <div class="step-label"><span class="step-num">2</span><span data-zh="资料类型" data-en="Type">资料类型</span></div>
             <div class="kind-grid" role="radiogroup" aria-label="Type">
               <div class="kind-opt">
                 <input type="radio" name="kind" id="kind-pdf" value="pdf" checked>
@@ -89,7 +98,7 @@
           </div>
 
           <div class="desk-step">
-            <div class="step-label"><span class="step-num">2</span><span id="up-step2-label" data-zh="选择文件" data-en="Choose a file">选择文件</span></div>
+            <div class="step-label"><span class="step-num">3</span><span id="up-step2-label" data-zh="选择文件" data-en="Choose a file">选择文件</span></div>
             <!-- File mode (pdf/image/html) -->
             <div id="up-file-wrap">
               <label class="dropzone" id="up-drop" for="up-file-in">
@@ -109,13 +118,13 @@
           </div>
 
           <div class="desk-step">
-            <div class="step-label"><span class="step-num">3</span><span data-zh="书目信息" data-en="Details">书目信息</span></div>
+            <div class="step-label"><span class="step-num">4</span><span data-zh="书目信息" data-en="Details">书目信息</span></div>
             <div class="form-group">
               <label for="up-title-in"><span data-zh="标题" data-en="Title">标题</span><span class="field-count" data-count-for="up-title-in">0/80</span></label>
               <input class="input-field" id="up-title-in" maxlength="80" required placeholder="AP Physics 1 Unit 3 速查">
             </div>
             <div class="form-row-2">
-              <div class="form-group">
+              <div class="form-group" id="up-curr-wrap">
                 <label for="up-curr-in" data-zh="课程体系" data-en="Curriculum">课程体系</label>
                 <select class="select-clean" id="up-curr-in">
                   <option value="AP">AP</option>
@@ -152,7 +161,7 @@
         </form>
 
         <aside class="lib-aside" aria-label="Preview">
-          <section class="aside-block">
+          <section class="aside-block" data-public-only>
             <div class="aside-label" data-zh="书架上会这样显示" data-en="On the shelf">书架上会这样显示</div>
             <div class="preview-card">
               <span class="mini-cover" id="up-preview-cover" style="--c1:#d7c9ef;--c2:#efe9f8;--c3:#fff;--band:6px;--cover-ink:#2c2340">PDF</span>
@@ -162,7 +171,19 @@
               </div>
             </div>
           </section>
-          <section class="aside-block">
+          <section class="aside-block" id="up-private-aside" hidden style="display:none">
+            <div class="aside-label" data-zh="私密空间" data-en="Private space">私密空间</div>
+            <div class="quota">
+              <div class="quota-text"><span data-zh="已用" data-en="Used">已用</span><span id="up-private-usage">—</span></div>
+              <div class="quota-bar"><span id="up-private-bar" style="width:0%"></span></div>
+            </div>
+            <ul class="aside-text private-notes">
+              <li data-zh="只有登录这个账号时能看到，换手机、电脑登录同一个邮箱都能打开。" data-en="Only you, signed in to this account, can open it — on any phone or computer.">只有登录这个账号时能看到，换手机、电脑登录同一个邮箱都能打开。</li>
+              <li data-zh="不进资料库，不审核，其他同学和审核员都看不到。" data-en="Not listed in Resources and not reviewed. Other students and moderators can't see it.">不进资料库，不审核，其他同学和审核员都看不到。</li>
+              <li data-zh="文件存在 OpenPH 的服务器上，维护服务器的管理员在技术上能接触到。别存密码、证件之类的东西。" data-en="Files live on the OpenPH server, which its admins can technically access. Don't store passwords or ID documents.">文件存在 OpenPH 的服务器上，维护服务器的管理员在技术上能接触到。别存密码、证件之类的东西。</li>
+            </ul>
+          </section>
+          <section class="aside-block" data-public-only>
             <div class="aside-label" data-zh="上架规则" data-en="Shelving rules">上架规则</div>
             <ul class="rule-list">
               <li><span data-zh="校内认证 · PDF / Markdown / 图片 / 链接" data-en="Verified · PDF / Markdown / image / link">校内认证 · PDF / Markdown / 图片 / 链接</span><span class="stamp stamp-approved" data-zh="直接上架" data-en="LIVE">直接上架</span></li>
@@ -174,7 +195,7 @@
               <div class="quota-bar"><span id="up-quota-bar" style="width:20%"></span></div>
             </div>
           </section>
-          <section class="aside-block">
+          <section class="aside-block" data-public-only>
             <p class="aside-text" data-zh="只收原创笔记和合法公开的资源。别人的付费资料、整本教材扫描会被撤下。" data-en="Original notes and legal public resources only. Paid material and full textbook scans will be removed.">只收原创笔记和合法公开的资源。别人的付费资料、整本教材扫描会被撤下。</p>
           </section>
         </aside>
