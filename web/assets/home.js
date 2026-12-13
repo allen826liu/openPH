@@ -119,10 +119,10 @@
   function renderSeason() {
     const s = season();
     const title = document.querySelector(".home-title-en");
-    const side = document.querySelector(".home-hero-side");
-    if (!title || !side) return;
+    const hero = document.querySelector(".home-hero");
+    if (!title || !hero) return;
     const tree = title.querySelector(".home-tree");
-    const card = side.querySelector(".season-card");
+    const card = document.querySelector(".season-card");
     if (!s) { if (tree) tree.remove(); if (card) card.remove(); return; }
     const t = window.OpenPH.t;
     if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="mytree.html">${MINI_TREE}</a>`);
@@ -131,8 +131,11 @@
     const html = `
       <div class="season-paper">
         ${STAMP}${POSTMARK}
-        <p class="season-hi">${xmas ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
-        <p class="season-to">${xmas ? "Merry Christmas" : "Happy New Year"} <span>·</span> ${t("寄给你和你的朋友们", "to you and your friends")}</p>
+        <div class="season-greet">
+          <p class="season-hi">${xmas ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
+          <p class="season-to">${xmas ? "Merry Christmas" : "Happy New Year"} <span>·</span> ${t("寄给你和你的朋友们", "to you and your friends")}</p>
+        </div>
+        <div class="season-body">
         <div class="season-actions">
           <a class="season-plant" href="mytree.html">${t("种一棵自己的树", "Plant your own tree")}<span aria-hidden="true">→</span></a>
           <a class="season-public" href="tree.html">${t("去大家的树上挂一句", "Hang a note on everyone's tree")}</a>
@@ -140,9 +143,10 @@
         <p class="season-sub">${xmas
           ? t("朋友扫码给你留言，不用登录，12 月 25 日拆开", "Friends scan to leave you notes, no sign-in. Opens on 25 December")
           : t("朋友扫码给你留言，不用登录，开放到 1 月 1 日", "Friends scan to leave you notes, no sign-in. Open until 1 January")}</p>
+        </div>
       </div>`;
     if (card) card.innerHTML = html;
-    else side.insertAdjacentHTML("afterbegin", `<div class="season-card">${html}</div>`);
+    else hero.insertAdjacentHTML("afterend", `<div class="season-card">${html}</div>`);
   }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
