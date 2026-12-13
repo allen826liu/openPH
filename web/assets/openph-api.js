@@ -156,9 +156,25 @@
   }
 
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
+  // Moderator powers (review desk, stats) belong to moderators and admins
   function isModerator() {
     const me = currentUser();
-    return !!(me && me.role === "moderator");
+    return !!(me && (me.role === "moderator" || me.role === "admin"));
+  }
+
+  /* ---------- Account admin (role "admin" only; enforced server-side) ---------- */
+  function isAdmin() {
+    const me = currentUser();
+    return !!(me && me.role === "admin");
+  }
+  function adminUsers() {
+    return pb.send("/api/openph/admin/users", { requestKey: null });
+  }
+  function adminSetRole(id, role) {
+    return pb.send(`/api/openph/admin/users/${encodeURIComponent(id)}/role`, { method: "POST", body: { role }, requestKey: null });
+  }
+  function adminDeleteUser(id) {
+    return pb.send(`/api/openph/admin/users/${encodeURIComponent(id)}`, { method: "DELETE", requestKey: null });
   }
 
   function listPending() {
@@ -267,6 +283,10 @@
     privateBlobUrl,
     privateText,
     isModerator,
+    isAdmin,
+    adminUsers,
+    adminSetRole,
+    adminDeleteUser,
     listPending,
     pendingCount,
     listReviewed,

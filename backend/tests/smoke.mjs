@@ -597,6 +597,62 @@ await test("days 参数被夹在 1..35", async () => {
   eq((await statsOf(mod.pb, 1)).days, 1)
 })
 
+section("超级管理员（网站里的 admin）")
+const ADMIN_USERS = "/api/openph/admin/users"
+let boss
+await test("普通用户、审核员、未登录都不能用账号管理接口", async () => {
+  await fails(newClient().send(ADMIN_USERS, {}), [401, 403])
+  await fails(alice.pb.send(ADMIN_USERS, {}), 403)
+  await fails(mod.pb.send(ADMIN_USERS, {}), 403)
+  await fails(alice.pb.send(`${ADMIN_USERS}/${bob.user.id}/role`, { method: "POST", body: { role: "admin" } }), 403)
+  await fails(mod.pb.send(`${ADMIN_USERS}/${bob.user.id}`, { method: "DELETE" }), 403)
+})
+await test("用户不能把自己改成 admin", async () => {
+  await fails(alice.pb.collection("users").update(alice.user.id, { role: "admin" }), [400, 403, 404])
+})
+await test("superuser 设出一个 admin；admin 能看到所有账号的邮箱和上传数", async () => {
+  boss = await login(campusMail("boss"))
+  await admin.collection("users").update(boss.user.id, { role: "admin" })
+  const r = await boss.pb.send(ADMIN_USERS, {})
+  eq(r.me, boss.user.id)
+  const a = r.items.find((u) => u.id === alice.user.id)
+  assert(a, "列表里没有 alice")
+  eq(a.email, alice.user.email)
+  assert(typeof a.uploads === "number" && a.uploads > 0, "alice 的上传数应大于 0：" + a.uploads)
+  eq(r.items.find((u) => u.id === boss.user.id).role, "admin")
+})
+await test("admin 也有审核员权限：能看别人的 pending、能审核通过、能看统计", async () => {
+  const uploader = await login(mail("foradmin"))
+  const m = await M(uploader.pb).create(pdfForm())
+  eq(m.status, "pending")
+  await fails(newClient().collection("materials").getOne(m.id), 404)
+  eq((await boss.pb.collection("materials").getOne(m.id)).status, "pending")
+  const done = await boss.pb.collection("materials").update(m.id, { status: "approved" })
+  eq(done.status, "approved")
+  eq(done.reviewed_by, boss.user.id)
+  await statsOf(boss.pb, 7)
+})
+await test("admin 把别人设成审核员 / 普通用户", async () => {
+  const r = await boss.pb.send(`${ADMIN_USERS}/${bob.user.id}/role`, { method: "POST", body: { role: "moderator" } })
+  eq(r.role, "moderator")
+  eq((await admin.collection("users").getOne(bob.user.id)).role, "moderator")
+  await boss.pb.send(`${ADMIN_USERS}/${bob.user.id}/role`, { method: "POST", body: { role: "user" } })
+  eq((await admin.collection("users").getOne(bob.user.id)).role, "user")
+})
+await test("admin 不能改自己的身份，也不能填乱七八糟的身份", async () => {
+  await fails(boss.pb.send(`${ADMIN_USERS}/${boss.user.id}/role`, { method: "POST", body: { role: "user" } }), 400)
+  await fails(boss.pb.send(`${ADMIN_USERS}/${bob.user.id}/role`, { method: "POST", body: { role: "god" } }), 400)
+  await fails(boss.pb.send(`${ADMIN_USERS}/nosuchid12345/role`, { method: "POST", body: { role: "user" } }), 404)
+})
+await test("admin 删除账号：账号和他的资料一起没了；不能删自己", async () => {
+  const victim = await login(mail("victim"))
+  const m = await M(victim.pb).create(pdfForm())
+  await boss.pb.send(`${ADMIN_USERS}/${victim.user.id}`, { method: "DELETE" })
+  await fails(admin.collection("users").getOne(victim.user.id), 404)
+  await fails(admin.collection("materials").getOne(m.id), 404)
+  await fails(boss.pb.send(`${ADMIN_USERS}/${boss.user.id}`, { method: "DELETE" }), 400)
+})
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (共 ${results.length} 项)`)

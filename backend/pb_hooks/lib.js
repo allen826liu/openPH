@@ -101,8 +101,16 @@ module.exports = {
     return this.campusDomains().indexOf(e.slice(at + 1)) >= 0
   },
 
+  // 审核员权限：审核员和超级管理员都有
   isModerator(auth) {
-    return !!auth && auth.collection().name === "users" && auth.getString("role") === "moderator"
+    if (!auth || auth.collection().name !== "users") return false
+    const role = auth.getString("role")
+    return role === "moderator" || role === "admin"
+  },
+
+  // 超级管理员（网站里的 admin，不是 PocketBase 后台 superuser）：能管理账号
+  isAdmin(auth) {
+    return !!auth && auth.collection().name === "users" && auth.getString("role") === "admin"
   },
 
   // Asia/Shanghai（UTC+8，无夏令时）当天 0 点对应的 UTC 时间，PocketBase 日期格式

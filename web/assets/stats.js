@@ -24,6 +24,7 @@
     "page:upload": ["上传页", "Upload"],
     "page:review": ["审核台", "Review desk"],
     "page:stats": ["统计页", "Stats"],
+    "page:admin": ["账号管理", "Accounts"],
     "page:other": ["其他页面（含 404）", "Other (incl. 404)"],
     "tool:gpa": ["GPA 计算", "GPA calculator"],
     "tool:gpa.copy": ["GPA · 复制结果", "GPA · copy result"],

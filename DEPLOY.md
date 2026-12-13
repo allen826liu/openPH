@@ -59,7 +59,7 @@ tail -n 50 ~/openph-backend/logs/pocketbase.log
 ssh -N -L 8090:127.0.0.1:8090 -i ~/.ssh/openph_cn openph-deploy@47.76.156.205
 ```
 
-把某人设成审核员：后台 → users → 找到他 → `role` 改成 `moderator`。
+平时不用进这个后台：**超级管理员**（`users.role = admin`）用邮箱验证码在网站上登录，头像菜单 →「账号管理」（`admin.html`）就能设审核员 / 超级管理员、删除账号；审核员和超级管理员都能用「审核台」和「使用统计」。第一批超级管理员由迁移 `1765200008_openph_admin.js` 设定。PocketBase 后台只在要直接改数据库时才用。
 
 ### 使用统计
 

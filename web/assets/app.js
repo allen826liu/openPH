@@ -282,7 +282,8 @@
           <div class="acct-menu-head"><strong>${name}</strong><span>${u.campus ? t("校内认证", "Verified PH") : t("普通账号", "Standard account")}</span></div>
           <a href="me.html" role="menuitem">${t("我的借阅证", "My reader card")}</a>
           <a href="upload.html" role="menuitem">${t("上传资料", "Upload")}</a>
-          ${u.role === "moderator" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a><a href="stats.html" role="menuitem">${t("使用统计", "Usage stats")}</a>` : ""}
+          ${u.role === "moderator" || u.role === "admin" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a><a href="stats.html" role="menuitem">${t("使用统计", "Usage stats")}</a>` : ""}
+          ${u.role === "admin" ? `<a href="admin.html" role="menuitem">${t("账号管理", "Accounts")}</a>` : ""}
           <button type="button" class="danger" role="menuitem" data-logout>${t("退出登录", "Sign out")}</button>
         </div>
       </div>`;
@@ -306,7 +307,7 @@
   // Moderators: show how many uploads are waiting, on the avatar and in the menu
   function refreshReviewBadge() {
     const api = window.OpenPHApi;
-    if (!state.user || state.user.role !== "moderator" || !api || !api.pendingCount) return;
+    if (!state.user || (state.user.role !== "moderator" && state.user.role !== "admin") || !api || !api.pendingCount) return;
     api.pendingCount().then((n) => {
       document.querySelectorAll("[data-review-count]").forEach((el) => {
         el.textContent = n;
@@ -1022,7 +1023,7 @@
     requestAnimationFrame(() => updateNavIndicator(false));
   }
 
-  const FULL_LOAD_PAGES = ["me", "upload", "review", "stats"];
+  const FULL_LOAD_PAGES = ["me", "upload", "review", "stats", "admin"];
   function needsFullLoad(url) {
     const file = url.pathname.split("/").pop();
     return FULL_LOAD_PAGES.some((p) => file === p + ".html") || FULL_LOAD_PAGES.includes(document.body.dataset.page);

@@ -41,3 +41,9 @@
 - 前端：`?auth_preview=1` 只对当前浏览器打开登录，手机上也能在线上先测。
 - 验证：`npm test` 58/58（新增 otp_log 不可读）；重启后第 4 次发码仍是 429；浏览器（390px）走通注册→收码→设昵称→各页切换，无报错、无横向滚动；关着登录时学习页与线上一致；本机模拟服务器跑通 setup，看门狗四种情况（首次启动 / 无变化不动 / 新代码重启 / 崩溃拉起）都对。
 - 还剩：合并到 main → 有私钥的电脑上运行一次 backend-setup.sh → `?auth_preview=1` 实测 QQ / 163 / 学校邮箱收码 → `authEnabled` 改 true，Impact 页「目前没有账号系统」那句同时改掉。
+
+## 2026-12-13 · 网站里的超级管理员（账号管理页）
+- 做了：users.role 加 `admin`。admin 有审核员的全部权限（资料表 list/view/update 规则和 `lib.isModerator` 都改成「审核员或 admin」），另外能用新页面 `web/admin.html`（`admin.js`）：看所有账号的邮箱、身份、上传数，改身份（普通 / 审核员 / 超级管理员），删除账号（资料和私密资料级联删除）。接口在 `pb_hooks/admin.pb.js`，服务端检查 admin，且不能改 / 删自己（防止把最后一个管理员降掉）。迁移 `1765200008_openph_admin.js` 把 liudaocheng26@shphschool.com 和 easonwyx@outlook.com 设成 admin。头像菜单里 admin 多一项「账号管理」。
+- 为什么：用户不想每次开 SSH 隧道进 PocketBase 后台；常用的管理操作现在都能在网站上用邮箱验证码登录后完成，PocketBase 后台继续不对外。
+- 验证：`npm test` 84/84（新增 8 项：权限拦截、admin 看邮箱、admin 审核、改身份、不能改自己、删号级联）；旧库升级模拟：两个账号从 user 变成 admin，其他账号不变；浏览器（390px / 1280px）走通 admin 登录 → 菜单 → 改身份 → 删号 → 刷新后保持，审核员打开账号管理页被拦、审核台正常，无报错。
+- 坑：迁移里 `collection.listRule` 在 JSVM 里不是 JS 字符串（`typeof` 不是 "string"），不能读出来再替换，要直接赋完整规则。
