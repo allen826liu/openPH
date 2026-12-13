@@ -76,9 +76,11 @@
     <path d="M30 14 C34 24 41 34 50 44 Q45 49 40 45 Q35 49 30 45 Q25 49 20 45 Q15 49 10 44 C19 34 26 24 30 14 Z" fill="var(--xm-g2)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M30 4 C33 12 37 19 42 26 Q38 30 34 27 Q30 30 26 27 Q22 30 18 26 C23 19 27 12 30 4 Z" fill="var(--xm-g0)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M14 52 Q30 60 47 50" fill="none" stroke="var(--xm-ink)" stroke-width="0.9" opacity="0.55"/>
-    <g stroke="var(--xm-ink)" stroke-width="1"><circle cx="20" cy="55" r="2.2" fill="var(--xm-gold)"/><circle cx="30" cy="57.5" r="2.2" fill="var(--xm-red)"/><circle cx="40" cy="54.5" r="2.2" fill="var(--xm-cream)"/></g>
+    <path d="M18 33 Q30 39 42 31" fill="none" stroke="var(--xm-ink)" stroke-width="0.9" opacity="0.55"/>
+    <g stroke="var(--xm-ink)" stroke-width="1"><circle class="mini-light" cx="20" cy="55" r="2.2" fill="var(--xm-gold)"/><circle class="mini-light" cx="30" cy="57.5" r="2.2" fill="var(--xm-red)"/><circle class="mini-light" cx="40" cy="54.5" r="2.2" fill="var(--xm-cream)"/><circle class="mini-light" cx="24" cy="35.6" r="1.9" fill="var(--xm-cream)"/><circle class="mini-light" cx="35" cy="35.4" r="1.9" fill="var(--xm-gold)"/></g>
     <g stroke="var(--xm-ink)" stroke-width="1.2"><circle cx="24" cy="36" r="3" fill="var(--xm-red)"/><circle cx="37" cy="40" r="3" fill="var(--xm-blue)"/><circle cx="31" cy="21" r="2.6" fill="var(--xm-gold)"/></g>
-    <path d="M30 -2.5 L31.9 1.6 L36.4 2.1 L33 5.1 L34 9.6 L30 7.3 L26 9.6 L27 5.1 L23.6 2.1 L28.1 1.6 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
+    <g class="mini-rays" stroke="var(--xm-gold)" stroke-width="1.4" stroke-linecap="round"><path d="M30 -9 V-6.5"/><path d="M39.5 -4 L37.6 -2.6"/><path d="M20.5 -4 L22.4 -2.6"/><path d="M41.5 5 H39"/><path d="M18.5 5 H21"/></g>
+    <path class="mini-star" d="M30 -2.5 L31.9 1.6 L36.4 2.1 L33 5.1 L34 9.6 L30 7.3 L26 9.6 L27 5.1 L23.6 2.1 L28.1 1.6 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
   </svg>`;
 
   function renderSeason() {
@@ -86,21 +88,23 @@
     const title = document.querySelector(".home-title-en");
     const side = document.querySelector(".home-hero-side");
     if (!title || !side) return;
-    let tree = title.querySelector(".home-tree");
-    let note = side.querySelector(".season-note");
-    if (!s) { if (tree) tree.remove(); if (note) note.remove(); return; }
+    const tree = title.querySelector(".home-tree");
+    const card = side.querySelector(".season-card");
+    if (!s) { if (tree) tree.remove(); if (card) card.remove(); return; }
     const t = window.OpenPH.t;
-    if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="tree.html">${MINI_TREE}</a>`);
-    title.querySelector(".home-tree").setAttribute("aria-label", t("圣诞树留言板", "Christmas tree notes"));
-    if (!note) {
-      note = document.createElement("p");
-      note.className = "season-note";
-      note.innerHTML = '<a href="tree.html"></a>';
-      side.prepend(note);
-    }
-    note.querySelector("a").textContent = s === "xmas"
-      ? t("圣诞快乐 · 来树上挂一句话 →", "Merry Christmas · Hang a note on the tree →")
-      : t("新年快乐 · 来树上挂一句话 →", "Happy New Year · Hang a note on the tree →");
+    if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="mytree.html">${MINI_TREE}</a>`);
+    title.querySelector(".home-tree").setAttribute("aria-label", t("种一棵自己的圣诞树", "Plant your own Christmas tree"));
+    const html = `
+      <p class="season-hi">${s === "xmas" ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
+      <div class="season-actions">
+        <a class="season-plant" href="mytree.html">${t("种一棵自己的树", "Plant your own tree")}<span aria-hidden="true">→</span></a>
+        <a class="season-public" href="tree.html">${t("去大家的树上挂一句", "Hang a note on everyone's tree")}</a>
+      </div>
+      <p class="season-sub">${s === "xmas"
+        ? t("朋友扫码给你留言，不用登录，12 月 25 日拆开", "Friends scan to leave you notes, no sign-in. Opens on 25 December")
+        : t("朋友扫码给你留言，不用登录，开放到 1 月 1 日", "Friends scan to leave you notes, no sign-in. Open until 1 January")}</p>`;
+    if (card) card.innerHTML = html;
+    else side.insertAdjacentHTML("afterbegin", `<div class="season-card">${html}</div>`);
   }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
