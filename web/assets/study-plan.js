@@ -219,7 +219,7 @@
       unitsHTML = ["fall", "spring"].map((term) => {
         const us = c.units.filter((u) => u.term === term);
         return us.length ? `<div class="pl-term"><div class="lib-label">${termLabel[term]}</div><ol class="pl-units">${us.map(unitRow).join("")}</ol></div>` : "";
-      }).join("") + (c.units.some((u) => !u.term) ? `<ol class="pl-units">${c.units.filter((u) => !u.term).map(unitRow).join("")}</ol>` : "");
+      }).join("") + (c.units.some((u) => !u.term) ? `<div class="pl-term"><div class="lib-label">${t("还没排进学期", "Not scheduled yet")}</div><ol class="pl-units">${c.units.filter((u) => !u.term).map(unitRow).join("")}</ol></div>` : "");
     } else {
       unitsHTML = `<p class="pl-sub">${t("上下学期怎么分还没和课代表确认，先按 College Board 的 Unit 顺序列出。", "PH's semester split isn't confirmed with class reps yet, so units follow the College Board order.")}</p><ol class="pl-units">${c.units.map(unitRow).join("")}</ol>`;
     }
@@ -303,8 +303,9 @@
             }).join("")}
           </dl>
           ${(s.pitfalls || []).length ? `<div class="pl-pitfalls"><div class="lib-label">${t("易错点", "Common traps")}</div><ul>${s.pitfalls.map((p) => `<li>${esc(text(p, lang))}</li>`).join("")}</ul></div>` : ""}
+          ${s.source ? `<p class="pl-sub">${t("来源：", "Source: ")}${esc(text(s.source, lang))}</p>` : ""}
         </article>`).join("") : `<div class="lib-empty"><p>${t("还没有速查卡。", "No cheat sheets yet.")}</p></div>`}
-      <p class="pl-sub">${t("内容是课本和 College Board 课程说明里的标准公式和常见错误。发现错误请在意见页反馈。", "Standard formulas and common mistakes from textbooks and the College Board course descriptions. Spot an error? Tell us on the feedback page.")}</p>`;
+      <p class="pl-sub">${t("内容是课本和 College Board 课程说明里的标准公式和常见错误，个别卡片标了其他来源。发现错误请在意见页反馈。", "Standard formulas and common mistakes from textbooks and the College Board course descriptions; some sheets note another source. Spot an error? Tell us on the feedback page.")}</p>`;
   }
 
   function renderOfficeHours() {
@@ -474,8 +475,14 @@
     renderPlan();
     setView(wantSheet ? "sheets" : params.get("view") || (wantCourse ? "roadmap" : "library"));
     if (wantSheet) {
-      const target = document.getElementById(`sheet-${wantSheet.id}`);
-      if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);
+      // Look the sheet up when jumping, not now: the plan re-renders during start-up, which
+      // replaces this node (only noticeable once a course has several sheets).
+      const jump = () => {
+        const target = document.getElementById(`sheet-${wantSheet.id}`);
+        if (target) target.scrollIntoView({ block: "start" });
+      };
+      if (document.readyState === "complete") setTimeout(jump, 0);
+      else window.addEventListener("load", () => setTimeout(jump, 0), { once: true });
     }
   }
 
