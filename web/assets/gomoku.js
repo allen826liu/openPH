@@ -132,13 +132,17 @@
   }
 
   function openSignIn() {
+    if (window.OpenPH && window.OpenPH.openAuthModal) {
+      window.OpenPH.openAuthModal();
+      return;
+    }
     const btn = document.querySelector("[data-auth-btn]");
     if (btn) btn.click();
   }
 
   function copyText(text, okMsg) {
     const done = () => {
-      if (window.OpenPH && window.OpenPH.toast) window.OpenPH.toast(okMsg);
+      if (window.OpenPH && window.OpenPH.showToast) window.OpenPH.showToast(okMsg);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
@@ -769,19 +773,28 @@
     }
   }
 
+  let initialized = false;
   function init() {
+    if (!$("gm-root")) return;
     roomCode = readUrlCode();
-    if (api()) {
-      api().onAuthChange(() => handleAuthState());
+    if (window.OpenPH && window.OpenPH.setActiveRender) {
+      window.OpenPH.setActiveRender(render);
     }
-    window.addEventListener("openph:lang", render);
-    window.addEventListener("beforeunload", stopSync);
+    if (!initialized) {
+      initialized = true;
+      if (api()) {
+        api().onAuthChange(() => handleAuthState());
+      }
+      document.addEventListener("openph:auth", () => handleAuthState());
+      window.addEventListener("beforeunload", stopSync);
+    }
     handleAuthState();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
+  if (window.OpenPH && window.OpenPH.registerPage) {
+    window.OpenPH.registerPage("gomoku", init);
+  }
+  if (document.readyState !== "loading") {
     init();
   }
 })();
