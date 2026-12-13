@@ -200,6 +200,25 @@
     const hasTerms = c.units.some((u) => u.term);
     const termLabel = { fall: t("上学期", "Fall semester"), spring: t("下学期", "Spring semester") };
 
+    const TOPIC_TYPE = { concept: t("概念", "Concept"), method: t("方法", "Method"), calculus: t("微积分", "Calculus") };
+    const noteList = (label, list, withType) => list && list.length
+      ? `<div class="pl-notes-group"><div class="lib-label">${label}</div><ul class="pl-notes">${list.map((x) =>
+          `<li>${withType && TOPIC_TYPE[x.type] ? `<span class="pl-note-type">${TOPIC_TYPE[x.type]}</span>` : ""}${esc(text(x, lang))}</li>`).join("")}</ul></div>`
+      : "";
+    // What PH actually covered in a unit (topics, problem types, extras beyond the CED); hidden until opened.
+    const unitNotesHTML = (u) => {
+      const topics = u.topics || [], types = u.problemTypes || [], extra = u.beyondCED || [];
+      if (!topics.length && !types.length && !extra.length) return "";
+      const bits = [topics.length && t(`知识点 ${topics.length}`, `${topics.length} topics`), types.length && t(`题型 ${types.length}`, `${types.length} problem types`)].filter(Boolean);
+      return `<details class="pl-details pl-unit-notes">
+          <summary>${bits.join(" · ")}</summary>
+          ${noteList(t("知识点", "Topics"), topics, true)}
+          ${noteList(t("常见题型", "Common problem types"), types, false)}
+          ${noteList(t("PH 比 College Board 多讲的", "Covered at PH beyond the College Board outline"), extra, false)}
+          ${c.unitNotesSource ? `<p class="pl-sub">${t("来源：", "Source: ")}${esc(text(c.unitNotesSource, lang))}</p>` : ""}
+        </details>`;
+    };
+
     const unitRow = (u) => {
       const res = filterRes(c.resources.filter((r) => Array.isArray(r.units) && r.units.includes(u.n)));
       const sheet = sheets.find((s) => s.unit === u.n);
@@ -211,6 +230,7 @@
             ${sheet ? `<button type="button" class="pl-link" data-open-sheet="${esc(sheet.id)}">${t("速查卡", "Cheat sheet")} →</button>` : ""}
           </div>
           ${res.length ? `<ul class="pl-res-list">${res.map((r) => resourceHTML(r, t, lang)).join("")}</ul>` : ""}
+          ${unitNotesHTML(u)}
         </li>`;
     };
 
