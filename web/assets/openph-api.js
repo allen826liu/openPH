@@ -216,6 +216,23 @@
   const wishMyVotes = (anon) => jsonFetch(`/api/openph/wishes-votes?anon=${encodeURIComponent(anon || "")}`).then((j) => (j && Array.isArray(j.ids) ? j.ids : []));
   const wishClaim = (anon) => jsonFetch("/api/openph/wishes/claim", { method: "POST", body: JSON.stringify({ anon: anon || "" }) });
 
+  /* ---------- Gomoku (room-code multiplayer; no lobby) ---------- */
+  const gomokuCreate = () => jsonFetch("/api/openph/gomoku/rooms", { method: "POST" });
+  const gomokuGet = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}`);
+  const gomokuJoin = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/join`, { method: "POST" });
+  const gomokuMove = (code, row, col) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/move`, {
+    method: "POST",
+    body: JSON.stringify({ row, col })
+  });
+  const gomokuUndo = (code, action) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/undo`, {
+    method: "POST",
+    body: JSON.stringify({ action })
+  });
+  const gomokuResign = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
+  const gomokuRematch = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const gomokuSubscribe = (roomId, cb) => pb.collection("gomoku_rooms").subscribe(roomId, cb);
+  const gomokuUnsubscribe = (roomId) => pb.collection("gomoku_rooms").unsubscribe(roomId);
+
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
     const me = currentUser();
@@ -347,6 +364,15 @@
     wishVote,
     wishMyVotes,
     wishClaim,
+    gomokuCreate,
+    gomokuGet,
+    gomokuJoin,
+    gomokuMove,
+    gomokuUndo,
+    gomokuResign,
+    gomokuRematch,
+    gomokuSubscribe,
+    gomokuUnsubscribe,
     isModerator,
     listPending,
     pendingCount,

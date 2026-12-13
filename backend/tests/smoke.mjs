@@ -845,6 +845,88 @@ await test("审核员撤下后别人看不到、不能投；恢复后又能看�
   eq((await WISH(newClient()).getOne(wishId)).status, "open")
 })
 
+// ---------- 在线对战五子棋 ----------
+section("在线对战五子棋（房间号 / 落子 / 悔棋 / 认输 / 再来一局 / 观战）")
+const gmCreate = (pb) => pb.send("/api/openph/gomoku/rooms", { method: "POST" })
+const gmGet = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}`, { method: "GET" })
+const gmJoin = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}/join`, { method: "POST" })
+const gmMove = (pb, code, row, col) => pb.send(`/api/openph/gomoku/rooms/${code}/move`, { method: "POST", body: { row, col } })
+const gmUndo = (pb, code, action) => pb.send(`/api/openph/gomoku/rooms/${code}/undo`, { method: "POST", body: { action } })
+const gmResign = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}/resign`, { method: "POST" })
+const gmRematch = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}/rematch`, { method: "POST" })
+
+let gmCode = ""
+await test("未登录不能建房、不能进房；房间表不设公开列表", async () => {
+  await fails(gmCreate(newClient()), 401)
+  await fails(alice.pb.collection("gomoku_rooms").getList(1, 5), [403, 404])
+  await fails(alice.pb.collection("gomoku_rooms").create({ code: "ABCDEF" }), [400, 403, 404])
+})
+await test("建房、凭房间号加入、第 3 人自动观战", async () => {
+  const r1 = await gmCreate(alice.pb)
+  assert(/^[A-Z0-9]{6}$/.test(r1.code), "房间号应为 6 位大写字母数字")
+  eq(r1.status, "waiting"); eq(r1.role, "black")
+  gmCode = r1.code
+
+  // 对手未加入时不能落子
+  await fails(gmMove(alice.pb, gmCode, 7, 7), 400)
+
+  // bob 加入成为白方
+  const r2 = await gmJoin(bob.pb, gmCode)
+  eq(r2.status, "playing"); eq(r2.role, "white")
+
+  // carol 第 3 人加入成为观战者
+  const r3 = await gmJoin(carol.pb, gmCode)
+  eq(r3.role, "spectator")
+  await fails(gmMove(carol.pb, gmCode, 7, 7), 403)
+  await fails(gmResign(carol.pb, gmCode), 403)
+})
+await test("落子校验、悔棋请求与同意/拒绝", async () => {
+  // 轮到黑方，白方不能先落子
+  await fails(gmMove(bob.pb, gmCode, 7, 7), 400)
+  let r = await gmMove(alice.pb, gmCode, 7, 7)
+  eq(r.turn, "white"); eq(r.moves.length, 1)
+
+  // 重复位置被拒
+  await fails(gmMove(bob.pb, gmCode, 7, 7), 400)
+
+  // 黑方请求悔棋 -> 白方拒绝 -> 黑方再请求 -> 白方同意（退 1 步）
+  r = await gmUndo(alice.pb, gmCode, "request")
+  eq(r.undo_by, "black")
+  r = await gmUndo(bob.pb, gmCode, "reject")
+  eq(r.undo_by, "none")
+  await gmUndo(alice.pb, gmCode, "request")
+  r = await gmUndo(bob.pb, gmCode, "accept")
+  eq(r.moves.length, 0); eq(r.turn, "black"); eq(r.undo_by, "none")
+})
+await test("五子连珠判胜 + 双方确认再来一局（自动换先手）", async () => {
+  // 黑方沿第 7 行连 5 子，白方在第 8 行陪跑
+  for (let i = 0; i < 4; i++) {
+    await gmMove(alice.pb, gmCode, 7, 3 + i)
+    await gmMove(bob.pb, gmCode, 8, 3 + i)
+  }
+  const win = await gmMove(alice.pb, gmCode, 7, 7)
+  eq(win.status, "finished"); eq(win.winner, "black"); eq(win.win_reason, "five")
+  eq(win.win_line.length, 5); eq(win.black_wins, 1); eq(win.white_wins, 0)
+
+  // 结束后不能再落子
+  await fails(gmMove(bob.pb, gmCode, 8, 7), 400)
+
+  // 双方确认再来一局 -> 交换先手，alice 变为白方且保留 1 胜
+  const rm1 = await gmRematch(alice.pb, gmCode)
+  eq(rm1.status, "finished"); eq(rm1.rematch_black, true)
+  const rm2 = await gmRematch(bob.pb, gmCode)
+  eq(rm2.status, "playing"); eq(rm2.round, 2); eq(rm2.role, "black")
+  eq(rm2.moves.length, 0); eq(rm2.black_wins, 0); eq(rm2.white_wins, 1)
+})
+await test("认输判负并计入对手胜场", async () => {
+  // 第 2 局 bob 执黑、alice 执白，bob 认输 -> alice（白方）胜
+  const res = await gmResign(bob.pb, gmCode)
+  eq(res.status, "finished"); eq(res.winner, "white"); eq(res.win_reason, "resign")
+  eq(res.white_wins, 2)
+  const view = await gmGet(carol.pb, gmCode)
+  eq(view.role, "spectator"); eq(view.winner, "white")
+})
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (共 ${results.length} 项)`)
