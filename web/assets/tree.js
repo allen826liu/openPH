@@ -34,171 +34,22 @@
   const visible = () => notes.filter((n) => n.status === "visible");
   const isMod = () => !!(api() && api().isModerator());
 
-  /* ---------- Tree drawing ----------
-     Four overlapping tiers (apex y, hem y, half-width at the hem), drawn bottom-up so each tier's
-     scalloped hem lies over the one below. Everything is inked with the same stroke as the home covers. */
-  const CX = 200;
-  const TIERS = [
-    [36, 138, 72],
-    [82, 222, 114],
-    [146, 312, 150],
-    [222, 398, 182]
-  ];
-
-  const f1 = (n) => Math.round(n * 10) / 10;
-
-  // Half-width of the foliage at height y (widest tier covering that height)
-  function halfWidth(y) {
-    let w = 0;
-    for (const [top, hem, hw] of TIERS) {
-      if (y >= top && y <= hem) w = Math.max(w, (hw * (y - top)) / (hem - top));
-    }
-    return w;
-  }
-
-  // A small, stable pseudo-random number in [0, 1) for a string
-  function hash01(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
-    return ((h >>> 0) % 1000) / 1000;
-  }
-
-  // Ornament slots inside the foliage, in a fixed shuffled order so new notes spread over the tree
-  const SLOTS = (function () {
-    const pts = [];
-    let row = 0;
-    for (let y = 104; y <= 384; y += 28, row++) {
-      const hw = halfWidth(y) - 20;
-      if (hw <= 0) continue;
-      const off = row % 2 ? 16 : 0;
-      for (let x = CX - Math.floor((hw + off) / 32) * 32 + off; x <= CX + hw; x += 32) {
-        if (Math.abs(x - CX) <= hw) pts.push([x, y]);
-      }
-    }
-    let seed = 20261225;
-    const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-    for (let i = pts.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [pts[i], pts[j]] = [pts[j], pts[i]];
-    }
-    return pts.slice(0, 60);
-  })();
-
-  function tierPath([top, hem, hw]) {
-    const n = Math.max(3, Math.round((2 * hw) / 34));
-    const step = (2 * hw) / n;
-    // sides bow inwards a little, like branches drooping under their own weight
-    let d = `M${CX} ${top} C${f1(CX + hw * 0.28)} ${f1(top + (hem - top) * 0.42)} ${f1(CX + hw * 0.72)} ${f1(hem - (hem - top) * 0.22)} ${f1(CX + hw + 6)} ${f1(hem + 3)}`;
-    for (let i = 0; i < n; i++) {
-      const x0 = CX + hw - i * step + (i === 0 ? 6 : 0);
-      const x1 = CX + hw - (i + 1) * step - (i === n - 1 ? 6 : 0);
-      const dip = i === 0 || i === n - 1 ? 7 : 10;
-      d += ` Q${f1((x0 + x1) / 2)} ${f1(hem + dip + 4)} ${f1(x1)} ${f1(hem + (i === n - 1 ? 3 : 0))}`;
-    }
-    d += ` C${f1(CX - hw * 0.72)} ${f1(hem - (hem - top) * 0.22)} ${f1(CX - hw * 0.28)} ${f1(top + (hem - top) * 0.42)} ${CX} ${top} Z`;
-    // needle ticks just above each scallop
-    let ticks = "";
-    for (let i = 0; i < n; i++) {
-      const mx = CX + hw - (i + 0.5) * step;
-      ticks += ` M${f1(mx - 5)} ${f1(hem - 3)} q5 4 10 0`;
-    }
-    return { body: d, ticks };
-  }
-
-  // Points along a quadratic curve, for the string of lights
-  function quadPoints(p0, c, p1, count) {
-    const out = [];
-    for (let i = 1; i < count; i++) {
-      const u = i / count;
-      const x = (1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * c[0] + u * u * p1[0];
-      const y = (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * c[1] + u * u * p1[1];
-      out.push([f1(x), f1(y)]);
-    }
-    return out;
-  }
-
-  const SCENERY = (function () {
-    const tiers = TIERS.slice().reverse().map((tier, i) => {
-      const { body, ticks } = tierPath(tier);
-      return `<path class="tree-tier tier-${TIERS.length - 1 - i}" d="${body}"/><path class="tree-ticks" d="${ticks}"/>`;
-    }).join("");
-
-    // Lights: one sagging string across each of the lower three tiers
-    const LIGHT_COLORS = ["gold", "red", "cream", "blue"];
-    let lights = "";
-    let k = 0;
-    [[1, 0.42, 0.78], [2, 0.38, 0.8], [3, 0.4, 0.82]].forEach(([ti, a, b]) => {
-      const [top, hem, hw] = TIERS[ti];
-      const yA = top + (hem - top) * a;
-      const yB = top + (hem - top) * b;
-      const p0 = [CX - halfWidth(yA) + 8, yA];
-      const p1 = [CX + halfWidth(yB) - 8, yB];
-      const c = [CX - hw * 0.05, Math.max(yA, yB) + 26];
-      lights += `<path class="tree-wire" d="M${f1(p0[0])} ${f1(p0[1])} Q${f1(c[0])} ${f1(c[1])} ${f1(p1[0])} ${f1(p1[1])}"/>`;
-      quadPoints(p0, c, p1, 9).forEach(([x, y]) => {
-        lights += `<circle class="tree-light light-${LIGHT_COLORS[k % 4]}" cx="${x}" cy="${y}" r="3.4" style="animation-delay:${(k * 0.37) % 2.6}s"/>`;
-        k++;
-      });
-    });
-
-    const sparkle = (x, y, r) => `<path class="tree-sparkle" d="M${x} ${y - r} L${x} ${y + r} M${x - r} ${y} L${x + r} ${y} M${f1(x - r * 0.55)} ${f1(y - r * 0.55)} L${f1(x + r * 0.55)} ${f1(y + r * 0.55)} M${f1(x - r * 0.55)} ${f1(y + r * 0.55)} L${f1(x + r * 0.55)} ${f1(y - r * 0.55)}"/>`;
-
-    return `
-      <g class="tree-sparkles">${sparkle(66, 92, 6)}${sparkle(338, 70, 5)}${sparkle(352, 196, 4)}${sparkle(44, 236, 4)}${sparkle(312, 128, 3)}</g>
-      <line class="tree-ground" x1="24" y1="446" x2="376" y2="446"/>
-      <rect class="tree-trunk" x="186" y="396" width="28" height="18"/>
-      <g class="tree-pot">
-        <path class="pot-body" d="M168 420 L232 420 L225 446 L175 446 Z"/>
-        <rect class="pot-rim" x="162" y="408" width="76" height="13" rx="2"/>
-      </g>
-      <g class="tree-gift gift-a">
-        <rect x="58" y="406" width="54" height="40" rx="2"/><rect class="gift-lid" x="54" y="398" width="62" height="12" rx="2"/>
-        <path class="gift-ribbon" d="M85 398 V446"/><path class="gift-bow" d="M85 398 C74 384 66 394 85 398 C104 394 96 384 85 398 Z"/>
-      </g>
-      <g class="tree-gift gift-b">
-        <rect x="112" y="424" width="34" height="22" rx="2"/><path class="gift-ribbon" d="M112 434 H146 M129 424 V446"/>
-      </g>
-      <g class="tree-gift gift-c">
-        <rect x="282" y="414" width="48" height="32" rx="2"/><rect class="gift-lid" x="278" y="407" width="56" height="10" rx="2"/>
-        <path class="gift-ribbon" d="M306 407 V446"/><path class="gift-bow" d="M306 407 C297 395 290 403 306 407 C322 403 315 395 306 407 Z"/>
-      </g>
-      ${tiers}
-      <g class="tree-lights">${lights}</g>
-      <g class="tree-top">
-        <path class="star-rays" d="M200 4 V-2 M222 16 L228 12 M178 16 L172 12 M226 38 L232 40 M174 38 L168 40"/>
-        <path class="tree-star" d="M200 9 L206.2 22.4 L220.8 24 L210 34 L213 48.4 L200 41.2 L187 48.4 L190 34 L179.2 24 L193.8 22.4 Z"/>
-      </g>`;
-  })();
+  const ART = () => window.OpenPHTreeArt;
+  const SLOT_COUNT = 60;
 
   function noteLabel(n) {
     return `${n.text} — ${author(n)}`;
-  }
-
-  function ornamentHTML(n, x, y) {
-    const c = COLORS.some((k) => k.id === n.color) ? n.color : "red";
-    const h = hash01(n.id);
-    const r = f1(9.5 + h * 2);           // a little size variety
-    const drop = Math.round(8 + h * 8);   // hook length: some hang lower than others
-    const by = y + drop - 8;              // ball centre
-    const striped = h > 0.62;
-    const own = mine.has(n.id);
-    return `
-      <g class="orn orn-${c}${own ? " is-mine" : ""}${n.id === activeId ? " is-active" : ""}" data-note="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(noteLabel(n))}" style="transform-origin:${x}px ${y - 10}px">
-        <path class="orn-string" d="M${x} ${y - 10} V${f1(by - r - 3)}"/>
-        <rect class="orn-cap" x="${f1(x - 3.5)}" y="${f1(by - r - 4)}" width="7" height="5" rx="1"/>
-        ${own ? `<circle class="orn-ring" cx="${x}" cy="${by}" r="${f1(r + 4.5)}"/>` : ""}
-        <circle class="orn-ball" cx="${x}" cy="${by}" r="${r}"/>
-        ${striped ? `<path class="orn-band" d="M${f1(x - r + 1)} ${f1(by + 1)} Q${x} ${f1(by + 5)} ${f1(x + r - 1)} ${f1(by + 1)}"/>` : ""}
-        <path class="orn-shine" d="M${f1(x - r * 0.55)} ${f1(by - r * 0.1)} A${f1(r * 0.6)} ${f1(r * 0.6)} 0 0 1 ${f1(x - r * 0.05)} ${f1(by - r * 0.62)}"/>
-      </g>`;
   }
 
   function renderTree() {
     const svg = $("tree-art");
     if (!svg) return;
     // Oldest of the shown notes takes the first slot, so a new note adds a ball without moving the others
-    const shown = visible().slice(0, SLOTS.length).reverse();
-    svg.innerHTML = SCENERY + `<g class="tree-ornaments">${shown.map((n, i) => ornamentHTML(n, SLOTS[i][0], SLOTS[i][1])).join("")}</g>`;
+    const { scenery, slots, ornament } = ART();
+    const shown = visible().slice(0, slots.length).reverse();
+    svg.innerHTML = scenery + `<g class="tree-ornaments">${shown.map((n, i) => ornament({
+      id: n.id, color: n.color, x: slots[i][0], y: slots[i][1], label: noteLabel(n), mine: mine.has(n.id), active: n.id === activeId
+    })).join("")}</g>`;
   }
 
   /* ---------- Popover ---------- */
@@ -265,7 +116,7 @@
     if (state === "loading") noteEl.textContent = t("正在把树搬出来…", "Bringing the tree out…");
     else if (state === "error") noteEl.textContent = t("暂时连不上服务器，稍后再来看看。", "Can't reach the server right now. Check back later.");
     else if (!open) noteEl.textContent = t("今年的留言已经结束，树会一直留在这里。", "This year's notes are closed. The tree stays up for you to read.");
-    else if (count > SLOTS.length) noteEl.textContent = t(`树上挂着最新的 ${SLOTS.length} 句，全部留言在下面。`, `The tree shows the newest ${SLOTS.length}; every note is listed below.`);
+    else if (count > SLOT_COUNT) noteEl.textContent = t(`树上挂着最新的 ${SLOT_COUNT} 句，全部留言在下面。`, `The tree shows the newest ${SLOT_COUNT}; every note is listed below.`);
     else noteEl.textContent = t("登录后就能挂，每人每天 3 句，开放到 1 月 1 日。", "Sign in to hang one. Up to 3 a day, open until 1 January.");
 
     const list = $("tree-list");
@@ -275,7 +126,7 @@
       list.innerHTML = `<li class="tree-empty">${open ? t("树上还空着，挂第一句吧。", "The tree is bare. Hang the first note.") : t("今年没有人留言。", "Nobody left a note this year.")}</li>`;
       return;
     }
-    const onTree = new Set(visible().slice(0, SLOTS.length).map((n) => n.id));
+    const onTree = new Set(visible().slice(0, SLOT_COUNT).map((n) => n.id));
     list.innerHTML = rows.map((n) => {
       const removed = n.status === "removed";
       const acts = actionsHTML(n);
@@ -291,9 +142,46 @@
     }).join("");
   }
 
+  /* ---------- Moderators: notes reported on personal trees ---------- */
+  let reported = [];
+  function renderReported() {
+    const box = $("tree-reported");
+    if (!box) return;
+    const rows = isMod() ? reported : [];
+    if (!rows.length) { box.innerHTML = ""; return; }
+    box.innerHTML = `
+      <h2 class="tree-list-title">${t("个人树上被举报的留言（只有审核员能看到）", "Reported on personal trees (moderators only)")}</h2>
+      <ol class="tree-list">${rows.map((r) => `
+        <li class="tree-item${r.status === "removed" ? " is-removed" : ""}">
+          <span class="tree-dot orn-${esc(r.color)}" aria-hidden="true"></span>
+          <div class="tree-item-main">
+            <p class="tree-item-text">${esc(r.text)}</p>
+            <div class="tree-pop-meta"><span>${esc(r.from_name || t("匿名", "Anonymous"))}</span><span>${esc(day(r.created))}</span>${r.status === "removed" ? `<span class="tree-removed">${t("已撤下", "Removed")}</span>` : ""}</div>
+          </div>
+          <div class="tree-item-actions">${r.status === "removed"
+            ? `<button type="button" class="text-btn" data-mod-letter="${esc(r.id)}" data-to="visible">${t("恢复", "Restore")}</button>`
+            : `<button type="button" class="text-btn danger" data-mod-letter="${esc(r.id)}" data-to="removed">${t("撤下", "Remove")}</button>`}</div>
+        </li>`).join("")}</ol>`;
+  }
+  async function loadReported() {
+    if (!isMod()) { reported = []; renderReported(); return; }
+    try { reported = await api().reportedLetters(); } catch { reported = []; }
+    renderReported();
+  }
+  async function moderateLetter(id, to) {
+    try {
+      await api().moderateLetter(id, to);
+      window.OpenPH.showToast(to === "removed" ? t("已撤下", "Removed") : t("已恢复", "Restored"));
+      loadReported();
+    } catch (err) {
+      window.OpenPH.showToast(api().friendlyError(err));
+    }
+  }
+
   function renderAll() {
     renderTree();
     renderSide();
+    renderReported();
     if (activeId && visible().some((n) => n.id === activeId)) showPop(activeId);
     else hidePop();
   }
@@ -309,6 +197,7 @@
       mine = new Set(me.ids);
       open = me.open;
       state = "ready";
+      loadReported();
     } catch {
       if (token !== loadToken) return;
       state = "error";
@@ -408,6 +297,11 @@
     const modal = $("tree-modal");
     modal.addEventListener("click", (e) => {
       if (e.target === modal || e.target.closest("[data-close-tree]")) window.OpenPH.closeModal("tree-modal");
+    });
+
+    $("tree-reported").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mod-letter]");
+      if (b) moderateLetter(b.dataset.modLetter, b.dataset.to);
     });
 
     const pick = (id) => (activeId === id ? hidePop() : showPop(id));

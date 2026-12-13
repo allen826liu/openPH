@@ -6,6 +6,7 @@
 | 库 | 版本 | 来源 | 许可 |
 | :-- | :-- | :-- | :-- |
 | KaTeX | 0.16.11 | `npm pack katex@0.16.11`（sha512 与 npm registry 的 dist.integrity 一致） | MIT，见 `katex@0.16.11/LICENSE` |
+| qrcode-generator | 1.4.4 | `npm pack qrcode-generator@1.4.4`（sha512 与 npm registry 的 dist.integrity 一致） | MIT（许可写在 `qrcode.js` 文件头）。个人圣诞树页面在浏览器里生成分享二维码，不请求外部服务 |
 | Marked | 12.0.2 | `npm pack marked@12.0.2`（同上） | MIT，见 `marked@12.0.2/LICENSE.md` |
 
 `katex.inline.min.css` 由 npm 包里的 `dist/katex.min.css` 生成：每个 `@font-face` 的 `src` 换成同一包里 `dist/fonts/*.woff2` 的 data: URI（只留 woff2），
