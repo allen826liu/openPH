@@ -835,7 +835,7 @@ window.OPENPH_STUDY = {
       id: "chem-u1",
       course: "ap-chem",
       unit: 1,
-      title: { zh: "AP Chemistry · Unit 1 原子结构与性质", en: "AP Chemistry · Unit 1 Exploring One-Variable Data" },
+      title: { zh: "AP Chemistry · Unit 1 原子结构与性质", en: "AP Chemistry · Unit 1 Atomic Structure and Properties" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "已知各同位素质量与相对丰度，如何计算平均原子质量？", en: "How is average atomic mass calculated from isotopic masses and abundances?" }, a: "Average atomic mass = Σ(isotope mass × fractional abundance)" },
@@ -856,7 +856,7 @@ window.OPENPH_STUDY = {
       id: "chem-u2",
       course: "ap-chem",
       unit: 2,
-      title: { zh: "AP Chemistry · Unit 2 化合物结构与性质", en: "AP Chemistry · Unit 2 Exploring Two-Variable Data" },
+      title: { zh: "AP Chemistry · Unit 2 化合物结构与性质", en: "AP Chemistry · Unit 2 Compound Structure and Properties" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "原子的形式电荷（formal charge）如何计算？", en: "How is the formal charge of an atom in a Lewis structure calculated?" }, a: "FC = valence e⁻ − nonbonding e⁻ − (bonding e⁻ / 2)" },
@@ -876,7 +876,7 @@ window.OPENPH_STUDY = {
       id: "chem-u3",
       course: "ap-chem",
       unit: 3,
-      title: { zh: "AP Chemistry · Unit 3 物质与混合物的性质", en: "AP Chemistry · Unit 3 Collecting Data" },
+      title: { zh: "AP Chemistry · Unit 3 物质与混合物的性质", en: "AP Chemistry · Unit 3 Properties of Substances and Mixtures" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "摩尔浓度（molarity）的定义公式是什么？", en: "What is the formula for molarity?" }, a: "M = n / V (mol/L)" },
@@ -894,7 +894,7 @@ window.OPENPH_STUDY = {
       id: "chem-u4",
       course: "ap-chem",
       unit: 4,
-      title: { zh: "AP Chemistry · Unit 4 化学反应", en: "AP Chemistry · Unit 4 Probability, Random Variables, and Probability Distributions" },
+      title: { zh: "AP Chemistry · Unit 4 化学反应", en: "AP Chemistry · Unit 4 Chemical Reactions" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "写净离子方程式（net ionic equation）时，哪些物质才能拆成离子？", en: "Which species should be split into ions when writing a net ionic equation?" }, a: { zh: "仅同时满足可溶（aq）且强电解质（可溶离子化合物或强酸）的物质才拆；固体、液体、气体、弱酸、弱碱一律不拆。", en: "Only substances that are both aqueous (aq) and strong electrolytes (soluble ionic compounds or strong acids); leave solids, liquids, gases, weak acids, and weak bases intact." } },
@@ -915,7 +915,7 @@ window.OPENPH_STUDY = {
       id: "chem-u6",
       course: "ap-chem",
       unit: 6,
-      title: { zh: "AP Chemistry · Unit 6 热化学", en: "AP Chemistry · Unit 6 Inference for Categorical Data: Proportions" },
+      title: { zh: "AP Chemistry · Unit 6 热化学", en: "AP Chemistry · Unit 6 Thermochemistry" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "用标准生成焓（ΔH°f）计算标准反应焓变的公式是什么？", en: "What is the formula for ΔH°rxn using standard enthalpies of formation?" }, a: "ΔH°rxn = Σ n·ΔH°f(products) − Σ m·ΔH°f(reactants)" },
@@ -936,7 +936,7 @@ window.OPENPH_STUDY = {
       id: "chem-u7",
       course: "ap-chem",
       unit: 7,
-      title: { zh: "AP Chemistry · Unit 7 化学平衡", en: "AP Chemistry · Unit 7 Inference for Quantitative Data: Means" },
+      title: { zh: "AP Chemistry · Unit 7 化学平衡", en: "AP Chemistry · Unit 7 Equilibrium" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "可逆反应 aA(g) + bB(g) ⇌ cC(g) + dD(g) 的 Kc 与 Kp 表达式是什么？哪些物态不写入？", en: "What are the Kc and Kp expressions for aA(g) + bB(g) ⇌ cC(g) + dD(g), and which phases are excluded?" }, a: "Kc = ([C]ᶜ·[D]ᵈ)/([A]ᵃ·[B]ᵇ); Kp = ((P_C)ᶜ·(P_D)ᵈ)/((P_A)ᵃ·(P_B)ᵇ); omit (s) and (l)" },
@@ -957,7 +957,7 @@ window.OPENPH_STUDY = {
       id: "chem-u8",
       course: "ap-chem",
       unit: 8,
-      title: { zh: "AP Chemistry · Unit 8 酸和碱", en: "AP Chemistry · Unit 8 Inference for Categorical Data: Chi-Square" },
+      title: { zh: "AP Chemistry · Unit 8 酸和碱", en: "AP Chemistry · Unit 8 Acids and Bases" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "AP 化学常见的强酸（strong acids）和可溶强碱（strong bases）分别有哪些？", en: "What are the standard strong acids and soluble strong bases in AP Chemistry?" }, a: { zh: "强酸：HCl、HBr、HI、HNO₃、H₂SO₄（仅第一步）、HClO₄、HClO₃（校内列表还含 Br/I 同类含氧酸）；强碱：第 1 主族氢氧化物及 Ca(OH)₂、Sr(OH)₂、Ba(OH)₂。", en: "Strong acids: HCl, HBr, HI, HNO₃, H₂SO₄ (first proton only), HClO₄, HClO₃ (plus Br/I analogs in school list); strong bases: Group 1 hydroxides plus Ca(OH)₂, Sr(OH)₂, Ba(OH)₂." } },
@@ -976,7 +976,7 @@ window.OPENPH_STUDY = {
       id: "chem-u9",
       course: "ap-chem",
       unit: 9,
-      title: { zh: "AP Chemistry · Unit 9 热力学与电化学", en: "AP Chemistry · Unit 9 Inference for Quantitative Data: Slopes" },
+      title: { zh: "AP Chemistry · Unit 9 热力学与电化学", en: "AP Chemistry · Unit 9 Thermodynamics and Electrochemistry" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "标准电池电动势 E°cell 的计算公式是什么？半反应倍乘时电势是否翻倍？", en: "What is the formula for E°cell, and does scaling a half-reaction scale E°?" }, a: { zh: "E°cell = E°cathode − E°anode（均查标准还原电势）；电势是强度量，绝不乘配平系数。", en: "E°cell = E°cathode − E°anode (using standard reduction potentials); E° is intensive and is never multiplied by stoichiometric coefficients." } },
@@ -997,7 +997,7 @@ window.OPENPH_STUDY = {
       id: "calcbc-u1",
       course: "ap-calc-bc",
       unit: 1,
-      title: { zh: "AP Calc BC · Unit 1 极限与连续", en: "AP Calc BC · Unit 1 Exploring One-Variable Data" },
+      title: { zh: "AP Calc BC · Unit 1 极限与连续", en: "AP Calc BC · Unit 1 Limits and Continuity" },
       source: { zh: "自测题和易错点整理自 PH 课件提醒，仅供参考", en: "Questions and traps compiled from reminders in PH slides; for reference only" },
       items: [
         { q: { zh: "双侧极限 lim[x→c] f(x) = L 存在的充要条件是什么？", en: "What is the necessary and sufficient condition for lim[x→c] f(x) = L to exist?" }, a: "lim[x→c⁻] f(x) = L and lim[x→c⁺] f(x) = L" },
@@ -1018,7 +1018,7 @@ window.OPENPH_STUDY = {
       id: "calcbc-u2",
       course: "ap-calc-bc",
       unit: 2,
-      title: { zh: "AP Calc BC · Unit 2 导数：定义与基本性质", en: "AP Calc BC · Unit 2 Exploring Two-Variable Data" },
+      title: { zh: "AP Calc BC · Unit 2 导数：定义与基本性质", en: "AP Calc BC · Unit 2 Differentiation: Definition and Fundamental Properties" },
       source: { zh: "自测题和易错点整理自 PH 课件提醒，仅供参考", en: "Questions and traps compiled from reminders in PH slides; for reference only" },
       items: [
         { q: { zh: "写出导数在定点 x = a 处的两种标准极限定义。", en: "Write both standard limit definitions of the derivative at x = a." }, a: "f′(a) = lim[h→0] (f(a+h) − f(a))/h = lim[x→a] (f(x) − f(a))/(x − a)" },
@@ -1038,7 +1038,7 @@ window.OPENPH_STUDY = {
       id: "calcbc-u3",
       course: "ap-calc-bc",
       unit: 3,
-      title: { zh: "AP Calc BC · Unit 3 导数：复合、隐函数与反函数", en: "AP Calc BC · Unit 3 Collecting Data" },
+      title: { zh: "AP Calc BC · Unit 3 导数：复合、隐函数与反函数", en: "AP Calc BC · Unit 3 Differentiation: Composite, Implicit, and Inverse Functions" },
       source: { zh: "自测题和易错点整理自 PH 课件提醒，仅供参考", en: "Questions and traps compiled from reminders in PH slides; for reference only" },
       items: [
         { q: { zh: "写出 Chain Rule 的两种等价记法（Leibniz 记法与撇号记法）。", en: "Write the Chain Rule in both Leibniz notation and prime notation." }, a: "dy/dx = (dy/du)·(du/dx); d/dx[f(g(x))] = f′(g(x))·g′(x)" },
@@ -1058,7 +1058,7 @@ window.OPENPH_STUDY = {
       id: "calcbc-u4",
       course: "ap-calc-bc",
       unit: 4,
-      title: { zh: "AP Calc BC · Unit 4 导数的情境应用", en: "AP Calc BC · Unit 4 Probability, Random Variables, and Probability Distributions" },
+      title: { zh: "AP Calc BC · Unit 4 导数的情境应用", en: "AP Calc BC · Unit 4 Contextual Applications of Differentiation" },
       source: { zh: "自测题和易错点整理自 PH 课件提醒，仅供参考", en: "Questions and traps compiled from reminders in PH slides; for reference only" },
       items: [
         { q: { zh: "如何根据 v(t) 和 a(t) 判断质点是在加速（speeding up）还是减速（slowing down）？", en: "How do v(t) and a(t) determine whether a particle is speeding up or slowing down?" }, a: { zh: "v(t) 与 a(t) 同号时加速（speed increasing）；v(t) 与 a(t) 异号时减速（speed decreasing）。", en: "Speed increases when v(t) and a(t) have the same sign; speed decreases when v(t) and a(t) have opposite signs." } },
@@ -1078,7 +1078,7 @@ window.OPENPH_STUDY = {
       id: "calcbc-u5",
       course: "ap-calc-bc",
       unit: 5,
-      title: { zh: "AP Calc BC · Unit 5 导数的分析应用", en: "AP Calc BC · Unit 5 Kinetics" },
+      title: { zh: "AP Calc BC · Unit 5 导数的分析应用", en: "AP Calc BC · Unit 5 Analytical Applications of Differentiation" },
       source: { zh: "自测题和易错点整理自 PH 课件提醒，仅供参考", en: "Questions and traps compiled from reminders in PH slides; for reference only" },
       items: [
         { q: { zh: "写出 Mean Value Theorem (MVT) 的全部使用条件与结论。", en: "State all hypotheses and the conclusion of the Mean Value Theorem (MVT)." }, a: { zh: "条件：f 在闭区间 [a, b] 上连续，且在开区间 (a, b) 上可导；结论：至少存在 c ∈ (a, b) 使得 f′(c) = (f(b) − f(a))/(b − a)。", en: "Hypotheses: f is continuous on [a, b] and differentiable on (a, b). Conclusion: there exists c in (a, b) such that f′(c) = (f(b) − f(a))/(b − a)." } },
@@ -1098,7 +1098,7 @@ window.OPENPH_STUDY = {
       id: "calcbc-u6",
       course: "ap-calc-bc",
       unit: 6,
-      title: { zh: "AP Calc BC · Unit 6 积分与变化量的累积", en: "AP Calc BC · Unit 6 Inference for Categorical Data: Proportions" },
+      title: { zh: "AP Calc BC · Unit 6 积分与变化量的累积", en: "AP Calc BC · Unit 6 Integration and Accumulation of Change" },
       source: { zh: "自测题和易错点整理自 PH 课件提醒，仅供参考", en: "Questions and traps compiled from reminders in PH slides; for reference only" },
       items: [
         { q: { zh: "如何把右端点等宽黎曼和极限 lim[n→∞] Σ[k=1→n] f(a + k(b−a)/n)·((b−a)/n) 改写成定积分？", en: "How does the uniform right-endpoint Riemann sum limit lim[n→∞] Σ[k=1→n] f(a + k(b−a)/n)·((b−a)/n) convert to a definite integral?" }, a: "lim[n→∞] Σ[k=1→n] f(a + k(b−a)/n)·((b−a)/n) = ∫[a→b] f(x) dx" },
