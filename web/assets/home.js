@@ -83,6 +83,39 @@
     <path class="mini-star" d="M30 -2.5 L31.9 1.6 L36.4 2.1 L33 5.1 L34 9.6 L30 7.3 L26 9.6 L27 5.1 L23.6 2.1 L28.1 1.6 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
   </svg>`;
 
+  // Postage stamp with a perforated (scalloped) edge, built once
+  const STAMP = (function () {
+    const w = 52, h = 62, r = 2.3, step = 6.5;
+    const edge = (x0, y0, x1, y1) => {
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const n = Math.round(len / step);
+      const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+      let d = "";
+      for (let i = 1; i < n; i++) {
+        const cx = x0 + (x1 - x0) * i / n, cy = y0 + (y1 - y0) * i / n;
+        d += `L${(cx - ux * r).toFixed(2)} ${(cy - uy * r).toFixed(2)} A${r} ${r} 0 0 0 ${(cx + ux * r).toFixed(2)} ${(cy + uy * r).toFixed(2)} `;
+      }
+      return d + `L${x1} ${y1} `;
+    };
+    const d = "M0 0 " + edge(0, 0, w, 0) + edge(w, 0, w, h) + edge(w, h, 0, h) + edge(0, h, 0, 0) + "Z";
+    return `<svg class="season-stamp" viewBox="-1 -1 ${w + 2} ${h + 2}" aria-hidden="true">
+      <path d="${d}" class="stamp-paper"/>
+      <rect x="5" y="5" width="${w - 10}" height="${h - 10}" class="stamp-field"/>
+      <path d="M26 15 L36 33 H16 Z" class="stamp-tree"/>
+      <path d="M26 24 L39 43 H13 Z" class="stamp-tree"/>
+      <rect x="23.5" y="43" width="5" height="4" class="stamp-trunk"/>
+      <path d="M26 9.5 L27.3 12.3 L30.3 12.6 L28 14.6 L28.7 17.6 L26 16 L23.3 17.6 L24 14.6 L21.7 12.6 L24.7 12.3 Z" class="stamp-star"/>
+      <circle cx="22" cy="30" r="1.6" class="stamp-ball b1"/><circle cx="30" cy="37" r="1.6" class="stamp-ball b2"/><circle cx="27.5" cy="26" r="1.3" class="stamp-ball b3"/>
+      <text x="26" y="${h - 8}" class="stamp-text">OpenPH</text>
+    </svg>`;
+  })();
+
+  const POSTMARK = `<svg class="season-postmark" viewBox="0 0 96 56" aria-hidden="true">
+      <path d="M0 18 q6 -4 12 0 t12 0 t12 0 M0 28 q6 -4 12 0 t12 0 t12 0 M0 38 q6 -4 12 0 t12 0 t12 0"/>
+      <circle cx="68" cy="28" r="22"/><circle cx="68" cy="28" r="17.5"/>
+      <text x="68" y="25.5">PH</text><text x="68" y="35" class="pm-date">12 · 25</text>
+    </svg>`;
+
   function renderSeason() {
     const s = season();
     const title = document.querySelector(".home-title-en");
@@ -94,15 +127,20 @@
     const t = window.OpenPH.t;
     if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="mytree.html">${MINI_TREE}</a>`);
     title.querySelector(".home-tree").setAttribute("aria-label", t("种一棵自己的圣诞树", "Plant your own Christmas tree"));
+    const xmas = s === "xmas";
     const html = `
-      <p class="season-hi">${s === "xmas" ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
-      <div class="season-actions">
-        <a class="season-plant" href="mytree.html">${t("种一棵自己的树", "Plant your own tree")}<span aria-hidden="true">→</span></a>
-        <a class="season-public" href="tree.html">${t("去大家的树上挂一句", "Hang a note on everyone's tree")}</a>
-      </div>
-      <p class="season-sub">${s === "xmas"
-        ? t("朋友扫码给你留言，不用登录，12 月 25 日拆开", "Friends scan to leave you notes, no sign-in. Opens on 25 December")
-        : t("朋友扫码给你留言，不用登录，开放到 1 月 1 日", "Friends scan to leave you notes, no sign-in. Open until 1 January")}</p>`;
+      <div class="season-paper">
+        ${STAMP}${POSTMARK}
+        <p class="season-hi">${xmas ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
+        <p class="season-to">${xmas ? "Merry Christmas" : "Happy New Year"} <span>·</span> ${t("寄给你和你的朋友们", "to you and your friends")}</p>
+        <div class="season-actions">
+          <a class="season-plant" href="mytree.html">${t("种一棵自己的树", "Plant your own tree")}<span aria-hidden="true">→</span></a>
+          <a class="season-public" href="tree.html">${t("去大家的树上挂一句", "Hang a note on everyone's tree")}</a>
+        </div>
+        <p class="season-sub">${xmas
+          ? t("朋友扫码给你留言，不用登录，12 月 25 日拆开", "Friends scan to leave you notes, no sign-in. Opens on 25 December")
+          : t("朋友扫码给你留言，不用登录，开放到 1 月 1 日", "Friends scan to leave you notes, no sign-in. Open until 1 January")}</p>
+      </div>`;
     if (card) card.innerHTML = html;
     else side.insertAdjacentHTML("afterbegin", `<div class="season-card">${html}</div>`);
   }
