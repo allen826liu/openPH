@@ -203,6 +203,7 @@
           ? window.OpenPHMarkdown.render(text)
           : `<pre class="viewer-md-raw">${esc(text)}</pre>`;
         host.scrollTop = 0;
+        if (window.OpenPHMarkdown && window.OpenPHMarkdown.typeset) window.OpenPHMarkdown.typeset(host);
       })
       .catch(() => {
         if (myToken !== token || !host.isConnected) return;
