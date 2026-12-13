@@ -76,31 +76,77 @@
     <path d="M30 14 C34 24 41 34 50 44 Q45 49 40 45 Q35 49 30 45 Q25 49 20 45 Q15 49 10 44 C19 34 26 24 30 14 Z" fill="var(--xm-g2)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M30 4 C33 12 37 19 42 26 Q38 30 34 27 Q30 30 26 27 Q22 30 18 26 C23 19 27 12 30 4 Z" fill="var(--xm-g0)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M14 52 Q30 60 47 50" fill="none" stroke="var(--xm-ink)" stroke-width="0.9" opacity="0.55"/>
-    <g stroke="var(--xm-ink)" stroke-width="1"><circle cx="20" cy="55" r="2.2" fill="var(--xm-gold)"/><circle cx="30" cy="57.5" r="2.2" fill="var(--xm-red)"/><circle cx="40" cy="54.5" r="2.2" fill="var(--xm-cream)"/></g>
+    <path d="M18 33 Q30 39 42 31" fill="none" stroke="var(--xm-ink)" stroke-width="0.9" opacity="0.55"/>
+    <g stroke="var(--xm-ink)" stroke-width="1"><circle class="mini-light" cx="20" cy="55" r="2.2" fill="var(--xm-gold)"/><circle class="mini-light" cx="30" cy="57.5" r="2.2" fill="var(--xm-red)"/><circle class="mini-light" cx="40" cy="54.5" r="2.2" fill="var(--xm-cream)"/><circle class="mini-light" cx="24" cy="35.6" r="1.9" fill="var(--xm-cream)"/><circle class="mini-light" cx="35" cy="35.4" r="1.9" fill="var(--xm-gold)"/></g>
     <g stroke="var(--xm-ink)" stroke-width="1.2"><circle cx="24" cy="36" r="3" fill="var(--xm-red)"/><circle cx="37" cy="40" r="3" fill="var(--xm-blue)"/><circle cx="31" cy="21" r="2.6" fill="var(--xm-gold)"/></g>
-    <path d="M30 -2.5 L31.9 1.6 L36.4 2.1 L33 5.1 L34 9.6 L30 7.3 L26 9.6 L27 5.1 L23.6 2.1 L28.1 1.6 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
+    <g class="mini-rays" stroke="var(--xm-gold)" stroke-width="1.4" stroke-linecap="round"><path d="M30 -9 V-6.5"/><path d="M39.5 -4 L37.6 -2.6"/><path d="M20.5 -4 L22.4 -2.6"/><path d="M41.5 5 H39"/><path d="M18.5 5 H21"/></g>
+    <path class="mini-star" d="M30 -2.5 L31.9 1.6 L36.4 2.1 L33 5.1 L34 9.6 L30 7.3 L26 9.6 L27 5.1 L23.6 2.1 L28.1 1.6 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
   </svg>`;
+
+  // Postage stamp with a perforated (scalloped) edge, built once
+  const STAMP = (function () {
+    const w = 52, h = 62, r = 2.3, step = 6.5;
+    const edge = (x0, y0, x1, y1) => {
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const n = Math.round(len / step);
+      const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+      let d = "";
+      for (let i = 1; i < n; i++) {
+        const cx = x0 + (x1 - x0) * i / n, cy = y0 + (y1 - y0) * i / n;
+        d += `L${(cx - ux * r).toFixed(2)} ${(cy - uy * r).toFixed(2)} A${r} ${r} 0 0 0 ${(cx + ux * r).toFixed(2)} ${(cy + uy * r).toFixed(2)} `;
+      }
+      return d + `L${x1} ${y1} `;
+    };
+    const d = "M0 0 " + edge(0, 0, w, 0) + edge(w, 0, w, h) + edge(w, h, 0, h) + edge(0, h, 0, 0) + "Z";
+    return `<svg class="season-stamp" viewBox="-1 -1 ${w + 2} ${h + 2}" aria-hidden="true">
+      <path d="${d}" class="stamp-paper"/>
+      <rect x="5" y="5" width="${w - 10}" height="${h - 10}" class="stamp-field"/>
+      <path d="M26 15 L36 33 H16 Z" class="stamp-tree"/>
+      <path d="M26 24 L39 43 H13 Z" class="stamp-tree"/>
+      <rect x="23.5" y="43" width="5" height="4" class="stamp-trunk"/>
+      <path d="M26 9.5 L27.3 12.3 L30.3 12.6 L28 14.6 L28.7 17.6 L26 16 L23.3 17.6 L24 14.6 L21.7 12.6 L24.7 12.3 Z" class="stamp-star"/>
+      <circle cx="22" cy="30" r="1.6" class="stamp-ball b1"/><circle cx="30" cy="37" r="1.6" class="stamp-ball b2"/><circle cx="27.5" cy="26" r="1.3" class="stamp-ball b3"/>
+      <text x="26" y="${h - 8}" class="stamp-text">OpenPH</text>
+    </svg>`;
+  })();
+
+  const POSTMARK = `<svg class="season-postmark" viewBox="0 0 96 56" aria-hidden="true">
+      <path d="M0 18 q6 -4 12 0 t12 0 t12 0 M0 28 q6 -4 12 0 t12 0 t12 0 M0 38 q6 -4 12 0 t12 0 t12 0"/>
+      <circle cx="68" cy="28" r="22"/><circle cx="68" cy="28" r="17.5"/>
+      <text x="68" y="25.5">PH</text><text x="68" y="35" class="pm-date">12 · 25</text>
+    </svg>`;
 
   function renderSeason() {
     const s = season();
     const title = document.querySelector(".home-title-en");
-    const side = document.querySelector(".home-hero-side");
-    if (!title || !side) return;
-    let tree = title.querySelector(".home-tree");
-    let note = side.querySelector(".season-note");
-    if (!s) { if (tree) tree.remove(); if (note) note.remove(); return; }
+    const hero = document.querySelector(".home-hero");
+    if (!title || !hero) return;
+    const tree = title.querySelector(".home-tree");
+    const card = document.querySelector(".season-card");
+    if (!s) { if (tree) tree.remove(); if (card) card.remove(); return; }
     const t = window.OpenPH.t;
-    if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="tree.html">${MINI_TREE}</a>`);
-    title.querySelector(".home-tree").setAttribute("aria-label", t("圣诞树留言板", "Christmas tree notes"));
-    if (!note) {
-      note = document.createElement("p");
-      note.className = "season-note";
-      note.innerHTML = '<a href="tree.html"></a>';
-      side.prepend(note);
-    }
-    note.querySelector("a").textContent = s === "xmas"
-      ? t("圣诞快乐 · 来树上挂一句话 →", "Merry Christmas · Hang a note on the tree →")
-      : t("新年快乐 · 来树上挂一句话 →", "Happy New Year · Hang a note on the tree →");
+    if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="mytree.html">${MINI_TREE}</a>`);
+    title.querySelector(".home-tree").setAttribute("aria-label", t("种一棵自己的圣诞树", "Plant your own Christmas tree"));
+    const xmas = s === "xmas";
+    const html = `
+      <div class="season-paper">
+        ${STAMP}${POSTMARK}
+        <div class="season-greet">
+          <p class="season-hi">${xmas ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
+          <p class="season-to">${xmas ? "Merry Christmas" : "Happy New Year"} <span>·</span> ${t("寄给你和你的朋友们", "to you and your friends")}</p>
+        </div>
+        <div class="season-body">
+        <div class="season-actions">
+          <a class="season-plant" href="mytree.html">${t("种一棵自己的树", "Plant your own tree")}<span aria-hidden="true">→</span></a>
+          <a class="season-public" href="tree.html">${t("去大家的树上挂一句", "Hang a note on everyone's tree")}</a>
+        </div>
+        <p class="season-sub">${xmas
+          ? t("朋友扫码给你留言，不用登录，12 月 25 日拆开", "Friends scan to leave you notes, no sign-in. Opens on 25 December")
+          : t("朋友扫码给你留言，不用登录，开放到 1 月 1 日", "Friends scan to leave you notes, no sign-in. Open until 1 January")}</p>
+        </div>
+      </div>`;
+    if (card) card.innerHTML = html;
+    else hero.insertAdjacentHTML("afterend", `<div class="season-card">${html}</div>`);
   }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
