@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-zh="圣诞树 · OpenPH" data-en="Christmas tree · OpenPH">圣诞树 · OpenPH</title>
+  <meta name="description" content="OpenPH 圣诞树：登录后挂一句祝福或想说的话，12 月 1 日到 1 月 1 日开放。">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#F8F7F3">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenPH">
+  <meta property="og:title" content="圣诞树 · OpenPH">
+  <meta property="og:description" content="OpenPH 圣诞树：登录后挂一句祝福或想说的话，12 月 1 日到 1 月 1 日开放。">
+  <meta property="og:url" content="https://openph.cn/tree.html">
+  <meta property="og:image" content="https://openph.cn/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    (function(){
+      var t = localStorage.getItem("openph_v2_theme");
+      if (!t) t = "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/library.css">
+  <link rel="stylesheet" href="assets/platform.css">
+  <link rel="stylesheet" href="assets/planner.css">
+</head>
+<body data-page="tree" data-default-lang="zh">
+
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="index.html" aria-label="OpenPH">
+        <span class="brand-mark" aria-hidden="true">PH</span>
+        <span>OpenPH</span>
+      </a>
+      <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-zh="图书馆" data-en="Library">图书馆</span></a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn kbd-trigger" type="button" data-open-cmd aria-label="Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+        <button class="icon-btn" type="button" data-lang-toggle>EN</button>
+        <button class="auth-btn" type="button" data-auth-btn data-zh="登录" data-en="Sign in">登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="page-head page-head-lib">
+        <div>
+          <h1><span data-zh="圣诞树" data-en="Christmas tree">圣诞树</span><span class="h1-sub" id="tree-sub" data-zh="挂一句祝福，或者想对大家说的话" data-en="Hang a wish, or a few words for everyone">挂一句祝福，或者想对大家说的话</span></h1>
+        </div>
+      </section>
+
+      <div class="tree-layout">
+        <div class="tree-stage" id="tree-stage">
+          <svg class="tree-art" id="tree-art" viewBox="0 -10 400 466" role="group" aria-label="Christmas tree"></svg>
+          <div class="tree-pop" id="tree-pop" role="dialog" aria-live="polite" hidden></div>
+        </div>
+
+        <aside class="tree-side">
+          <div class="tree-side-head">
+            <span class="tree-count" id="tree-count"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-hang" data-zh="挂一句话" data-en="Hang a note">挂一句话</button>
+          </div>
+          <p class="tree-note" id="tree-state-note"></p>
+          <h2 class="tree-list-title" data-zh="全部留言" data-en="All notes">全部留言</h2>
+          <ol class="tree-list" id="tree-list"></ol>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Hang a note -->
+  <div class="modal-backdrop" id="tree-modal" aria-hidden="true">
+    <div class="modal-card wide-modal" role="dialog" aria-modal="true" aria-labelledby="tree-modal-title">
+      <div class="modal-head">
+        <h2 id="tree-modal-title" data-zh="挂一句话" data-en="Hang a note">挂一句话</h2>
+        <button type="button" class="modal-close" data-close-tree aria-label="Close">×</button>
+      </div>
+      <form id="tree-form" novalidate>
+        <div class="form-group">
+          <label for="tree-text-in"><span data-zh="想说的话" data-en="Your note">想说的话</span><span class="field-count" id="tree-text-count">0/80</span></label>
+          <textarea class="textarea-field" id="tree-text-in" maxlength="80" rows="3" data-ph-zh="期末周大家都辛苦了，假期睡个好觉" data-ph-en="Finals were rough. Sleep well this break." placeholder="期末周大家都辛苦了，假期睡个好觉"></textarea>
+        </div>
+        <div class="form-group">
+          <span class="tree-field-label" data-zh="挂件颜色" data-en="Ornament">挂件颜色</span>
+          <div class="tree-colors" id="tree-colors" role="radiogroup" aria-label="Ornament color"></div>
+        </div>
+        <label class="aside-toggle">
+          <input type="checkbox" id="tree-anon-in">
+          <span data-zh="匿名显示（树上不显示你的昵称）" data-en="Post anonymously (your name won't be shown)">匿名显示（树上不显示你的昵称）</span>
+        </label>
+        <p class="field-hint" data-zh="留言直接挂上树，所有人都能看到。审核员会撤下不合适的内容；你也可以随时删掉自己的。" data-en="Notes go up right away and everyone can see them. Moderators remove anything inappropriate, and you can delete your own any time.">留言直接挂上树，所有人都能看到。审核员会撤下不合适的内容；你也可以随时删掉自己的。</p>
+        <div class="form-error" id="tree-error" hidden></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-tree data-zh="取消" data-en="Cancel">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="tree-submit" data-zh="挂上去" data-en="Hang it">挂上去</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <span>OpenPH · <span data-zh="预览版" data-en="Preview">预览版</span></span>
+      <div class="footer-links">
+        <a href="study.html" data-zh="资料" data-en="Study">资料</a>
+        <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
+        <a href="tools.html" data-zh="工具" data-en="Tools">工具</a>
+        <a href="board.html" data-zh="意见" data-en="Feedback">意见</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h3v15"/><path d="M9 4h4v15"/><path d="M14.5 5.2l3.6-1 3 13.5-3.6 1z"/><path d="M3 20h18"/></svg>
+      <span data-zh="图书馆" data-en="Library">图书馆</span>
+    </a>
+    <a href="study.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-zh="资料" data-en="Study">资料</span>
+    </a>
+    <a href="clubs.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+      <span data-zh="社团" data-en="Clubs">社团</span>
+    </a>
+    <a href="tools.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span data-zh="工具" data-en="Tools">工具</span>
+    </a>
+    <a href="board.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span data-zh="意见" data-en="Feedback">意见</span>
+    </a>
+  </nav>
+
+  <script src="assets/pocketbase.umd.js"></script>
+  <script src="assets/openph-api.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/study-data.js"></script>
+  <script src="assets/planner.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/markdown.js"></script>
+  <script src="assets/viewer.js"></script>
+  <script src="assets/tree.js"></script>
+</body>
+</html>

@@ -98,6 +98,16 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 - **用量**：`GET /api/openph/private/usage`（要登录）→ `{ used, count, quota, maxItems }`，单位字节。
 - 删除账号时私密资料级联删除。
 
+### 圣诞树留言板（`tree_notes`）
+
+字段：`text(≤80)` `color(red|gold|blue|coral|cream)` `anonymous` `display_name` `status(visible|removed)` `created` `updated`；`author`、`removed_by` 是 hidden 字段，API 不返回，也不能被普通用户拿来过滤，匿名留言反查不到人。
+
+- **开放时间**：每年 12 月 1 日到 1 月 1 日（上海时间），其余时间创建返回 403，只能看。`OPENPH_TREE_OPEN=on|off` 可强制。
+- **留言**：登录后 `create({ text, color, anonymous })`，直接上树。`author`、`display_name`（只用昵称，不用邮箱前缀；匿名为空）、`status` 由服务端写。每人每天 3 条（429）。
+- **列表**：`getFullList({ sort: "-created" })`，所有人只看到 `visible`，moderator 也能看到 `removed`。
+- **删除**：作者本人 DELETE（真删）。moderator 只能把 `status` 改成 `removed` / `visible`，不能改内容。
+- **我挂的**：`GET /api/openph/tree/mine`（要登录）→ `{ ids, open }`；`GET /api/openph/tree/status` → `{ open }`。
+
 ### 错误格式
 
 `{ "status": 429, "message": "今天已经上传了 10 条资料…", "data": {} }`。字段级校验（标题过长等）是 `data.<字段>.message`（PocketBase 英文），自定义校验是顶层 `message`（中文）。
@@ -106,6 +116,7 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
+| `OPENPH_TREE_OPEN` | 空（按日期） | `on` / `off` 强制打开或关闭圣诞树留言 |
 | `OPENPH_PRIVATE_QUOTA_MB` | 200 | 每个账号私密资料的总空间（MB） |
 | `OPENPH_CAMPUS_DOMAINS` | 空（dev.sh 默认 `campus.test`） | 校内邮箱域名，逗号分隔。**完整域名匹配**：`a@campus.test` 算，`a@x.campus.test` 不算（子域名不算，要算就把子域名也列上）；大小写不敏感；每次用户保存都重算 `campus` |
 | `OPENPH_SMTP_HOST` / `OPENPH_SMTP_PORT` | `127.0.0.1` / `1025` | SMTP（本地 Mailpit）；端口 465 自动用隐式 TLS |

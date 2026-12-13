@@ -1657,3 +1657,133 @@ body[data-page="tools"] #workbench { padding-top: 0; margin-top: 0; }
   .tool-grid.book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; }
   .page-head h1 .h1-sub { display: block; margin: 8px 0 0; }
 }
+
+/* ---------- Christmas tree notes (tree.html, home.js season entry) ---------- */
+:root {
+  --xm-green: #4E7A55; --xm-g0: #6B9A6C; --xm-g1: #5C8B60; --xm-g2: #4F7D55; --xm-g3: #44704B;
+  --xm-trunk: #8A5A3C; --xm-pot: #C0674C; --xm-red: #B4382F; --xm-gold: #E2B93B; --xm-blue: #6C8FD0; --xm-coral: #D08566; --xm-cream: #F2E8C9;
+  --xm-ink: var(--bk-stroke);
+}
+[data-theme="dark"] { --xm-green: #5E8C66; --xm-g0: #6F9C71; --xm-g1: #618F65; --xm-g2: #55825A; --xm-g3: #4A7550; --xm-trunk: #9A6A4A; --xm-ink: #0E0D0C; }
+
+.tree-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  padding-bottom: 56px;
+}
+.tree-stage { position: relative; max-width: 460px; width: 100%; margin: 0 auto; }
+.tree-art { display: block; width: 100%; height: auto; overflow: visible; }
+.tree-tier { stroke: var(--xm-ink); stroke-width: 2; stroke-linejoin: round; }
+.tier-0 { fill: var(--xm-g0); }
+.tier-1 { fill: var(--xm-g1); }
+.tier-2 { fill: var(--xm-g2); }
+.tier-3 { fill: var(--xm-g3); }
+.tree-ticks { fill: none; stroke: var(--xm-ink); stroke-width: 1.2; stroke-linecap: round; opacity: 0.32; }
+.tree-trunk { fill: var(--xm-trunk); stroke: var(--xm-ink); stroke-width: 2; }
+.pot-body, .pot-rim { fill: var(--xm-pot); stroke: var(--xm-ink); stroke-width: 2; stroke-linejoin: round; }
+.pot-rim { fill: color-mix(in srgb, var(--xm-pot) 82%, #fff); }
+.tree-ground { stroke: var(--rule); stroke-width: 1.5; stroke-linecap: round; }
+.tree-gift rect { stroke: var(--xm-ink); stroke-width: 1.8; }
+.gift-a rect { fill: var(--xm-blue); }
+.gift-b rect { fill: var(--xm-gold); }
+.gift-c rect { fill: var(--xm-cream); }
+.gift-ribbon { fill: none; stroke-width: 5; }
+.gift-a .gift-ribbon, .gift-a .gift-bow { stroke: var(--xm-gold); }
+.gift-b .gift-ribbon { stroke: var(--xm-red); stroke-width: 3.5; }
+.gift-c .gift-ribbon, .gift-c .gift-bow { stroke: var(--xm-red); }
+.gift-bow { fill: none; stroke-width: 3; stroke-linejoin: round; }
+.tree-star { fill: var(--xm-gold); stroke: var(--xm-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.star-rays { stroke: var(--xm-gold); stroke-width: 2; stroke-linecap: round; }
+.tree-sparkle { stroke: var(--ink-3); stroke-width: 1.3; stroke-linecap: round; opacity: 0.55; }
+.tree-wire { fill: none; stroke: var(--xm-ink); stroke-width: 1.1; opacity: 0.55; }
+.tree-light { stroke: var(--xm-ink); stroke-width: 1; animation: tree-twinkle 2.6s ease-in-out infinite; }
+.light-gold { fill: var(--xm-gold); }
+.light-red { fill: var(--xm-red); }
+.light-cream { fill: var(--xm-cream); }
+.light-blue { fill: var(--xm-blue); }
+@keyframes tree-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .tree-light { animation: none; } }
+
+.orn { cursor: pointer; outline: none; transition: transform 0.5s var(--spring); }
+.orn:hover, .orn:focus-visible, .orn.is-active { transform: rotate(-6deg); }
+.orn-string { stroke: var(--xm-ink); stroke-width: 1.1; }
+.orn-band { fill: none; stroke: var(--xm-ink); stroke-width: 1.1; opacity: 0.45; pointer-events: none; }
+.orn-cap { fill: var(--xm-gold); stroke: var(--xm-ink); stroke-width: 1.2; }
+.orn-ball { stroke: var(--xm-ink); stroke-width: 1.6; transition: transform 0.25s var(--spring); transform-box: fill-box; transform-origin: center; }
+.orn-shine { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: 0.7; pointer-events: none; }
+.orn-ring { fill: none; stroke: var(--xm-ink); stroke-width: 1.2; stroke-dasharray: 2.5 2.5; }
+.orn:hover .orn-ball, .orn:focus-visible .orn-ball, .orn.is-active .orn-ball { transform: scale(1.15); }
+.orn:focus-visible .orn-ball, .orn.is-active .orn-ball { stroke-width: 2.4; }
+.orn-red .orn-ball, .tree-dot.orn-red, .tree-swatch.orn-red { fill: var(--xm-red); background: var(--xm-red); }
+.orn-gold .orn-ball, .tree-dot.orn-gold, .tree-swatch.orn-gold { fill: var(--xm-gold); background: var(--xm-gold); }
+.orn-blue .orn-ball, .tree-dot.orn-blue, .tree-swatch.orn-blue { fill: var(--xm-blue); background: var(--xm-blue); }
+.orn-coral .orn-ball, .tree-dot.orn-coral, .tree-swatch.orn-coral { fill: var(--xm-coral); background: var(--xm-coral); }
+.orn-cream .orn-ball, .tree-dot.orn-cream, .tree-swatch.orn-cream { fill: var(--xm-cream); background: var(--xm-cream); }
+.orn-cream .orn-shine { stroke: var(--xm-gold); }
+
+.tree-pop {
+  position: absolute;
+  z-index: 3;
+  width: min(250px, 80%);
+  padding: 12px 14px 10px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-lg);
+  box-shadow: 3px 3px 0 var(--rule);
+}
+.tree-pop-text, .tree-item-text { font-family: var(--font-display); font-size: 16.5px; line-height: 1.5; color: var(--ink-1); overflow-wrap: anywhere; }
+.tree-pop-meta { margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
+.tree-pop-meta span + span::before { content: "·"; margin: 0 6px; }
+.tree-pop-actions, .tree-item-actions { display: flex; gap: 12px; }
+.tree-pop-actions { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-1); }
+.text-btn.danger { color: var(--danger); }
+
+.tree-side { min-width: 0; }
+.tree-side-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tree-count { font-family: var(--font-display); font-size: 22px; }
+.tree-note { margin-top: 8px; font-size: 13.5px; line-height: 1.6; color: var(--ink-3); }
+.tree-list-title { margin: 26px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-3); }
+.tree-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.tree-item {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line-1);
+}
+.tree-item[data-pick] { cursor: pointer; }
+.tree-item[data-pick]:hover, .tree-item.is-active { background: var(--bg-surface); }
+.tree-item.is-removed { opacity: 0.6; }
+.tree-item-text { font-size: 15.5px; }
+.tree-dot { width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; border: 1.2px solid var(--xm-ink); }
+.tree-removed { color: var(--danger); }
+.tree-empty { padding: 32px 0; text-align: center; font-family: var(--font-display); font-style: italic; color: var(--ink-3); }
+
+.tree-field-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.tree-colors { display: flex; gap: 10px; }
+.tree-swatch {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--xm-ink);
+  cursor: pointer;
+}
+.tree-swatch.active { box-shadow: 0 0 0 3px var(--bg-elevated), 0 0 0 5px var(--ink-1); }
+
+/* Home: a small tree beside the title while the tree is open (home.js renderSeason) */
+.home-title-en { position: relative; }
+.home-tree { display: inline-block; vertical-align: -0.04em; margin-left: 0.1em; line-height: 0; }
+.home-tree svg { width: 0.62em; height: auto; overflow: visible; transition: transform 0.35s var(--spring); transform-origin: 50% 100%; }
+.home-tree:hover svg, .home-tree:focus-visible svg { transform: rotate(-4deg) scale(1.05); }
+.season-note { margin-bottom: 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+.season-note a { display: inline-flex; align-items: center; gap: 8px; color: var(--xm-red); }
+[data-theme="dark"] .season-note a { color: #D0574C; }
+.season-note a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.season-note a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .tree-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .tree-stage { max-width: 420px; }
+}
