@@ -10,9 +10,9 @@ window.OPENPH_CONFIG = {
   authEnabled: true,
   // Clubs page shows a "coming soon" empty state until club data arrives.
   clubsEnabled: true,
-  // Wishes (意见) are only kept in each visitor's browser until the backend stores them.
-  // Keep false so nobody posts a wish that only they can see.
-  wishesBackend: false,
+  // Wishes (意见) live in the PocketBase backend (collections wishes / wish_votes).
+  // false = old local-only mock: then the submit button stays hidden unless submitWishUrl is set.
+  wishesBackend: true,
   // External form links (腾讯问卷 / 飞书表单). Empty = the submit button stays hidden.
   submitResourceUrl: "",
   submitWishUrl: ""

@@ -766,6 +766,85 @@ await test("days 参数被夹在 1..35", async () => {
   eq((await statsOf(mod.pb, 1)).days, 1)
 })
 
+section("意见（许愿池）")
+const WISH = (pb) => pb.collection("wishes")
+const anonA = "c".repeat(32), anonB = "d".repeat(32)
+const vote = (pb, id, anon) => pb.send(`/api/openph/wishes/${id}/vote`, { method: "POST", body: { anon } })
+const myVotes = (pb, anon) => pb.send("/api/openph/wishes-votes", { query: { anon } })
+let wishId
+await test("未登录不能提意见", async () => {
+  await fails(WISH(newClient()).create({ title: "x", desc: "y", category: "campus" }), [400, 401, 403])
+})
+await test("登录后提交直接公开；作者、撤下人不返回；伪造的进展和票数无效；自己自动一票", async () => {
+  const w = await WISH(carol.pb).create({ title: "  食堂  排队太久 ", desc: "中午 12 点", category: "campus", status: "shipped", verified_votes: 99, anon_votes: 99, author: alice.user.id })
+  wishId = w.id
+  eq(w.status, "open"); eq(w.title, "食堂 排队太久")
+  const pub = await WISH(newClient()).getOne(wishId)
+  eq(pub.author, undefined, "author 不应返回"); eq(pub.removed_by, undefined)
+  eq(pub.verified_votes, 1, "校内账号自动一票认证票"); eq(pub.anon_votes, 0)
+})
+await test("缺内容、超长被拒", async () => {
+  await fails(WISH(alice.pb).create({ title: "  ", desc: "y", category: "campus" }), 400)
+  await fails(WISH(alice.pb).create({ title: "x", desc: "", category: "campus" }), 400)
+  await fails(WISH(alice.pb).create({ title: "长".repeat(91), desc: "y", category: "campus" }), 400)
+})
+await test("每人每天最多 3 条", async () => {
+  const { pb } = await login(mail("wishy"))
+  for (let i = 0; i < 3; i++) await WISH(pb).create({ title: "t" + i, desc: "d", category: "study" })
+  await fails(WISH(pb).create({ title: "t4", desc: "d", category: "study" }), 429)
+})
+await test("没登录也能投；再点取消；同一浏览器不能重复投", async () => {
+  const pb = newClient()
+  let r = await vote(pb, wishId, anonA)
+  eq(r.voted, true); eq(r.anon_votes, 1); eq(r.verified_votes, 1)
+  eq((await myVotes(pb, anonA)).ids.includes(wishId), true)
+  r = await vote(pb, wishId, anonA)
+  eq(r.voted, false); eq(r.anon_votes, 0)
+  await vote(pb, wishId, anonA)
+  eq((await WISH(pb).getOne(wishId)).anon_votes, 1, "票数写回意见")
+})
+await test("没有匿名编号、意见不存在时被拒", async () => {
+  await fails(vote(newClient(), wishId, "short"), 400)
+  await fails(vote(newClient(), "nope12345678901", anonA), 404)
+})
+await test("登录后把这个浏览器之前的匿名票并到账号上：校内账号变成认证票，不重复计", async () => {
+  const k = await login(campusMail("wishclaim"))
+  const r = await k.pb.send("/api/openph/wishes/claim", { method: "POST", body: { anon: anonA } })
+  eq(r.claimed, 1)
+  const w = await WISH(k.pb).getOne(wishId)
+  eq(w.anon_votes, 0); eq(w.verified_votes, 2)
+  eq((await myVotes(k.pb, "")).ids.includes(wishId), true, "换设备也认得")
+  // 已经登录时再用旧编号投，算取消（同一个人）
+  const again = await vote(k.pb, wishId, anonA)
+  eq(again.voted, false); eq(again.verified_votes, 1)
+})
+await test("普通账号登录后投的是普通票", async () => {
+  const r = await vote(alice.pb, wishId, anonB)
+  eq(r.voted, true); eq(r.verified, false); eq(r.anon_votes, 1)
+})
+await test("投票表不能通过集合接口读写", async () => {
+  await fails(newClient().collection("wish_votes").getList(1, 1), [403, 404])
+  await fails(alice.pb.collection("wish_votes").create({ wish: wishId, voter: "x", verified: true }), [400, 403, 404])
+})
+await test("普通用户（包括作者）不能改、不能删", async () => {
+  await fails(WISH(carol.pb).update(wishId, { status: "shipped" }), [403, 404])
+  await fails(WISH(carol.pb).delete(wishId), [403, 404])
+})
+await test("审核员能改进展和说明，不能改内容、票数", async () => {
+  const w = await WISH(mod.pb).update(wishId, { status: "adopted", status_note: " 交给 CS 社 " })
+  eq(w.status, "adopted"); eq(w.status_note, "交给 CS 社")
+  await fails(WISH(mod.pb).update(wishId, { title: "改掉" }), 403)
+  await fails(WISH(mod.pb).update(wishId, { verified_votes: 50 }), 403)
+})
+await test("审核员撤下后别人看不到、不能投；恢复后又能看到", async () => {
+  await WISH(mod.pb).update(wishId, { status: "removed" })
+  await fails(WISH(newClient()).getOne(wishId), 404)
+  await fails(vote(newClient(), wishId, anonB), 404)
+  eq((await WISH(mod.pb).getOne(wishId)).status, "removed", "审核员还能看到")
+  await WISH(mod.pb).update(wishId, { status: "open" })
+  eq((await WISH(newClient()).getOne(wishId)).status, "open")
+})
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (共 ${results.length} 项)`)

@@ -26,7 +26,9 @@
     nudges: [],
     pendingAfterAuth: null,
     lastVoteTs: 0,
-    recentVoteClicks: []
+    recentVoteClicks: [],
+    // Backend wishes (OPENPH_CONFIG.wishesBackend): null = not loaded yet, "error" = failed
+    wishes: null
   };
 
   function readJSON(key, fallback) {
@@ -160,8 +162,83 @@
   }
 
   /* ---------- Shared Data Helpers ---------- */
+  const wishesBackend = () => !!(window.OPENPH_CONFIG || {}).wishesBackend && !!api();
+
   function getAllWishes() {
+    if (wishesBackend()) return Array.isArray(state.wishes) ? state.wishes : [];
     return [...state.customWishes, ...window.OPENPH_DATA.wishes];
+  }
+
+  const GRADE_LABEL = { teacher: ["老师", "Teacher"], alumni: ["校友", "Alumni"], other: ["", ""] };
+  function relTime(iso) {
+    const ms = Date.parse(String(iso || "").replace(" ", "T"));
+    if (!ms) return { zh: "", en: "" };
+    const min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (min < 1) return { zh: "刚刚", en: "Just now" };
+    if (min < 60) return { zh: `${min} 分钟前`, en: `${min} min ago` };
+    const h = Math.round(min / 60);
+    if (h < 24) return { zh: `${h} 小时前`, en: `${h} h ago` };
+    const d = Math.round(h / 24);
+    if (d < 30) return { zh: `${d} 天前`, en: `${d} d ago` };
+    const day = new Date(ms + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    return { zh: day, en: day };
+  }
+
+  // PocketBase record → the shape board.js / search already render. Text is user input: callers escape it.
+  function wishFromRecord(r) {
+    const g = GRADE_LABEL[r.grade];
+    const note = r.status_note || "";
+    return {
+      id: r.id,
+      backend: true,
+      status: r.status,
+      category: r.category,
+      created: r.created,
+      grade: g ? g : [r.grade || "", r.grade || ""],
+      time: relTime(r.created),
+      verifiedVotes: r.verified_votes || 0,
+      anonVotes: r.anon_votes || 0,
+      zh: { title: r.title, desc: r.desc, statusNote: note },
+      en: { title: r.title, desc: r.desc, statusNote: note }
+    };
+  }
+
+  let wishLoad = null;
+  function loadWishes(force) {
+    if (!wishesBackend()) return Promise.resolve();
+    if (wishLoad && !force) return wishLoad;
+    wishLoad = Promise.all([api().wishList(), api().wishMyVotes(anonId()).catch(() => [])])
+      .then(([records, mine]) => {
+        state.wishes = records.map(wishFromRecord);
+        state.votes = {};
+        mine.forEach((id) => { state.votes[id] = true; });
+      })
+      .catch((err) => {
+        console.warn("wishes:", err);
+        if (state.wishes === null) state.wishes = "error";
+        wishLoad = null;
+      })
+      .then(() => document.dispatchEvent(new CustomEvent("openph:update")));
+    return wishLoad;
+  }
+
+  function addWishRecord(r) {
+    const w = wishFromRecord(r);
+    // The author's own vote is added server-side after the record is returned
+    w[isVerified() ? "verifiedVotes" : "anonVotes"] += 1;
+    if (!Array.isArray(state.wishes)) state.wishes = [];
+    state.wishes.unshift(w);
+    state.votes[w.id] = true;
+    document.dispatchEvent(new CustomEvent("openph:update"));
+  }
+
+  function replaceWishRecord(r) {
+    if (!Array.isArray(state.wishes)) return;
+    const i = state.wishes.findIndex((w) => w.id === r.id);
+    if (i < 0) return;
+    if (r.status === "removed") state.wishes.splice(i, 1);
+    else state.wishes[i] = wishFromRecord(r);
+    document.dispatchEvent(new CustomEvent("openph:update"));
   }
 
   function getAllResources() {
@@ -169,6 +246,11 @@
   }
 
   function getWishCounts(wish) {
+    if (wish.backend) {
+      // Server counts already include my vote
+      const userVote = state.votes[wish.id] ? (isVerified() ? "verified" : "anon") : undefined;
+      return { verified: wish.verifiedVotes, anon: wish.anonVotes, total: wish.verifiedVotes + wish.anonVotes, userVote };
+    }
     // The stored vote is only "I voted"; whether it counts as verified follows the live login state.
     const voted = state.votes[wish.id];
     const userVote = voted ? (isVerified() ? "verified" : "anon") : undefined;
@@ -187,6 +269,25 @@
       return false;
     }
     state.recentVoteClicks.push(now);
+
+    const backendWish = getAllWishes().find((w) => w.id === wishId && w.backend);
+    if (backendWish) {
+      api().wishVote(wishId, anonId())
+        .then((r) => {
+          backendWish.verifiedVotes = r.verified_votes;
+          backendWish.anonVotes = r.anon_votes;
+          if (r.voted) state.votes[wishId] = true;
+          else delete state.votes[wishId];
+          if (!r.voted) showToast(t("已取消投票", "Vote removed"));
+          else if (r.verified) showToast(t("已投出「校内认证票」· 计入社团立项统计", "Verified student vote recorded."));
+          else if (state.user) showToast(t("已投票 · 不是校内邮箱账号，按普通票计", "Vote recorded · not a campus account, counts as standard."));
+          else showToast(t("已记录支持 · 用校内邮箱登录可升级为认证票", "Support recorded · Sign in with a campus email to upgrade to a Verified Vote."));
+          if (r.voted) track("board:vote");
+          document.dispatchEvent(new CustomEvent("openph:update"));
+        })
+        .catch((err) => showToast(api().friendlyError(err)));
+      return true;
+    }
 
     const existing = state.votes[wishId];
     if (existing) {
@@ -609,7 +710,17 @@
     closeModal("auth-modal");
     syncUser();
     const name = displayName(state.user);
-    const votes = Object.keys(state.votes).length;
+    if (wishesBackend()) {
+      api().wishClaim(anonId())
+        .then((r) => {
+          if (r && r.claimed > 0 && isVerified()) {
+            showToast(t(`你之前的 ${r.claimed} 票已计为「校内认证票」`, `Your ${r.claimed} earlier vote(s) now count as Verified Votes.`));
+          }
+        })
+        .catch(() => {})
+        .then(() => loadWishes(true));
+    }
+    const votes = wishesBackend() ? 0 : Object.keys(state.votes).length;
     if (isVerified() && votes > 0) {
       showToast(t(`欢迎，${name}！你之前的 ${votes} 票已计为「校内认证票」`, `Welcome, ${name}! Your ${votes} earlier vote(s) now count as Verified Votes.`));
     } else {
@@ -645,7 +756,7 @@
     });
     const wishes = getAllWishes().filter((item) => {
       if (!term) return true;
-      const hay = `${item.id} ${item.zh.title} ${item.zh.desc} ${item.en.title} ${item.en.desc} ${item.grade}`.toLowerCase();
+      const hay = `${item.backend ? "" : item.id} ${item.zh.title} ${item.zh.desc} ${item.en.title} ${item.en.desc}`.toLowerCase();
       return hay.includes(term);
     });
     // Course roadmaps and cheat sheets from study-data.js
@@ -743,10 +854,10 @@
       wishes.slice(0, 3).forEach((item) => {
         const copy = item[state.lang];
         const counts = getWishCounts(item);
-        html += `<a class="sr-item" href="board.html#${item.id}">
+        html += `<a class="sr-item" href="board.html#${esc(item.id)}">
           <div class="sr-item-l" style="min-width:0">
-            <span class="wish-id">${item.id}</span>
-            <div class="sr-item-title">${copy.title}</div>
+            ${item.backend ? "" : `<span class="wish-id">${item.id}</span>`}
+            <div class="sr-item-title">${esc(copy.title)}</div>
           </div>
           <span class="tag tag-brand">${counts.verified} ${t("认证票", "verified")}</span>
         </a>`;
@@ -838,6 +949,7 @@
         closeAcctMenus();
         if (api()) api().logout();
         showToast(t("已退出登录", "Signed out"));
+        loadWishes(true);
         return;
       }
       if (!e.target.closest(".acct")) closeAcctMenus();
@@ -1347,6 +1459,10 @@
     toggleBookmark,
     toggleNudge,
     getAllWishes,
+    loadWishes,
+    addWishRecord,
+    replaceWishRecord,
+    wishesBackend,
     getAllResources,
     getWishCounts,
     queryAll,
@@ -1389,6 +1505,7 @@
     bindPjaxLinks();
     bindTracking();
     trackPage(document.body.dataset.page);
+    loadWishes();
     document.addEventListener("openph:update", () => {
       if (typeof activePageRender === "function") activePageRender();
       requestAnimationFrame(() => {

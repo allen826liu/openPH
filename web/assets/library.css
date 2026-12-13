@@ -1135,6 +1135,11 @@ a.catalog-row:hover, .catalog-row.is-link:hover { background: var(--bg-surface);
   color: var(--ink-2);
   flex-shrink: 0;
 }
+/* Moderator controls under a wish */
+.wish-mod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); font-size: 12.5px; color: var(--ink-2); }
+.wish-mod .select-clean { width: auto; height: 28px; padding: 0 8px; font-size: 12.5px; }
+.wish-desc { white-space: pre-line; overflow-wrap: anywhere; }
+.wish-title { overflow-wrap: anywhere; }
 .wish-list-roomy .wish-meta { gap: 6px 18px; margin-top: 14px; font-size: 12.5px; color: var(--ink-2); }
 .wish-stage { display: inline-flex; align-items: center; gap: 10px; }
 .wish-progress { display: inline-flex; gap: 3px; }

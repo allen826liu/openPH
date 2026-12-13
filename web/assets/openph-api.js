@@ -206,6 +206,16 @@
   const reportedLetters = () => pb.collection("tree_letters").getFullList({ filter: "reported = true", sort: "-created", requestKey: null });
   const moderateLetter = (id, status) => pb.collection("tree_letters").update(id, { status }, OPTS);
 
+  /* ---------- Wishes (意见): anyone reads, signed-in users post, anyone votes ---------- */
+  const wishes = () => pb.collection("wishes");
+  const wishList = () => wishes().getFullList({ sort: "-created", requestKey: null });
+  const wishCreate = (data) => wishes().create(data, OPTS);
+  const wishModerate = (id, data) => wishes().update(id, data, OPTS);
+  // { voted, verified, verified_votes, anon_votes }
+  const wishVote = (id, anon) => jsonFetch(`/api/openph/wishes/${encodeURIComponent(id)}/vote`, { method: "POST", body: JSON.stringify({ anon: anon || "" }) });
+  const wishMyVotes = (anon) => jsonFetch(`/api/openph/wishes-votes?anon=${encodeURIComponent(anon || "")}`).then((j) => (j && Array.isArray(j.ids) ? j.ids : []));
+  const wishClaim = (anon) => jsonFetch("/api/openph/wishes/claim", { method: "POST", body: JSON.stringify({ anon: anon || "" }) });
+
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
     const me = currentUser();
@@ -331,6 +341,12 @@
     privateUsage,
     privateBlobUrl,
     privateText,
+    wishList,
+    wishCreate,
+    wishModerate,
+    wishVote,
+    wishMyVotes,
+    wishClaim,
     isModerator,
     listPending,
     pendingCount,
