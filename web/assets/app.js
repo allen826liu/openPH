@@ -653,7 +653,7 @@
     const txt = (v) => (v && typeof v === "object" ? `${v.zh || ""} ${v.en || ""}` : v || "");
     const courses = (study.courses || []).filter((c) => {
       if (!term) return false;
-      const hay = `${c.name} ${c.subject || ""} ${c.units.map((u) => u.title).join(" ")}`.toLowerCase();
+      const hay = `${c.name} ${c.subject || ""} ${c.units.map((u) => `${u.title} ${(u.topics || []).map(txt).join(" ")}`).join(" ")}`.toLowerCase();
       return hay.includes(term);
     });
     const sheets = (study.cheatSheets || []).filter((s) => {

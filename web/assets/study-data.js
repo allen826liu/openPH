@@ -53,6 +53,9 @@ window.OPENPH_STUDY = {
      resources[].units: list of unit numbers, or "all".
      resources[].teacherTag: null, or { teacher: "…", type: "recommended" | "preclass" } — only
        after that teacher actually recommended it.
+     units[].topics / problemTypes / beyondCED (optional): what PH actually covered in that unit.
+       topics: [{ zh, en, type: "concept" | "method" | "calculus" }]; problemTypes, beyondCED: [{ zh, en }].
+       Course-level unitNotesSource: { zh, en } says where these came from.
      overview (#8): null until a senior fills it in:
        { workload: { zh, en }, difficulty: 1-5, prereq: { zh, en }, tips: [{ zh, en }, …], by: { zh, en }, updated } */
   courses: [
@@ -83,11 +86,105 @@ window.OPENPH_STUDY = {
       name: "AP Physics C: Mechanics",
       subject: "Physics",
       ced: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics",
+      unitNotesSource: { zh: "知识点和题型整理自 G10 作业，仅供参考", en: "Topics and problem types compiled from G10 homework; for reference only" },
       units: [
-        { n: 1, title: "Kinematics", term: "fall" },
-        { n: 2, title: "Force and Translational Dynamics", term: "fall" },
-        { n: 3, title: "Work, Energy, and Power", term: "fall" },
-        { n: 4, title: "Linear Momentum", term: "fall" },
+        {
+        n: 1,
+        title: "Kinematics",
+        term: "fall",
+        topics: [
+          { zh: "区分标量（scalar）与矢量（vector），并掌握单位矢量（unit vector）表示法 î、ĵ 及分量分解与合成。", en: "Distinguish scalars from vectors, and express vectors in unit-vector notation (î, ĵ) via component decomposition and recomposition.", type: "method" },
+          { zh: "运用几何法与分量法进行矢量加减运算，正确判断合成矢量与矢量差（如 B − A）的大小和方向。", en: "Perform vector addition and subtraction graphically and by components, accurately determining the magnitude and direction of vector differences such as B − A.", type: "method" },
+          { zh: "理解位移（displacement）与路程（distance）、平均速度（average velocity）与平均速率（average speed）及瞬时量之间的物理区别。", en: "Understand the physical distinctions between displacement and distance, average velocity and average speed, and instantaneous kinematic quantities.", type: "concept" },
+          { zh: "应用一维匀变速直线运动方程（SUVAT equations）求解自由落体（free fall）、竖直上抛（upward projection）及分段运动问题。", en: "Apply 1D constant-acceleration kinematics equations (SUVAT) to solve free-fall, upward-projection, and multi-stage linear motion problems.", type: "method" },
+          { zh: "在 x(t)、v(t)、a(t) 运动图像之间相互转换，利用斜率表示导数、有向面积表示积分来判断运动方向与折返点。", en: "Translate among x(t), v(t), and a(t) motion graphs using slopes as derivatives and signed areas as integrals to identify motion direction and turning points.", type: "concept" },
+          { zh: "在一维与二维运动中，通过求导由位置函数 r(t) 得到 v(t) 和 a(t)，通过定积分由 a(t)、v(t) 反求速度、位移以及总路程 ∫|v(t)| dt。", en: "Use differentiation in 1D and 2D to obtain v(t) and a(t) from r(t), and definite integration with initial conditions to recover velocity, displacement, and total distance ∫|v(t)| dt.", type: "calculus" },
+          { zh: "理解惯性参考系（reference frame）与一维/二维相对速度（relative velocity），能在不同参考系间平移 v(t) 图像并建立速度矢量三角形。", en: "Analyze inertial reference frames and 1D/2D relative velocity by shifting v(t) graphs between frames and constructing velocity vector triangles.", type: "concept" },
+          { zh: "利用水平匀速与竖直匀变速的运动独立性，求解平抛（horizontal projectile）与斜抛（angled projectile）的飞行时间、最大高度、水平射程及落地速度矢量。", en: "Use the independence of horizontal and vertical motion to solve horizontal and angled projectile problems for flight time, maximum height, horizontal range, and impact velocity vector.", type: "method" }
+        ],
+        problemTypes: [
+          { zh: "矢量分量分解、多矢量合成与单位矢量表示（含方向角与相对位置矢量）", en: "Vector component resolution, multi-vector resultant calculation, and unit-vector notation (including angles and relative position)" },
+          { zh: "已知 x(t)、v(t) 或 a(t) 的解析式，通过求导与定积分互推运动量、求极值速度与总路程", en: "Differentiating and integrating analytic x(t), v(t), or a(t) functions to find kinematic quantities, extremum speeds, and total distance" },
+          { zh: "运动图像（x-t、v-t、a-t）相互转换及不同参考系下的 v(t) 图像平移", en: "Translating among x-t, v-t, and a-t graphs and shifting v(t) graphs across inertial reference frames" },
+          { zh: "自由落体与高台竖直上抛（求最高点、落地时间、总路程及平均速率/平均速度）", en: "Free fall and vertical upward projection from a height (max height, time of flight, total distance, and average speed vs. velocity)" },
+          { zh: "平抛与斜抛运动（含高台/斜面起抛、落地速度矢量、射程最大化证明与轨迹方程）", en: "Horizontal and angled projectile motion (including cliff/incline launches, impact velocity vector, max-range proof, and trajectory equation)" },
+          { zh: "二维相对速度矢量问题（渡河问题、地面与飞行器参考系速度合成）", en: "2D relative-velocity vector problems (river crossing and ground vs. moving-aircraft frames)" }
+        ],
+        beyondCED: [
+          { zh: "系统性的纯微积分先修训练：涵盖多项式、指数 e^(ax)、对数 ln(ax)、三角函数求导，复合函数链式法则（chain rule），以及换元积分法（u-substitution）。", en: "Dedicated pure-calculus prerequisite drills  covering differentiation of polynomials, exponentials e^(ax), logarithms ln(ax), and trig functions, chain rule, and u-substitution integration." },
+          { zh: "抛体运动轨迹方程 y(x) = x tan θ − g x² / (2 v₀² cos² θ) 的消参推导与直接应用。", en: "Eliminating time t to derive and apply the explicit parabolic trajectory equation y(x) = x tan θ − g x² / (2 v₀² cos² θ)." },
+          { zh: "沿给定平面曲线 y = f(x) 运动的时间隐式求导（chain rule：dy/dt = (dy/dx)(dx/dt)）及恒定速率下加速度与速度正交（a · v = 0）的分析。", en: "Implicit time differentiation along an explicit curve y = f(x) using dy/dt = (dy/dx)(dx/dt), together with proving acceleration is perpendicular to velocity (a · v = 0) at constant speed." }
+        ]
+      },
+        {
+        n: 2,
+        title: "Force and Translational Dynamics",
+        term: "fall",
+        topics: [
+          { zh: "理解接触力（支持力、摩擦力、推力等）宏观上源于原子间电力（interatomic electric forces），并能根据所选系统（system）区分内力与外力。", en: "Recognize that macroscopic contact forces (normal, friction, applied push) originate from interatomic electric forces, and distinguish internal from external forces based on system choice.", type: "concept" },
+          { zh: "在静平衡、斜面、阿特伍德机（Atwood machine）、滑轮平台、多木块接触及抛体等情境中规范绘制受力图（free-body diagram, FBD）。", en: "Construct accurate free-body diagrams (FBDs) for equilibrium, inclines, Atwood machines, pulley-platform systems, contacting blocks, and projectiles.", type: "method" },
+          { zh: "理解牛顿第一定律（Newton's first law，合外力为零时保持静止或匀速直线运动）与牛顿第三定律（Newton's third law，相互作用力等大反向作用于不同物体）。", en: "Apply Newton's first law (translational equilibrium when net external force is zero) and Newton's third law (equal and opposite interaction force pairs acting on distinct objects).", type: "concept" },
+          { zh: "运用牛顿第二定律 ΣF = ma = m(dv/dt) 列分量方程，求解电梯视重（apparent weight）、串联悬挂物张力、加速车厢摆角及无摩擦斜面加速度 a = g sin θ。", en: "Apply Newton's second law ΣF = ma = m(dv/dt) in component form to solve elevator apparent-weight, coupled hanging-mass tension, accelerating-frame pendulum angle, and frictionless incline (a = g sin θ) problems.", type: "method" },
+          { zh: "区分静摩擦（f_s ≤ μ_s N）与动摩擦（f_k = μ_k N），在斜向施力与斜面问题中先由垂直方向平衡求支持力 N，再判断临界滑动条件或加速度。", en: "Distinguish static friction (f_s ≤ μ_s N) from kinetic friction (f_k = μ_k N), solving first for normal force N under angled forces or on inclines before determining sliding thresholds or acceleration.", type: "method" },
+          { zh: "掌握理想弹簧胡克定律（Hooke's law, F_s = −kΔx）及串联弹簧等效劲度系数公式 1/k_eq = Σ(1/k_n)，并能设计实验通过图像线性化测定劲度系数。", en: "Apply Hooke's law (F_s = −kΔx) and the series equivalent spring-constant relation 1/k_eq = Σ(1/k_n), and design linearized graphical experiments to determine spring parameters.", type: "method" },
+          { zh: "定性分析与速度相关的阻力（linear drag F_r = −kv 与 quadratic drag F_r = −bv²），理解终末速度（terminal velocity, a = 0）及有空气阻力时竖直上抛上升时间小于下落时间的物理原因。", en: "Qualitatively analyze velocity-dependent resistive forces (linear −kv and quadratic −bv²), terminal velocity (a = 0), and why rising time is shorter than falling time under air drag.", type: "concept" },
+          { zh: "对线性阻力建立一阶微分方程（m dv/dt = −bv 或 mg − bv = m dv/dt），用分离变量法（separation of variables）推导速度 v(t)、加速度 a(t)、位移 x(t) 及时间常数 τ = m/b。", en: "Set up and solve separable first-order differential equations (m dv/dt = −bv and mg − bv = m dv/dt) to derive exponential v(t), a(t), x(t), and time constant τ = m/b for linear resistive motion.", type: "calculus" }
+        ],
+        problemTypes: [
+          { zh: "多情境受力图（FBD）绘制与辨析（含斜面、阿特伍德机、多滑轮平台、多物体系统）", en: "Drawing and evaluating free-body diagrams across inclines, Atwood machines, multi-pulley platforms, and multi-block systems" },
+          { zh: "共点力静态平衡求绳张力、弹簧秤读数、支持力与临界摩擦系数", en: "Static equilibrium problems solving for cable tensions, spring-scale readings, normal forces, and minimum static friction coefficients" },
+          { zh: "牛顿第二定律综合计算（电梯视重、串联双物加速度与张力、加速参考系摆角）", en: "Newton's second law dynamics (elevator apparent weight, coupled masses, and hanging objects in accelerating frames)" },
+          { zh: "含静摩擦/动摩擦的动力学问题（水平斜推拉、卡车防滑最大加减速度、斜面滑动判据）", en: "Dynamics with static and kinetic friction (angled push/pull, non-slip truck acceleration limits, and incline sliding criteria)" },
+          { zh: "线性/二次阻力微分方程建立、分离变量积分、终末速度与 v(t)/a(t) 图像分析", en: "Resistive-force ODE setup, separation-of-variables integration, terminal velocity, and v(t)/a(t) graph analysis" },
+          { zh: "实验设计与数据线性化（斜面测 g、串联弹簧验证及非线性弹簧斜率与单位分析）", en: "Experimental design and graph linearization (measuring g on an inclined air track, verifying series springs, and nonlinear spring slope/unit analysis)" }
+        ],
+        beyondCED: [
+          { zh: "二次阻力 f = D v² 的解析积分推导：利用恒等式 d(arctanh x)/dx = 1/(1 − x²) 求解下落速度函数 v(t)。", en: "Analytical integration of quadratic drag f = D v² using d(arctanh x)/dx = 1/(1 − x²) to derive v(t) for a falling object." },
+          { zh: "非理想三次弹簧力模型 F = k₁Δx + k₃(Δx)³ 的实验数据变换与线性化拟合（绘制 F − k₁Δx 对 (Δx)³ 图像求 k₃）。", en: "Linearizing experimental data for a non-ideal cubic spring force F = k₁Δx + k₃(Δx)³ by plotting F − k₁Δx versus (Δx)³ to extract k₃." },
+          { zh: "完整实验报告写作规范：30 fps 手机视频逐帧计时、Desmos 线性回归、常数残余摩擦截距解释（a = g sin θ − c）及系统误差与改进分析。", en: "Full lab report methodology including 30 fps frame-by-frame video timing, Desmos linear regression, constant residual-friction intercept analysis (a = g sin θ − c), and systematic error evaluation." }
+        ]
+      },
+        {
+        n: 3,
+        title: "Work, Energy, and Power",
+        term: "fall",
+        topics: [
+          { zh: "理解平动动能（translational kinetic energy, K = (1/2)mv²）是与速度方向无关的标量，其数值依赖于所选惯性参考系。", en: "Understand translational kinetic energy (K = (1/2)mv²) as a direction-independent scalar whose value depends on the chosen inertial reference frame.", type: "concept" },
+          { zh: "计算恒力及滑动摩擦力做的功（W = F · d = Fd cos θ），并运用动能定理（work-energy theorem, W_net = ΔK）求解末速度、刹车距离比例与往返摩擦能耗。", en: "Calculate work done by constant forces and kinetic friction (W = Fd cos θ), and apply the work-energy theorem (W_net = ΔK) to find final speeds, braking-distance scaling, and frictional energy loss.", type: "method" },
+          { zh: "通过 F_x(x) 图像的有向面积或定积分 W = ∫ F · dr 计算变力做功，注意仅与位移平行的力分量做功（正交路径做功为零）。", en: "Compute work done by position-varying forces from the signed area under F_x(x) or by line integration W = ∫ F · dr, recognizing that perpendicular force components do zero work.", type: "calculus" },
+          { zh: "理解保守力（conservative force，闭合路径做功为零、做功与路径无关）与势能（potential energy）的微积分互逆关系：F_x = −dU/dx 与 ΔU = −∫ F_x dx。", en: "Understand conservative forces (zero closed-path work, path independence) and their calculus relationship with potential energy: F_x = −dU/dx and ΔU = −∫ F_x dx.", type: "calculus" },
+          { zh: "解读一维势能曲线 U(x)：通过 dU/dx = 0 定位稳定、不稳定与随遇平衡点，确定折返点（turning points）、有界振荡区间并由 −(1/m) dU/dx 画出 a(x) 图像。", en: "Interpret 1D potential energy curves U(x) to locate stable, unstable, and neutral equilibria (dU/dx = 0), identify turning points and bounded oscillations, and sketch a(x) = −(1/m) dU/dx.", type: "concept" },
+          { zh: "在仅有保守力做功的系统中应用机械能守恒（E = K + U = 常量）由 U(x) 曲线求任意位置与最大速率，并判断物体动能取极大值的力学条件（合力为零）。", en: "Apply conservation of mechanical energy (E = K + U = constant) on U(x) curves to find speeds and maximum speed, and identify zero net force as the condition for maximum kinetic energy.", type: "method" }
+        ],
+        problemTypes: [
+          { zh: "动能概念与图像/参考系辨析（x-t 与 v-t 图读动能、空气阻力下 K(t) 图、不同参考系下动能变化）", en: "Conceptual kinetic energy analysis (reading K from x-t and v-t graphs, K(t) under air drag, and reference-frame dependence)" },
+          { zh: "恒力与摩擦力做功结合动能定理（斜拉木箱、汽车刹车距离、斜面往返滑行摩擦损耗）", en: "Constant-force and friction work with the work-energy theorem (angled pulling, braking distance, and up-and-down incline trips)" },
+          { zh: "F(x) 图像求有向面积及多项式/分量变力定积分求功与末速度", en: "Finding work and final speed from signed areas under F(x) graphs and definite integrals of varying forces" },
+          { zh: "闭合路径检验保守力并由 F_x(x) 推导势能函数 U(x)", en: "Testing whether a force is conservative via closed paths and integrating to obtain U(x)" },
+          { zh: "势能曲线 U(x) 综合分析（平衡点分类、折返点与振荡、机械能守恒求速率、画 a(x) 图）", en: "Potential energy curve U(x) analysis (equilibrium classification, turning points and oscillation, speeds via E = K + U, and sketching a(x))" }
+        ]
+      },
+        {
+        n: 4,
+        title: "Linear Momentum",
+        term: "fall",
+        topics: [
+          { zh: "理解线性动量（linear momentum, p = mv）是与速度同向的矢量，掌握 K = p²/(2m) 的比例换算，并定性分析变质量开放系统（如漏水小车、喷水推车）的动量与加速度变化。", en: "Understand linear momentum (p = mv) as a vector parallel to velocity, relate it to kinetic energy via K = p²/(2m), and qualitatively analyze momentum and acceleration in variable-mass systems.", type: "concept" },
+          { zh: "通过位置函数求导 p(t) = m(dx/dt) 及由 x(t) 图像斜率变化计算瞬时动量与动量变化量 Δp。", en: "Compute instantaneous momentum by differentiating position p(t) = m(dx/dt) and determine momentum changes Δp from slopes of x(t) graphs.", type: "calculus" },
+          { zh: "应用冲量-动量定理（impulse-momentum theorem, J = Δp = F_avg Δt），利用 F_net(t) 图像有向面积分析冲量，解释软硬碰撞中峰值力与作用时间的权衡，并处理一维反弹与二维斜碰矢量冲量。", en: "Apply the impulse-momentum theorem (J = Δp = F_avg Δt), find impulse from signed areas under F_net(t), explain peak-force vs. collision-duration trade-offs, and solve 1D rebound and 2D oblique vector impulse problems.", type: "method" },
+          { zh: "对随时间变化的力 F(t)（含一维多项式、二维矢量函数及指数衰减广义积分 ∫[0→∞] F₀ e^(−bt) dt）求定积分计算冲量与速度变化量。", en: "Integrate time-varying forces F(t)—including polynomials, 2D vector forces, and improper exponential integrals ∫[0→∞] F₀ e^(−bt) dt—to determine impulse and velocity change.", type: "calculus" }
+        ],
+        problemTypes: [
+          { zh: "动量与动能比例换算（K = p²/(2m)）及由 x(t) 解析式或图像求动量与 Δp", en: "Momentum-kinetic energy scaling (K = p²/(2m)) and computing p or Δp from x(t) functions and graphs" },
+          { zh: "变力 F(t) 求冲量积分（含多项式、二维矢量分量、斜面合力及指数衰减广义积分）", en: "Integrating time-varying forces F(t) for impulse (polynomials, 2D vectors, incline net force, and improper exponential integrals)" },
+          { zh: "F(t) 图像有向面积比较冲量与功、硬墙 vs 软墙碰撞定性分析", en: "Comparing impulse and work via F(t) signed areas and analyzing hard vs. padded collisions" },
+          { zh: "一维反弹与二维斜碰求动量变化矢量及平均冲击力 F_avg = Δp / Δt", en: "1D rebound and 2D oblique collision vector calculations for Δp and average impact force F_avg = Δp / Δt" },
+          { zh: "开放/变质量系统（漏水小车、持续喷水装置）的动量与加速度定性分析", en: "Qualitative momentum and acceleration analysis for open/variable-mass systems (leaking cart, water launcher)" }
+        ],
+        beyondCED: [
+          { zh: "结合材料压强/应力极限（force density）F = P·A 换算碰撞最大允许冲击力，再衔接冲量-动量定理求极限碰撞速率。", en: "Converting maximum material stress (force density) into force via F = P·A before applying the impulse-momentum theorem to find maximum safe impact speed." }
+        ]
+      },
         { n: 5, title: "Torque and Rotational Dynamics", term: null },
         { n: 6, title: "Energy and Momentum of Rotating Systems", term: null },
         { n: 7, title: "Oscillations", term: null }
