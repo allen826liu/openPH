@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpenPH — Upload desk (upload.html)
+   OpenPH — Upload desk (/upload)
    ========================================================================== */
 
 (function () {
@@ -356,7 +356,7 @@
       if (isPrivate()) {
         await window.OpenPHApi.createPrivate(fd);
         window.OpenPH.showToast(t("已存进私密资料", "Saved to your private files"));
-        setTimeout(() => { window.location.href = "me.html#private"; }, 700);
+        setTimeout(() => { window.location.href = "/me#private"; }, 700);
         return;
       }
       const rec = await window.OpenPHApi.createMaterial(fd);
@@ -364,7 +364,7 @@
       window.OpenPH.showToast(rec && rec.status === "approved"
         ? t("已上架", "It's on the shelf")
         : t("已提交，等待审核", "Submitted — waiting for review"));
-      setTimeout(() => { window.location.href = "me.html"; }, 700);
+      setTimeout(() => { window.location.href = "/me"; }, 700);
     } catch (err) {
       showError(window.OpenPHApi ? window.OpenPHApi.friendlyError(err) : t("暂时连不上服务器", "Can't reach the server right now"));
       submitting = false;

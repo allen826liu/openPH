@@ -133,7 +133,7 @@
     const saved = window.OpenPH.state.bookmarks.includes(r.id);
     let label;
     if (r.backend) {
-      label = `${esc(r.sourceLabel[lang])} · <a href="me.html?u=${encodeURIComponent(r.authorId || "")}">${esc(r.uploader)}</a>`;
+      label = `${esc(r.sourceLabel[lang])} · <a href="/me?u=${encodeURIComponent(r.authorId || "")}">${esc(r.uploader)}</a>`;
     } else {
       label = esc((r.sourceLabel && r.sourceLabel[lang]) || "");
     }
@@ -362,7 +362,7 @@
     const lang = window.OpenPH.state.lang;
     const copy = res[lang];
     const meta = res.backend
-      ? `<a href="me.html?u=${encodeURIComponent(res.authorId || "")}">${esc(res.uploader)}</a><span>${esc(res.updated)}</span>`
+      ? `<a href="/me?u=${encodeURIComponent(res.authorId || "")}">${esc(res.uploader)}</a><span>${esc(res.updated)}</span>`
       : `<span>${esc(copy.curator)}</span><span>${esc(res.updated)}</span>`;
     const base = {
       title: copy.title,

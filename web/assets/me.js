@@ -1,6 +1,6 @@
 /* ==========================================================================
-   OpenPH — Reader card (me.html)
-   me.html = my own profile · me.html?u=<userId> = someone else's
+   OpenPH — Reader card (/me)
+   /me = my own profile · /me?u=<userId> = someone else's
    ========================================================================== */
 
 (function () {
@@ -129,7 +129,7 @@
     const curr = m.curriculum === "general" || m.curriculum === "通用" ? t("通用", "General") : m.curriculum;
     const cover = esc((m.subject || kind.zh).slice(0, 2));
     const title = m.status === "approved"
-      ? `<a class="history-title" href="study.html?open=${encodeURIComponent(m.id)}">${esc(m.title)}</a>`
+      ? `<a class="history-title" href="/study?open=${encodeURIComponent(m.id)}">${esc(m.title)}</a>`
       : `<span class="history-title">${esc(m.title)}</span>`;
     const meta = [
       `<span>${esc(curr)}${m.subject ? " · " + esc(m.subject) : ""}</span>`,
