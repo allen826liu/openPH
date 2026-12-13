@@ -1659,8 +1659,12 @@ body[data-page="tools"] #workbench { padding-top: 0; margin-top: 0; }
 }
 
 /* ---------- Christmas tree notes (tree.html, home.js season entry) ---------- */
-:root { --xm-green: #4E7A55; --xm-trunk: #8A5A3C; --xm-red: #B4382F; --xm-gold: #E2B93B; --xm-blue: #6C8FD0; --xm-coral: #D08566; --xm-cream: #F2E8C9; --xm-ink: var(--bk-stroke); }
-[data-theme="dark"] { --xm-green: #5E8C66; --xm-trunk: #9A6A4A; --xm-ink: #0E0D0C; }
+:root {
+  --xm-green: #4E7A55; --xm-g0: #6B9A6C; --xm-g1: #5C8B60; --xm-g2: #4F7D55; --xm-g3: #44704B;
+  --xm-trunk: #8A5A3C; --xm-pot: #C0674C; --xm-red: #B4382F; --xm-gold: #E2B93B; --xm-blue: #6C8FD0; --xm-coral: #D08566; --xm-cream: #F2E8C9;
+  --xm-ink: var(--bk-stroke);
+}
+[data-theme="dark"] { --xm-green: #5E8C66; --xm-g0: #6F9C71; --xm-g1: #618F65; --xm-g2: #55825A; --xm-g3: #4A7550; --xm-trunk: #9A6A4A; --xm-ink: #0E0D0C; }
 
 .tree-layout {
   display: grid;
@@ -1669,20 +1673,48 @@ body[data-page="tools"] #workbench { padding-top: 0; margin-top: 0; }
   align-items: start;
   padding-bottom: 56px;
 }
-.tree-stage { position: relative; max-width: 520px; width: 100%; margin: 0 auto; }
+.tree-stage { position: relative; max-width: 460px; width: 100%; margin: 0 auto; }
 .tree-art { display: block; width: 100%; height: auto; overflow: visible; }
-.tree-body { fill: var(--xm-green); stroke: var(--xm-ink); stroke-width: 2; stroke-linejoin: round; }
+.tree-tier { stroke: var(--xm-ink); stroke-width: 2; stroke-linejoin: round; }
+.tier-0 { fill: var(--xm-g0); }
+.tier-1 { fill: var(--xm-g1); }
+.tier-2 { fill: var(--xm-g2); }
+.tier-3 { fill: var(--xm-g3); }
+.tree-ticks { fill: none; stroke: var(--xm-ink); stroke-width: 1.2; stroke-linecap: round; opacity: 0.32; }
 .tree-trunk { fill: var(--xm-trunk); stroke: var(--xm-ink); stroke-width: 2; }
+.pot-body, .pot-rim { fill: var(--xm-pot); stroke: var(--xm-ink); stroke-width: 2; stroke-linejoin: round; }
+.pot-rim { fill: color-mix(in srgb, var(--xm-pot) 82%, #fff); }
 .tree-ground { stroke: var(--rule); stroke-width: 1.5; stroke-linecap: round; }
+.tree-gift rect { stroke: var(--xm-ink); stroke-width: 1.8; }
+.gift-a rect { fill: var(--xm-blue); }
+.gift-b rect { fill: var(--xm-gold); }
+.gift-c rect { fill: var(--xm-cream); }
+.gift-ribbon { fill: none; stroke-width: 5; }
+.gift-a .gift-ribbon, .gift-a .gift-bow { stroke: var(--xm-gold); }
+.gift-b .gift-ribbon { stroke: var(--xm-red); stroke-width: 3.5; }
+.gift-c .gift-ribbon, .gift-c .gift-bow { stroke: var(--xm-red); }
+.gift-bow { fill: none; stroke-width: 3; stroke-linejoin: round; }
 .tree-star { fill: var(--xm-gold); stroke: var(--xm-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.star-rays { stroke: var(--xm-gold); stroke-width: 2; stroke-linecap: round; }
+.tree-sparkle { stroke: var(--ink-3); stroke-width: 1.3; stroke-linecap: round; opacity: 0.55; }
+.tree-wire { fill: none; stroke: var(--xm-ink); stroke-width: 1.1; opacity: 0.55; }
+.tree-light { stroke: var(--xm-ink); stroke-width: 1; animation: tree-twinkle 2.6s ease-in-out infinite; }
+.light-gold { fill: var(--xm-gold); }
+.light-red { fill: var(--xm-red); }
+.light-cream { fill: var(--xm-cream); }
+.light-blue { fill: var(--xm-blue); }
+@keyframes tree-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .tree-light { animation: none; } }
 
-.orn { cursor: pointer; outline: none; }
-.orn-string { stroke: var(--xm-ink); stroke-width: 1.2; }
+.orn { cursor: pointer; outline: none; transition: transform 0.5s var(--spring); }
+.orn:hover, .orn:focus-visible, .orn.is-active { transform: rotate(-6deg); }
+.orn-string { stroke: var(--xm-ink); stroke-width: 1.1; }
+.orn-band { fill: none; stroke: var(--xm-ink); stroke-width: 1.1; opacity: 0.45; pointer-events: none; }
 .orn-cap { fill: var(--xm-gold); stroke: var(--xm-ink); stroke-width: 1.2; }
 .orn-ball { stroke: var(--xm-ink); stroke-width: 1.6; transition: transform 0.25s var(--spring); transform-box: fill-box; transform-origin: center; }
 .orn-shine { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: 0.7; pointer-events: none; }
 .orn-ring { fill: none; stroke: var(--xm-ink); stroke-width: 1.2; stroke-dasharray: 2.5 2.5; }
-.orn:hover .orn-ball, .orn:focus-visible .orn-ball, .orn.is-active .orn-ball { transform: scale(1.25); }
+.orn:hover .orn-ball, .orn:focus-visible .orn-ball, .orn.is-active .orn-ball { transform: scale(1.15); }
 .orn:focus-visible .orn-ball, .orn.is-active .orn-ball { stroke-width: 2.4; }
 .orn-red .orn-ball, .tree-dot.orn-red, .tree-swatch.orn-red { fill: var(--xm-red); background: var(--xm-red); }
 .orn-gold .orn-ball, .tree-dot.orn-gold, .tree-swatch.orn-gold { fill: var(--xm-gold); background: var(--xm-gold); }

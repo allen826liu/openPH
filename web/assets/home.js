@@ -69,11 +69,16 @@
   }
 
   // A small inked tree, same line weight and palette as tree.html
-  const MINI_TREE = `<svg viewBox="0 0 56 72" aria-hidden="true">
-    <path d="M28 6 L43 27 H36 L49 45 H41 L54 63 H2 L15 45 H7 L20 27 H13 Z" fill="var(--xm-green)" stroke="var(--xm-ink)" stroke-width="1.8" stroke-linejoin="round"/>
-    <rect x="23.5" y="63" width="9" height="8" fill="var(--xm-trunk)" stroke="var(--xm-ink)" stroke-width="1.8"/>
-    <path d="M28 0.5 L29.8 4.4 L34 4.8 L30.9 7.6 L31.8 11.7 L28 9.6 L24.2 11.7 L25.1 7.6 L22 4.8 L26.2 4.4 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
-    <g stroke="var(--xm-ink)" stroke-width="1.3"><circle cx="24" cy="33" r="3.2" fill="var(--xm-red)"/><circle cx="34" cy="49" r="3.2" fill="var(--xm-gold)"/><circle cx="19" cy="55" r="3.2" fill="var(--xm-blue)"/><circle cx="38" cy="36" r="2.6" fill="var(--xm-cream)"/></g>
+  const MINI_TREE = `<svg viewBox="0 -4 60 80" aria-hidden="true">
+    <path d="M10 70 L50 70 L47 76 L13 76 Z" fill="var(--xm-pot)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="25.5" y="62" width="9" height="8" fill="var(--xm-trunk)" stroke="var(--xm-ink)" stroke-width="1.6"/>
+    <path d="M30 26 C35 38 45 50 57 62 Q51.5 67 46 63 Q41 67 36 63 Q30 67 24 63 Q19 67 14 63 Q8.5 67 3 62 C15 50 25 38 30 26 Z" fill="var(--xm-g3)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M30 14 C34 24 41 34 50 44 Q45 49 40 45 Q35 49 30 45 Q25 49 20 45 Q15 49 10 44 C19 34 26 24 30 14 Z" fill="var(--xm-g2)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M30 4 C33 12 37 19 42 26 Q38 30 34 27 Q30 30 26 27 Q22 30 18 26 C23 19 27 12 30 4 Z" fill="var(--xm-g0)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M14 52 Q30 60 47 50" fill="none" stroke="var(--xm-ink)" stroke-width="0.9" opacity="0.55"/>
+    <g stroke="var(--xm-ink)" stroke-width="1"><circle cx="20" cy="55" r="2.2" fill="var(--xm-gold)"/><circle cx="30" cy="57.5" r="2.2" fill="var(--xm-red)"/><circle cx="40" cy="54.5" r="2.2" fill="var(--xm-cream)"/></g>
+    <g stroke="var(--xm-ink)" stroke-width="1.2"><circle cx="24" cy="36" r="3" fill="var(--xm-red)"/><circle cx="37" cy="40" r="3" fill="var(--xm-blue)"/><circle cx="31" cy="21" r="2.6" fill="var(--xm-gold)"/></g>
+    <path d="M30 -2.5 L31.9 1.6 L36.4 2.1 L33 5.1 L34 9.6 L30 7.3 L26 9.6 L27 5.1 L23.6 2.1 L28.1 1.6 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
   </svg>`;
 
   function renderSeason() {
