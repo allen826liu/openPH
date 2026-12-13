@@ -250,7 +250,7 @@
     const kind = KIND[m.kind] ? m.kind : "pdf";
     const base = {
       title: m.title,
-      tags: [t("私密", "Private"), m.subject].concat(Array.isArray(m.tags) ? m.tags : []),
+      tags: [t("私密", "Private"), m.subject].concat((Array.isArray(m.tags) ? m.tags : []).map(window.OpenPH.tagLabel)),
       meta: `<span>${esc(t("只有你能看到", "Only you can see this"))}</span><span>${esc(dateOnly(m.created))}</span>`
     };
     const api = window.OpenPHApi;

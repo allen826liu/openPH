@@ -86,6 +86,21 @@
       </li>`;
   }
 
+  // An upload from the library that its uploader tied to this unit ("@course/unit" tag)
+  function uploadHTML(r, t, lang) {
+    const kind = r.sourceLabel ? r.sourceLabel[lang] : "";
+    return `
+      <li class="pl-res">
+        <div class="pl-res-main">
+          <a href="study.html?open=${encodeURIComponent(r.id)}" data-open-upload="${esc(r.id)}">${esc(r.zh.title)}</a>
+          <div class="pl-res-tags">
+            <span class="tag tag-neutral">${esc(kind)}</span>
+            <span class="pl-sub">${t("同学上传", "Uploaded by")} · ${esc(r.uploader)}</span>
+          </div>
+        </div>
+      </li>`;
+  }
+
   function filterRes(list) {
     return list.filter((r) => (!state.teacherOnly || r.teacherTag) && (!state.cnOnly || r.cn === "direct"));
   }
@@ -222,6 +237,7 @@
 
     const unitRow = (u) => {
       const res = filterRes(c.resources.filter((r) => Array.isArray(r.units) && r.units.includes(u.n)));
+      const ups = !state.teacherOnly && window.OpenPHStudyLib ? window.OpenPHStudyLib.unitUploads(c.id, u.n) : [];
       const sheet = sheets.find((s) => s.unit === u.n);
       return `
         <li class="pl-unit">
@@ -231,6 +247,7 @@
             ${sheet ? `<button type="button" class="pl-link" data-open-sheet="${esc(sheet.id)}">${t("速查卡", "Cheat sheet")} →</button>` : ""}
           </div>
           ${res.length ? `<ul class="pl-res-list">${res.map((r) => resourceHTML(r, t, lang)).join("")}</ul>` : ""}
+          ${ups.length ? `<ul class="pl-res-list">${ups.map((r) => uploadHTML(r, t, lang)).join("")}</ul>` : ""}
           ${unitNotesHTML(u)}
         </li>`;
     };
@@ -279,6 +296,7 @@
           ${unitsHTML}
         </div>
         <p class="pl-sub">${t("目前收录的是公开学习资源，链接都指向原网站；老师推荐的资料会单独标注。", "These are public study resources linking to their original sites; teacher picks are marked separately.")}</p>
+        ${(window.OPENPH_CONFIG || {}).authEnabled ? `<p class="pl-sub">${t("有这门课的笔记？", "Have notes for this course?")} <a class="pl-link" href="upload.html?course=${encodeURIComponent(c.id)}">${t("上传时选上课程和 Unit，就会显示在这里 →", "Pick the course and unit when uploading and they'll show up here →")}</a></p>` : ""}
       </div>`;
   }
 
@@ -394,6 +412,8 @@
 
     const roadmap = document.getElementById("study-roadmap");
     roadmap.addEventListener("click", (e) => {
+      const upload = e.target.closest("[data-open-upload]");
+      if (upload && window.OpenPHStudyLib && window.OpenPHStudyLib.open(upload.dataset.openUpload)) { e.preventDefault(); return; }
       const chip = e.target.closest("[data-rm-course]");
       const star = e.target.closest("[data-star]");
       const sheetBtn = e.target.closest("[data-open-sheet]");

@@ -166,7 +166,7 @@
       const input = $(el.dataset.countFor);
       if (input) el.textContent = `${input.value.length}/${input.maxLength}`;
     });
-    $("up-tag-count").textContent = `${tags.length}/${MAX_TAGS}`;
+    $("up-tag-count").textContent = `${tags.length}/${maxUserTags()}`;
   }
 
   async function renderQuota() {
@@ -206,6 +206,7 @@
     pa.hidden = !priv;
     pa.style.display = priv ? "" : "none";
     $("up-submit").textContent = priv ? t("存起来", "Save it") : t("放上书架", "Shelve it");
+    if (bound) renderTags();
     try {
       const url = new URL(window.location.href);
       if (priv) url.searchParams.set("private", "1"); else url.searchParams.delete("private");
@@ -281,7 +282,58 @@
       chip.appendChild(x);
       wrap.insertBefore(chip, input);
     });
-    $("up-tag-count").textContent = `${tags.length}/${MAX_TAGS}`;
+    $("up-tag-count").textContent = `${tags.length}/${maxUserTags()}`;
+  }
+
+  /* ---------- Course unit (adds one "@course/unit" tag) ---------- */
+  function studyCourses() { return ((window.OPENPH_STUDY || {}).courses || []).slice().sort((a, b) => a.name.localeCompare(b.name)); }
+  function unitTag() {
+    if (isPrivate()) return "";
+    const course = $("up-course-in").value;
+    const unit = $("up-unit-in").value;
+    return course && unit ? window.OpenPH.makeUnitTag(course, unit) : "";
+  }
+  function maxUserTags() { return MAX_TAGS - (unitTag() ? 1 : 0); }
+
+  function fillUnits(courseId, unit) {
+    const sel = $("up-unit-in");
+    const c = studyCourses().find((x) => x.id === courseId);
+    sel.innerHTML = `<option value="">${esc(t("选 Unit", "Pick a unit"))}</option>` +
+      (c ? c.units.map((u) => `<option value="${u.n}">Unit ${u.n} · ${esc(u.title)}</option>`).join("") : "");
+    sel.disabled = !c;
+    if (!c) sel.innerHTML = '<option value="">—</option>';
+    if (c && unit && c.units.some((u) => String(u.n) === String(unit))) sel.value = String(unit);
+  }
+
+  function bindCourseUnit() {
+    const courseSel = $("up-course-in");
+    studyCourses().forEach((c) => {
+      const o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = c.name;
+      courseSel.appendChild(o);
+    });
+    courseSel.addEventListener("change", () => {
+      fillUnits(courseSel.value, "");
+      const c = studyCourses().find((x) => x.id === courseSel.value);
+      // A course implies its subject and curriculum, unless the uploader already typed one
+      if (c && !$("up-subj-in").value.trim()) { $("up-subj-in").value = c.subject; renderPreview(); }
+      if (c) $("up-curr-in").value = "AP";
+      renderTags();
+    });
+    $("up-unit-in").addEventListener("change", () => {
+      if (tags.length > maxUserTags()) tags = tags.slice(0, maxUserTags());
+      renderTags();
+    });
+    // Links from the roadmap: upload?course=ap-chem&unit=7
+    const params = new URLSearchParams(window.location.search);
+    const want = params.get("course");
+    if (want && studyCourses().some((c) => c.id === want)) {
+      courseSel.value = want;
+      courseSel.dispatchEvent(new Event("change"));
+      fillUnits(want, params.get("unit"));
+      renderTags();
+    }
   }
 
   function addTag(raw) {
@@ -291,8 +343,12 @@
       showError(t(`每个标签最多 ${MAX_TAG_LEN} 个字`, `Each tag can be at most ${MAX_TAG_LEN} characters`));
       return false;
     }
-    if (tags.length >= MAX_TAGS) {
-      showError(t(`最多 ${MAX_TAGS} 个标签`, `At most ${MAX_TAGS} tags`));
+    if (text.startsWith("@")) {
+      showError(t("以 @ 开头的标签留给「对应课程」用，请用上面的选项", "Tags starting with @ are reserved; use the course option above"));
+      return false;
+    }
+    if (tags.length >= maxUserTags()) {
+      showError(t(`最多 ${maxUserTags()} 个标签`, `At most ${maxUserTags()} tags`));
       return false;
     }
     showError("");
@@ -344,7 +400,7 @@
     }
     fd.append("subject", subject);
     fd.append("summary", $("up-summary-in").value.trim());
-    fd.append("tags", JSON.stringify(tags));
+    fd.append("tags", JSON.stringify(unitTag() ? [unitTag(), ...tags] : tags));
     if (kind === "link") fd.append("url", url);
     else fd.append("file", chosenFile);
 
@@ -402,6 +458,8 @@
     ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
     ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
     drop.addEventListener("drop", (e) => pickFile(e.dataTransfer && e.dataTransfer.files[0]));
+
+    bindCourseUnit();
 
     ["up-title-in", "up-subj-in", "up-curr-in"].forEach((id) => {
       $(id).addEventListener("input", renderPreview);

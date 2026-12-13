@@ -347,6 +347,7 @@ button.history-title:focus-visible { outline: 2px solid var(--brand); outline-of
 
 .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .field-hint { margin-top: 5px; font-size: 12px; color: var(--ink-3); }
+#up-unit-hint { margin: -8px 0 14px; } /* sits under the course/unit pickers, outside a .form-group */
 .field-count { float: right; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* Tag input */

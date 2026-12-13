@@ -1315,6 +1315,22 @@
   }
 
   /* ---------- Public API ---------- */
+  /* ---------- Course-unit tags ----------
+     An upload can carry one tag "@<course id>/<unit>" (e.g. "@ap-chem/7"). It ties the upload to
+     that unit of the course roadmap and is shown as "AP Chemistry · Unit 7" instead of raw text. */
+  const UNIT_TAG = /^@([a-z0-9-]{1,16})\/(\d{1,2})$/;
+  function parseUnitTag(tag) {
+    const m = UNIT_TAG.exec(String(tag || ""));
+    return m ? { course: m[1], unit: Number(m[2]) } : null;
+  }
+  function makeUnitTag(course, unit) { return `@${course}/${unit}`; }
+  function tagLabel(tag) {
+    const u = parseUnitTag(tag);
+    if (!u) return tag;
+    const c = ((window.OPENPH_STUDY || {}).courses || []).find((x) => x.id === u.course);
+    return `${c ? c.name : u.course} · Unit ${u.unit}`;
+  }
+
   window.OpenPH = {
     state,
     t,
@@ -1342,6 +1358,9 @@
     subjectCover,
     refreshReviewBadge,
     track,
+    parseUnitTag,
+    makeUnitTag,
+    tagLabel,
     registerPage(name, initFn) {
       pageRegistry[name] = initFn;
     },

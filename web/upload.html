@@ -140,6 +140,21 @@
                 </datalist>
               </div>
             </div>
+            <div class="form-row-2" data-public-only>
+              <div class="form-group">
+                <label for="up-course-in" data-zh="对应课程（可选）" data-en="Course (optional)">对应课程（可选）</label>
+                <select class="select-clean" id="up-course-in">
+                  <option value="" data-zh="不对应课程" data-en="None">不对应课程</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="up-unit-in">Unit</label>
+                <select class="select-clean" id="up-unit-in" disabled>
+                  <option value="">—</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-hint" id="up-unit-hint" data-public-only data-zh="选了课程和 Unit，这份资料也会出现在「课程路线图」对应的 Unit 下面。" data-en="Pick a course and unit and it also shows up under that unit in the course roadmap.">选了课程和 Unit，这份资料也会出现在「课程路线图」对应的 Unit 下面。</div>
             <div class="form-group">
               <label for="up-summary-in"><span data-zh="简介" data-en="Summary">简介</span><span class="field-count" data-count-for="up-summary-in">0/500</span></label>
               <textarea class="textarea-field" id="up-summary-in" maxlength="500" rows="3" data-ph-zh="覆盖哪几章、适合什么时候用" data-ph-en="Which chapters, and when it helps" placeholder="覆盖哪几章、适合什么时候用"></textarea>
@@ -241,6 +256,7 @@
   <script src="assets/pocketbase.umd.js"></script>
   <script src="assets/openph-api.js"></script>
   <script src="assets/data.js"></script>
+  <script src="assets/study-data.js"></script>
   <script src="assets/app.js"></script>
   <script src="assets/markdown.js"></script>
   <script src="assets/viewer.js"></script>
