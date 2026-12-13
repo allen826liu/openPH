@@ -61,6 +61,14 @@ ssh -N -L 8090:127.0.0.1:8090 -i ~/.ssh/openph_cn openph-deploy@47.76.156.205
 
 把某人设成审核员：后台 → users → 找到他 → `role` 改成 `moderator`。
 
+### 意见（许愿池）
+
+- 表：`wishes`（意见）、`wish_votes`（投票，只由钩子读写）。钩子：`pb_hooks/wishes.pb.js`。
+- 提交：登录后直接公开，每人每天 3 条，提的人自动投一票。作者字段不公开。
+- 投票：不登录也能投，按浏览器里的匿名编号算一票（只存哈希）；登录后按账号算，换设备也认得。登录时会把这个浏览器之前的匿名票并到账号上。校内认证账号的票是「认证票」。投票接口同一 IP 每分钟最多 40 次。
+- 审核员：在意见页每条下面改进展（待认领 / 已立项 / 开发中 / 已解决）、写进展说明、撤下（可撤销）。真删除只有 superuser。
+- 关掉：`web/assets/data.js` 里 `wishesBackend: false`。
+
 ### 使用统计
 
 - 前端用 `OpenPH.track("前缀:名字")` 记匿名事件（`web/assets/app.js`），后端 `backend/pb_hooks/stats.pb.js` 收进 `stats_daily`（每天每个事件的次数，长期保留）和 `stats_visitors`（访客编号哈希，35 天后自动删）。不存 IP、不记输入内容、不关联账号。

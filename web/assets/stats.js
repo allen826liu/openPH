@@ -45,7 +45,8 @@
     "search:empty": ["搜索没结果", "Search with no results"],
     "auth:login": ["登录成功", "Signed in"],
     "upload:submit": ["提交资料", "Submitted an upload"],
-    "board:vote": ["许愿池投票", "Voted on a wish"]
+    "board:vote": ["许愿池投票", "Voted on a wish"],
+    "board:post": ["提交意见", "Posted feedback"]
   };
 
   const GROUPS = [

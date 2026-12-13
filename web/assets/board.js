@@ -41,6 +41,17 @@
 
     const lang = window.OpenPH.state.lang;
     const t = window.OpenPH.t;
+    const esc = window.OpenPH.esc;
+    const backend = window.OpenPH.wishesBackend();
+    const st0 = window.OpenPH.state.wishes;
+    if (backend && (st0 === null || st0 === "error")) {
+      renderPipelineCounts(0);
+      listEl.innerHTML = `<div class="lib-empty"><p>${st0 === null
+        ? t("加载中…", "Loading…")
+        : t("暂时连不上服务器，稍后刷新再试。", "Can't reach the server right now. Refresh in a bit.")}</p></div>`;
+      return;
+    }
+    const isMod = backend && window.OpenPHApi && window.OpenPHApi.isModerator();
 
     let items = window.OpenPH.getAllWishes().filter((w) => {
       return statusFilter === "all" || w.status === statusFilter;
@@ -56,7 +67,9 @@
 
     if (!items.length) {
       listEl.innerHTML = `<div class="lib-empty"><p>${statusFilter === "all"
-        ? t("许愿池还是空的。提交入口开放后，大家提的意见会显示在这里。", "The wishing well is empty. Once posting opens, everyone's ideas show up here.")
+        ? (backend
+          ? t("还没有人提意见。有不顺手的事，来提第一条吧。", "No feedback yet. Got something that bugs you? Post the first one.")
+          : t("许愿池还是空的。提交入口开放后，大家提的意见会显示在这里。", "The wishing well is empty. Once posting opens, everyone's ideas show up here."))
         : t("这一步暂时还没有意见。", "Nothing at this stage yet.")}</p></div>`;
       return;
     }
@@ -66,12 +79,13 @@
       const st = STATUS_META[w.status] || STATUS_META.open;
       const btnCls = counts.userVote === "verified" ? "voted-verified" : (counts.userVote === "anon" ? "voted-anon" : "");
       const copy = w[lang];
+      const grade = Array.isArray(w.grade) ? w.grade[lang === "en" ? 1 : 0] : w.grade;
       const toolHref = w.linkedToolTab ? `tools.html?tool=${w.linkedToolTab}#workbench` : (w.linkedTool || "");
 
       return `
-        <article class="wish-item" id="${w.id}">
+        <article class="wish-item" id="${esc(w.id)}">
           <div class="vote-col">
-            <button type="button" class="vote-btn ${btnCls}" data-vote="${w.id}" aria-pressed="${Boolean(counts.userVote)}" title="${t("总票数", "Total votes")}">
+            <button type="button" class="vote-btn ${btnCls}" data-vote="${esc(w.id)}" aria-pressed="${Boolean(counts.userVote)}" title="${t("总票数", "Total votes")}">
               <span style="font-size:10px;line-height:1">▲</span>
               <span class="vote-num">${counts.total}</span>
             </button>
@@ -80,20 +94,30 @@
 
           <div class="wish-body">
             <div class="wish-head-row">
-              <h3 class="wish-title">${copy.title}</h3>
+              <h3 class="wish-title">${esc(copy.title)}</h3>
               ${toolHref ? `<a class="btn btn-primary btn-xs" href="${toolHref}">${t("打开工具 →", "Open tool →")}</a>` : ""}
             </div>
-            <p class="wish-desc">${copy.desc}</p>
-            ${copy.statusNote ? `<p class="wish-note"><span>${t("进展", "Progress")}</span>${copy.statusNote}</p>` : ""}
+            <p class="wish-desc">${esc(copy.desc)}</p>
+            ${copy.statusNote ? `<p class="wish-note"><span>${t("进展", "Progress")}</span>${esc(copy.statusNote)}</p>` : ""}
             <div class="wish-meta">
               <span class="wish-stage">${progressHTML(w.status)}<span class="status-dot ${st.cls}">${st[lang]}</span></span>
-              <span>${w.grade}</span>
-              <span>${w.time[lang]}</span>
+              ${grade ? `<span>${esc(grade)}</span>` : ""}
+              <span>${esc(w.time[lang])}</span>
             </div>
             ${counts.userVote === "anon" && (window.OPENPH_CONFIG || {}).authEnabled ? `
               <div class="upgrade-nudge">
                 <span>${t("已支持 ·", "Supported ·")}</span>
                 <button type="button" data-upgrade-auth>${t("登录升级为认证票", "Verify vote")}</button>
+              </div>
+            ` : ""}
+            ${isMod ? `
+              <div class="wish-mod">
+                <span>${t("审核员", "Moderator")}</span>
+                <select class="select-clean" data-wish-status="${esc(w.id)}" aria-label="${t("进展", "Stage")}">
+                  ${STAGES.map((s) => `<option value="${s}"${s === w.status ? " selected" : ""}>${STATUS_META[s][lang]}</option>`).join("")}
+                </select>
+                <button type="button" class="btn btn-ghost btn-xs" data-wish-note="${esc(w.id)}">${t("写进展", "Edit note")}</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-wish-remove="${esc(w.id)}">${t("撤下", "Take down")}</button>
               </div>
             ` : ""}
           </div>
@@ -102,10 +126,68 @@
     }).join("");
 
     listEl.querySelectorAll("[data-vote]").forEach((btn) => {
-      btn.addEventListener("click", () => { if (window.OpenPH.toggleVote(btn.dataset.vote) && window.OpenPH.state.votes[btn.dataset.vote]) window.OpenPH.track("board:vote"); });
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.vote;
+        if (window.OpenPH.toggleVote(id) && !backend && window.OpenPH.state.votes[id]) window.OpenPH.track("board:vote");
+      });
     });
+    if (isMod) bindModeration(listEl);
     listEl.querySelectorAll("[data-upgrade-auth]").forEach((btn) => {
       btn.addEventListener("click", () => window.OpenPH.openAuthModal());
+    });
+  }
+
+  /* ---------- Moderators: stage, progress note, take down ---------- */
+  function moderate(id, data, okMsg) {
+    const t = window.OpenPH.t;
+    return window.OpenPHApi.wishModerate(id, data)
+      .then((rec) => {
+        window.OpenPH.replaceWishRecord(rec);
+        window.OpenPH.showToast(okMsg);
+        return rec;
+      })
+      .catch((err) => {
+        window.OpenPH.showToast(window.OpenPHApi.friendlyError(err));
+        window.OpenPH.loadWishes(true);
+      });
+  }
+
+  function bindModeration(listEl) {
+    const t = window.OpenPH.t;
+    const find = (id) => window.OpenPH.getAllWishes().find((w) => w.id === id);
+    listEl.querySelectorAll("[data-wish-status]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        moderate(sel.dataset.wishStatus, { status: sel.value }, t("进展已更新", "Stage updated"));
+      });
+    });
+    listEl.querySelectorAll("[data-wish-note]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const w = find(btn.dataset.wishNote);
+        if (!w) return;
+        const note = window.prompt(t("进展说明（例如：已交给 CS 社，下周上线）。留空就不显示。", "Progress note (leave empty to hide):"), w.zh.statusNote || "");
+        if (note === null) return;
+        moderate(w.id, { status_note: note.trim().slice(0, 200) }, t("进展说明已保存", "Note saved"));
+      });
+    });
+    listEl.querySelectorAll("[data-wish-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const w = find(btn.dataset.wishRemove);
+        if (!w) return;
+        if (!window.confirm(t(`撤下「${w.zh.title}」？\n撤下后所有人都看不到它，票数保留。`, `Take down "${w.zh.title}"? Nobody will see it; votes are kept.`))) return;
+        const prev = w.status;
+        moderate(w.id, { status: "removed" }, t("已撤下", "Taken down")).then((rec) => {
+          if (!rec) return;
+          window.OpenPH.showToast(t("已撤下", "Taken down"), {
+            action: {
+              label: t("撤销", "Undo"),
+              onClick: () => window.OpenPHApi.wishModerate(w.id, { status: prev })
+                .then(() => window.OpenPH.loadWishes(true))
+                .then(() => window.OpenPH.showToast(t("已恢复", "Restored")))
+                .catch((err) => window.OpenPH.showToast(window.OpenPHApi.friendlyError(err)))
+            }
+          });
+        });
+      });
     });
   }
 
@@ -118,7 +200,7 @@
       return;
     }
     if (!window.OpenPH.state.user) {
-      window.OpenPH.showToast(window.OpenPH.t("提交需先登录 PH 学校邮箱", "Sign in with PH email to submit"));
+      window.OpenPH.showToast(window.OpenPH.t("提意见需要先登录", "Sign in to post"));
       window.OpenPH.openAuthModal(openSubmitWishModal);
       return;
     }
@@ -169,6 +251,27 @@
       const desc = document.getElementById("wish-desc-in").value.trim();
       const u = window.OpenPH.state.user;
       if (!title || !desc) return;
+      const t = window.OpenPH.t;
+
+      if (window.OpenPH.wishesBackend()) {
+        const form = e.target;
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        window.OpenPHApi.wishCreate({ title, desc, category })
+          .then((rec) => {
+            window.OpenPH.addWishRecord(rec);
+            window.OpenPH.track("board:post");
+            form.reset();
+            window.OpenPH.closeModal("submit-wish-modal");
+            statusFilter = "all";
+            document.querySelectorAll("#wish-status-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.status === "all"));
+            window.OpenPH.showToast(t("已发布，你自动投了一票", "Posted — your vote is counted"));
+          })
+          .catch((err) => window.OpenPH.showToast(window.OpenPHApi.friendlyError(err)))
+          .then(() => { btn.disabled = false; });
+        return;
+      }
 
       const nextNum = 30 + window.OpenPH.state.customWishes.length;
       const id = `W-0${nextNum}`;
