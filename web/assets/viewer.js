@@ -166,6 +166,7 @@
     if (!wasOpen) lastFocus = document.activeElement;
     if (current && current.onClose && wasOpen) current.onClose();
     current = o;
+    if (window.OpenPH && window.OpenPH.track) window.OpenPH.track("material:view." + (o.kind || "doc"));
 
     root.dataset.kind = o.kind || "doc";
     root.querySelector(".viewer-tags").innerHTML = (o.tags || []).filter(Boolean)
