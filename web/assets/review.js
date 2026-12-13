@@ -59,7 +59,7 @@
   }
 
   function tagsOf(m) {
-    return Array.isArray(m.tags) ? m.tags : [];
+    return (Array.isArray(m.tags) ? m.tags : []).map(window.OpenPH.tagLabel);
   }
 
   /* ---------- Gate ---------- */

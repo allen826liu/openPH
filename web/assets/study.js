@@ -80,10 +80,19 @@
     return window.OpenPH.t(zh, en);
   }
 
+  // For the course roadmap: approved uploads tagged to a course unit, and a way to open one.
+  window.OpenPHStudyLib = {
+    unitUploads(courseId, unit) {
+      const tag = window.OpenPH.makeUnitTag(courseId, unit);
+      return backendRes.filter((r) => (r.tags || []).includes(tag));
+    },
+    open: (id) => openDrawer(id)
+  };
+
   function loadBackend() {
     if (!window.OpenPHApi) return Promise.resolve(false);
     return window.OpenPHApi.listApproved()
-      .then((items) => { backendRes = items.map(normalize); return true; })
+      .then((items) => { backendRes = items.map(normalize); if (window.OpenPHStudyPlan) window.OpenPHStudyPlan.renderPlan(); return true; })
       .catch(() => false); // offline / server down: keep whatever we have, static data still shows
   }
 
@@ -94,7 +103,7 @@
   /* ---------- Filtering ---------- */
   function matchesQuery(r) {
     if (!query.trim()) return true;
-    const hay = `${r.curriculum} ${currLabel(r.curriculum)} ${r.subject} ${r.zh.title} ${r.zh.note} ${r.en.title} ${r.en.note} ${(r.tags || []).join(" ")} ${r.backend ? r.uploader : ""}`.toLowerCase();
+    const hay = `${r.curriculum} ${currLabel(r.curriculum)} ${r.subject} ${r.zh.title} ${r.zh.note} ${r.en.title} ${r.en.note} ${(r.tags || []).map(window.OpenPH.tagLabel).join(" ")} ${r.backend ? r.uploader : ""}`.toLowerCase();
     return hay.includes(query.trim().toLowerCase());
   }
 
@@ -366,7 +375,7 @@
       : `<span>${esc(copy.curator)}</span><span>${esc(res.updated)}</span>`;
     const base = {
       title: copy.title,
-      tags: [currLabel(res.curriculum), res.subject, res.sourceLabel[lang]].concat(res.backend ? res.tags || [] : []),
+      tags: [currLabel(res.curriculum), res.subject, res.sourceLabel[lang]].concat(res.backend ? (res.tags || []).map(window.OpenPH.tagLabel) : []),
       meta,
       actions: viewerActions(res),
       onClose: () => { if (activeDrawerId === resId) activeDrawerId = null; }
