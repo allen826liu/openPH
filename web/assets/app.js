@@ -264,7 +264,7 @@
     const cls = size === "xl" ? "avatar avatar-xl" : "avatar";
     const url = api() && u && u.avatar ? api().avatarUrl(u, size === "xl" ? "" : "100x100") : "";
     const initial = esc((Array.from(displayName(u))[0] || "?").toUpperCase());
-    return `<span class="${cls}" style="${coverStyle(id)}">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : initial}</span>`;
+    return `<span class="${cls}" style="${coverStyle(id)}" aria-hidden="true">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : initial}</span>`;
   }
 
   /* ---------- Header account button + menu ---------- */
@@ -277,7 +277,7 @@
     const name = esc(displayName(u));
     return `
       <div class="acct" data-acct>
-        <button type="button" class="acct-btn" aria-haspopup="menu" aria-expanded="false">${avatarHTML(u)}<span class="acct-name">${name}</span></button>
+        <button type="button" class="acct-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${t("账号：", "Account: ")}${name}">${avatarHTML(u)}<span class="acct-name">${name}</span></button>
         <div class="acct-menu" role="menu" hidden>
           <div class="acct-menu-head"><strong>${name}</strong><span>${u.campus ? t("校内认证", "Verified PH") : t("普通账号", "Standard account")}</span></div>
           <a href="me.html" role="menuitem">${t("我的借阅证", "My reader card")}</a>
