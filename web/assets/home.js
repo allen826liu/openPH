@@ -10,7 +10,7 @@
   const SECTIONS = [
     {
       id: "sec-study",
-      href: "study.html",
+      href: "/study",
       zh: "学习资料", en: "Study",
       color: "var(--bk-blue)",
       desc: ["考前手册、讲义和公式速查卡", "Exam briefs, notes and formula cards"],
@@ -22,7 +22,7 @@
     },
     {
       id: "sec-clubs",
-      href: "clubs.html",
+      href: "/clubs",
       zh: "社团", en: "Clubs",
       color: "var(--bk-yellow)",
       soon: true,
@@ -31,7 +31,7 @@
     },
     {
       id: "sec-tools",
-      href: "tools.html",
+      href: "/tools",
       zh: "工具", en: "Tools",
       color: "var(--bk-teal)",
       desc: ["算分、DDL 看板、错题本，打开就能用", "Grade planner, deadline board, mistake log"],
@@ -42,7 +42,7 @@
     },
     {
       id: "sec-board",
-      href: "board.html",
+      href: "/board",
       zh: "意见", en: "Feedback",
       color: "var(--bk-coral)",
       desc: ["说出校园里不方便的事，给别人的想法投票", "Name what's inconvenient on campus, vote on ideas"],
@@ -85,7 +85,7 @@
     if (!el) return;
     const P = window.OpenPHPlanner;
     const t = window.OpenPH.t;
-    const board = "tools.html?tool=ddl#workbench";
+    const board = "/tools?tool=ddl#workbench";
     const head = `<div class="desk-head"><h2>${t("接下来的 DDL", "Coming up")}</h2><a href="${board}">${t("DDL 看板", "Deadline board")} →</a></div>`;
     const up = P ? P.upcoming(3) : [];
     if (!up.length) {
@@ -116,11 +116,11 @@
     if (!el) return;
     const t = window.OpenPH.t;
     const lang = window.OpenPH.state.lang;
-    const tools = window.OPENPH_DATA.tools.filter((x) => x.live && (x.workbenchTab || (x.href && x.href !== "study.html")));
+    const tools = window.OPENPH_DATA.tools.filter((x) => x.live && (x.workbenchTab || (x.href && x.href !== "/study")));
     el.innerHTML = `
-      <div class="desk-head"><h2>${t("直接打开", "Open a tool")}</h2><a href="tools.html">${t("全部工具", "All tools")} →</a></div>
+      <div class="desk-head"><h2>${t("直接打开", "Open a tool")}</h2><a href="/tools">${t("全部工具", "All tools")} →</a></div>
       <ul class="tool-list">${tools.map((x) => {
-        const href = x.workbenchTab ? `tools.html?tool=${x.workbenchTab}#workbench` : x.href;
+        const href = x.workbenchTab ? `/tools?tool=${x.workbenchTab}#workbench` : x.href;
         const c = window.OpenPH.coverRecipe(x.id);
         return `<li><a href="${href}">
           <span class="tool-tab" style="--tab:${c.c1};--tab2:${c.c2}" aria-hidden="true"></span>

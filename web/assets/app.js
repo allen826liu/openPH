@@ -280,9 +280,9 @@
         <button type="button" class="acct-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${t("账号：", "Account: ")}${name}">${avatarHTML(u)}<span class="acct-name">${name}</span></button>
         <div class="acct-menu" role="menu" hidden>
           <div class="acct-menu-head"><strong>${name}</strong><span>${u.campus ? t("校内认证", "Verified PH") : t("普通账号", "Standard account")}</span></div>
-          <a href="me.html" role="menuitem">${t("我的借阅证", "My reader card")}</a>
-          <a href="upload.html" role="menuitem">${t("上传资料", "Upload")}</a>
-          ${u.role === "moderator" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a><a href="stats.html" role="menuitem">${t("使用统计", "Usage stats")}</a>` : ""}
+          <a href="/me" role="menuitem">${t("我的借阅证", "My reader card")}</a>
+          <a href="/upload" role="menuitem">${t("上传资料", "Upload")}</a>
+          ${u.role === "moderator" ? `<a href="/review" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a><a href="/stats" role="menuitem">${t("使用统计", "Usage stats")}</a>` : ""}
           <button type="button" class="danger" role="menuitem" data-logout>${t("退出登录", "Sign out")}</button>
         </div>
       </div>`;
@@ -683,7 +683,7 @@
       html += `<div class="sr-group"><div class="sr-label">${t("校园工具", "Tools")}</div>`;
       tools.slice(0, 4).forEach((item) => {
         const copy = item[state.lang];
-        const href = item.href ? item.href : (item.workbenchTab ? `tools.html?tool=${item.workbenchTab}#workbench` : "tools.html");
+        const href = item.href ? item.href : (item.workbenchTab ? `/tools?tool=${item.workbenchTab}#workbench` : "/tools");
         html += `<a class="sr-item" href="${href}" data-sr-tool="${item.workbenchTab || ""}">
           <div class="sr-item-l">
             <span class="mini-cover" style="${coverStyle(item.id)}" aria-hidden="true">${item.glyph}</span>
@@ -702,7 +702,7 @@
       const pick = (v) => (v && typeof v === "object" ? v[state.lang] || v.zh || v.en : v || "");
       html += `<div class="sr-group"><div class="sr-label">${t("课程路线图和速查卡", "Course roadmaps & cheat sheets")}</div>`;
       courses.slice(0, 3).forEach((c) => {
-        html += `<a class="sr-item" href="study.html?course=${encodeURIComponent(c.id)}">
+        html += `<a class="sr-item" href="/study?course=${encodeURIComponent(c.id)}">
           <div class="sr-item-l"><div style="min-width:0">
             <div class="sr-item-title">${esc(c.name)}</div>
             <div class="sr-item-sub">${t(`课程路线图 · ${c.units.length} 个 Unit`, `Course roadmap · ${c.units.length} units`)}</div>
@@ -711,7 +711,7 @@
         </a>`;
       });
       sheets.slice(0, 3).forEach((s) => {
-        html += `<a class="sr-item" href="study.html?view=sheets&amp;sheet=${encodeURIComponent(s.id)}">
+        html += `<a class="sr-item" href="/study?view=sheets&amp;sheet=${encodeURIComponent(s.id)}">
           <div class="sr-item-l"><div style="min-width:0">
             <div class="sr-item-title">${esc(pick(s.title))}</div>
             <div class="sr-item-sub">${t(`速查卡 · ${s.items.length} 条`, `Cheat sheet · ${s.items.length} items`)}</div>
@@ -725,7 +725,7 @@
       html += `<div class="sr-group"><div class="sr-label">${t("学习资料", "Study Hub")}</div>`;
       resources.slice(0, 4).forEach((item) => {
         const copy = item[state.lang];
-        html += `<a class="sr-item" href="study.html?open=${item.id}">
+        html += `<a class="sr-item" href="/study?open=${item.id}">
           <div class="sr-item-l">
             <span class="mini-cover" style="${coverStyle(item.id)}" aria-hidden="true">${item.glyph}</span>
             <div style="min-width:0">
@@ -743,7 +743,7 @@
       wishes.slice(0, 3).forEach((item) => {
         const copy = item[state.lang];
         const counts = getWishCounts(item);
-        html += `<a class="sr-item" href="board.html#${item.id}">
+        html += `<a class="sr-item" href="/board#${item.id}">
           <div class="sr-item-l" style="min-width:0">
             <span class="wish-id">${item.id}</span>
             <div class="sr-item-title">${copy.title}</div>
@@ -997,8 +997,8 @@
   }
 
   function prefetchSiblings() {
-    const pages = ["index.html", "study.html", "tools.html", "board.html"];
-    if ((window.OPENPH_CONFIG || {}).clubsEnabled) pages.push("clubs.html");
+    const pages = ["/", "/study", "/tools", "/board"];
+    if ((window.OPENPH_CONFIG || {}).clubsEnabled) pages.push("/clubs");
     pages.forEach((p) => {
       const u = new URL(p, window.location.href);
       if (u.pathname !== window.location.pathname && !pageCache.has(u.pathname)) {
@@ -1007,11 +1007,16 @@
     });
   }
 
+  // "/study", "/study.html", "study.html?x" → "study"; "/" and "/index(.html)" → "index"
+  function pageKey(pathOrHref) {
+    const last = String(pathOrHref || "").split("?")[0].split("#")[0].split("/").pop().replace(/\.html$/, "");
+    return last || "index";
+  }
+
   function syncActiveNav(pathname) {
-    const file = pathname.split("/").pop() || "index.html";
+    const file = pageKey(pathname);
     const match = (href) => {
-      const target = (href || "").split("/").pop().split("?")[0].split("#")[0] || "index.html";
-      return target === file || (file === "" && target === "index.html");
+      return pageKey(href) === file;
     };
     document.querySelectorAll(".nav-links a, .mobile-dock a").forEach((a) => {
       const on = match(a.getAttribute("href"));
@@ -1024,9 +1029,12 @@
 
   const FULL_LOAD_PAGES = ["me", "upload", "review", "stats"];
   function needsFullLoad(url) {
-    const file = url.pathname.split("/").pop();
-    return FULL_LOAD_PAGES.some((p) => file === p + ".html") || FULL_LOAD_PAGES.includes(document.body.dataset.page);
+    return FULL_LOAD_PAGES.includes(pageKey(url.pathname)) || FULL_LOAD_PAGES.includes(document.body.dataset.page);
   }
+
+  // The page whose content is on screen. On back/forward the address bar has already changed
+  // before popstate fires, so compare with this, not with window.location.
+  let shownKey = window.location.pathname + window.location.search;
 
   async function navigateTo(rawUrl, push = true) {
     if (isNavigating) return;
@@ -1039,7 +1047,7 @@
     }
 
     // Same page hash scroll only
-    if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) {
+    if (targetUrl.pathname + targetUrl.search === shownKey) {
       if (targetUrl.hash) {
         const el = document.querySelector(targetUrl.hash);
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1104,6 +1112,7 @@
       if (curFooter && nextFooter) curFooter.innerHTML = nextFooter.innerHTML;
 
       if (push) history.pushState({}, "", targetUrl.href);
+      shownKey = targetUrl.pathname + targetUrl.search;
 
       syncActiveNav(targetUrl.pathname);
 
@@ -1153,7 +1162,8 @@
       if (!href || href.startsWith("#") || href.startsWith("mailto:") || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
-      if (!url.pathname.endsWith(".html") && !url.pathname.endsWith("/")) return;
+      // Site pages only: "/", "/study", "/study.html" — not files such as /assets/… or /api/…
+      if (!/^\/(?:[a-z0-9-]+(?:\.html)?)?$/.test(url.pathname)) return;
       if (needsFullLoad(url)) return;
       e.preventDefault();
       navigateTo(url.href, true);

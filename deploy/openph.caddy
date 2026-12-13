@@ -15,6 +15,23 @@ openph.cn {
 		format json
 	}
 
+	# 干净地址：页面链接都写成 /study 这种（try_files 会找 study.html）。
+	# 旧的 /study.html、/index.html 地址 301 到干净地址，保留 ? 后面的参数。只管根目录下的页面，不碰 /api、/assets。
+	@index_q {
+		path /index /index.html
+		expression {query} != ""
+	}
+	redir @index_q /?{query} 301
+	@index path /index /index.html
+	redir @index / 301
+	@html_q {
+		path_regexp page ^/([a-z0-9-]+)\.html$
+		expression {query} != ""
+	}
+	redir @html_q /{re.page.1}?{query} 301
+	@html path_regexp page ^/([a-z0-9-]+)\.html$
+	redir @html /{re.page.1} 301
+
 	# 隐藏文件、仓库说明文件不对外
 	@blocked path /.* *.md
 	handle @blocked {

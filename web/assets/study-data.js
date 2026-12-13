@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpenPH — Study planning data (shared by tools.html, study.html, home)
+   OpenPH — Study planning data (shared by /tools, /study, home)
 
    Rules for editing this file (see docs/roadmap-top10.md):
    - Only real, checkable content. No made-up dates, teachers, reviews or numbers.

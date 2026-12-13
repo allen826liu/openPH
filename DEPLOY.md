@@ -67,6 +67,10 @@ ssh -N -L 8090:127.0.0.1:8090 -i ~/.ssh/openph_cn openph-deploy@47.76.156.205
 - 审核员登录后在账号菜单里点「使用统计」（`/stats.html`）。没有审核员账号就先在 PocketBase 后台把自己的 `role` 改成 `moderator`。
 - 加新功能的统计：给区域加 `data-track-use="tool:xxx"`（第一次操作记一次），或给按钮加 `data-track="tool:xxx.copy"`（每点一次记一次）；事件名前缀只能是 page / tool / study / res / search / auth / upload / board / material，名字只用小写字母、数字和 `. _ -`。再在 `web/assets/stats.js` 的 `LABELS` 里加中文名。
 
+### 页面地址不带 .html
+
+页面链接一律写成 `/study`、`/tools?tool=gpa`，首页写 `/`，**不要写 `study.html`**。线上由 Caddy 的 `try_files {path} {path}.html` 找到文件，旧的 `/xxx.html` 地址会 301 到干净地址。本地 `backend/dev.sh` 靠 `pb_hooks/cleanurls.pb.js` 做同样的事。
+
 ## 改 Caddy 配置
 
 直接改 [`deploy/openph.caddy`](deploy/openph.caddy)，然后走 PR 合并。服务器上的 `openph-caddy-apply` 会：

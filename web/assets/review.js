@@ -96,7 +96,7 @@
     const meta = [
       `<span class="review-kind">${esc(t(kind.zh, kind.en))}</span>`,
       currOf(m) ? `<span>${esc(currOf(m))}${m.subject ? " · " + esc(m.subject) : ""}</span>` : "",
-      `<span><a href="me.html?u=${encodeURIComponent(a.id)}">${esc(a.name)}</a> <em class="${a.campus ? "is-campus" : "is-outside"}">${a.campus ? t("校内", "PH") : t("校外邮箱", "Outside email")}</em></span>`,
+      `<span><a href="/me?u=${encodeURIComponent(a.id)}">${esc(a.name)}</a> <em class="${a.campus ? "is-campus" : "is-outside"}">${a.campus ? t("校内", "PH") : t("校外邮箱", "Outside email")}</em></span>`,
       `<span>${esc(ago(m.created))}</span>`
     ].filter(Boolean).join("");
     const tags = tagsOf(m).map((tg) => `<span class="tag tag-neutral">${esc(tg)}</span>`).join("");
@@ -267,7 +267,7 @@
     const o = {
       title: m.title,
       tags: [t(kind.zh, kind.en), currOf(m), m.subject].concat(tagsOf(m)),
-      meta: `<a href="me.html?u=${encodeURIComponent(a.id)}">${esc(a.name)}</a><span>${esc(ago(m.created))}</span>${m.summary ? `<span class="viewer-note" title="${esc(m.summary)}">${esc(m.summary)}</span>` : ""}`,
+      meta: `<a href="/me?u=${encodeURIComponent(a.id)}">${esc(a.name)}</a><span>${esc(ago(m.created))}</span>${m.summary ? `<span class="viewer-note" title="${esc(m.summary)}">${esc(m.summary)}</span>` : ""}`,
       kind: m.kind
     };
     if (m.kind === "pdf" || m.kind === "image") Object.assign(o, { src: fileUrl, newTab: fileUrl });
