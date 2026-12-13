@@ -105,12 +105,78 @@
     }
   }
 
+  // Uploaded HTML often pulls KaTeX / Marked from a public CDN. The site's CSP blocks outside
+  // scripts (and jsdelivr is slow or blocked in mainland China), and the sandboxed preview has no
+  // origin of its own, so it can't load files from openph.cn reliably either. So the copies in
+  // web/vendor/ are pasted into the page inline: the preview makes no network requests for them.
+  // Other outside scripts stay blocked by the CSP.
+  const VENDOR_RULES = [
+    // katex 0.16.x → our 0.16.11; only the files we ship
+    [/^https?:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/katex@0\.16(?:\.\d+)?\/dist\/katex(?:\.min)?\.js(?:[?#].*)?$/, "katex@0.16.11/dist/katex.min.js"],
+    [/^https?:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/katex@0\.16(?:\.\d+)?\/dist\/contrib\/auto-render(?:\.min)?\.js(?:[?#].*)?$/, "katex@0.16.11/dist/contrib/auto-render.min.js"],
+    [/^https?:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/katex@0\.16(?:\.\d+)?\/dist\/katex(?:\.min)?\.css(?:[?#].*)?$/, "katex@0.16.11/dist/katex.inline.min.css"],
+    // marked 4–15 or unversioned (same marked.parse API) → our 12.0.2
+    [/^https?:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/marked(?:@(?:[4-9]|1[0-5])(?:\.\d+){0,2})?\/(?:lib\/)?marked(?:\.umd|\.min)?\.js(?:[?#].*)?$/, "marked@12.0.2/marked.min.js"]
+  ];
+  const vendorCache = new Map();
+  function vendorPath(url) {
+    const rule = VENDOR_RULES.find(([re]) => re.test(String(url).trim()));
+    return rule ? rule[1] : null;
+  }
+  function vendorText(path) {
+    if (!vendorCache.has(path)) {
+      vendorCache.set(path, fetch("/vendor/" + path)
+        .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+        .catch((err) => { vendorCache.delete(path); throw err; }));
+    }
+    return vendorCache.get(path);
+  }
+  const SCRIPT_TAG = /<script\b([^>]*)>\s*<\/script\s*>/gi;
+  const LINK_TAG = /<link\b[^>]*>/gi;
+  const attr = (tag, name) => {
+    const m = new RegExp("\\s" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i").exec(tag);
+    return m ? (m[1] ?? m[2] ?? m[3]) : null;
+  };
+  function inlineVendor(html) {
+    html = String(html);
+    const jobs = [];
+    html.replace(SCRIPT_TAG, (tag, attrs) => {
+      const type = (attr(" " + attrs, "type") || "").toLowerCase();
+      const path = !/module/.test(type) && vendorPath(attr(" " + attrs, "src") || "");
+      if (path) jobs.push(path);
+      return tag;
+    });
+    html.replace(LINK_TAG, (tag) => {
+      const path = /stylesheet/i.test(attr(tag, "rel") || "") && vendorPath(attr(tag, "href") || "");
+      if (path) jobs.push(path);
+      return tag;
+    });
+    if (!jobs.length) return Promise.resolve(html);
+    const unique = Array.from(new Set(jobs));
+    return Promise.all(unique.map((p) => vendorText(p).catch(() => null))).then((texts) => {
+      const got = new Map(unique.map((p, i) => [p, texts[i]]));
+      return html
+        .replace(SCRIPT_TAG, (tag, attrs) => {
+          const type = (attr(" " + attrs, "type") || "").toLowerCase();
+          const path = !/module/.test(type) && vendorPath(attr(" " + attrs, "src") || "");
+          const code = path && got.get(path);
+          return code ? `<script>${code.replace(/<\/script/gi, "<\\/script")}\n</script>` : tag;
+        })
+        .replace(LINK_TAG, (tag) => {
+          const path = /stylesheet/i.test(attr(tag, "rel") || "") && vendorPath(attr(tag, "href") || "");
+          const css = path && got.get(path);
+          return css ? `<style>${css.replace(/<\/style/gi, "<\\/style")}</style>` : tag;
+        });
+    });
+  }
+
   // Interactive HTML: sandboxed srcdoc iframe — scripts run, but never with
   // allow-same-origin, and the uploaded file is never used as the iframe src.
   function mountHtml(o, myToken) {
     const host = root.querySelector("[data-viewer-html]");
     Promise.resolve()
       .then(() => o.loadHtml())
+      .then(inlineVendor)
       .then((text) => {
         if (myToken !== token || !host.isConnected) return;
         const frame = document.createElement("iframe");
