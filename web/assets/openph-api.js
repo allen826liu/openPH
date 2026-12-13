@@ -155,6 +155,30 @@
     return privateFetch(record).then((r) => r.text());
   }
 
+  /* ---------- Christmas tree notes (author is never returned; /tree/mine says which are yours) ---------- */
+  const treeNotes = () => pb.collection("tree_notes");
+
+  function treeList() {
+    return treeNotes().getFullList({ sort: "-created", requestKey: null });
+  }
+  function treeCreate(data) {
+    return treeNotes().create(data, OPTS);
+  }
+  function treeDelete(id) {
+    return treeNotes().delete(id, OPTS);
+  }
+  function treeModerate(id, status) {
+    return treeNotes().update(id, { status }, OPTS);
+  }
+  // { ids: [...], open } when signed in; { ids: [], open } otherwise
+  function treeMine() {
+    const signedIn = !!currentUser();
+    const url = signedIn ? `${BASE}/api/openph/tree/mine` : `${BASE}/api/openph/tree/status`;
+    return fetch(url, signedIn ? { headers: { Authorization: pb.authStore.token } } : undefined)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => ({ ids: (j && Array.isArray(j.ids)) ? j.ids : [], open: !!(j && j.open) }));
+  }
+
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
     const me = currentUser();
@@ -216,7 +240,7 @@
     if (!err) return "出错了，请稍后再试";
     if (isOffline(err)) return "暂时连不上服务器";
     const msg = (err.response && err.response.message) || err.message || "";
-    if (hasCJK(msg)) return msg;
+    if (hasCJK(msg)) return msg.replace(/([。！？」）])\.$/, "$1"); // PocketBase appends "." to custom messages
     if (err.status === 429) return "操作太频繁，请稍后再试";
     if (err.status === 401) return "登录已过期，请重新登录";
     if (err.status === 403) return "没有权限做这件事";
@@ -260,6 +284,11 @@
     createMaterial,
     removeMaterial,
     addView,
+    treeList,
+    treeCreate,
+    treeDelete,
+    treeModerate,
+    treeMine,
     privateList,
     createPrivate,
     deletePrivate,

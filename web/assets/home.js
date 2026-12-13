@@ -55,6 +55,49 @@
 
   let backendCount = null;
 
+  /* ---------- Christmas tree entry: shown 1 Dec – 1 Jan (Asia/Shanghai), same window as the tree board ----------
+     ?season=xmas | newyear | off previews or hides it. */
+  function season() {
+    const force = new URLSearchParams(window.location.search).get("season");
+    if (force === "xmas" || force === "newyear") return force;
+    if (force === "off") return "";
+    const d = new Date(Date.now() + 8 * 3600 * 1000); // Shanghai wall clock, read with UTC getters
+    const m = d.getUTCMonth() + 1, day = d.getUTCDate();
+    if (m === 12 && day <= 25) return "xmas";
+    if ((m === 12 && day >= 26) || (m === 1 && day === 1)) return "newyear";
+    return "";
+  }
+
+  // A small inked tree, same line weight and palette as tree.html
+  const MINI_TREE = `<svg viewBox="0 0 56 72" aria-hidden="true">
+    <path d="M28 6 L43 27 H36 L49 45 H41 L54 63 H2 L15 45 H7 L20 27 H13 Z" fill="var(--xm-green)" stroke="var(--xm-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="23.5" y="63" width="9" height="8" fill="var(--xm-trunk)" stroke="var(--xm-ink)" stroke-width="1.8"/>
+    <path d="M28 0.5 L29.8 4.4 L34 4.8 L30.9 7.6 L31.8 11.7 L28 9.6 L24.2 11.7 L25.1 7.6 L22 4.8 L26.2 4.4 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
+    <g stroke="var(--xm-ink)" stroke-width="1.3"><circle cx="24" cy="33" r="3.2" fill="var(--xm-red)"/><circle cx="34" cy="49" r="3.2" fill="var(--xm-gold)"/><circle cx="19" cy="55" r="3.2" fill="var(--xm-blue)"/><circle cx="38" cy="36" r="2.6" fill="var(--xm-cream)"/></g>
+  </svg>`;
+
+  function renderSeason() {
+    const s = season();
+    const title = document.querySelector(".home-title-en");
+    const side = document.querySelector(".home-hero-side");
+    if (!title || !side) return;
+    let tree = title.querySelector(".home-tree");
+    let note = side.querySelector(".season-note");
+    if (!s) { if (tree) tree.remove(); if (note) note.remove(); return; }
+    const t = window.OpenPH.t;
+    if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="tree.html">${MINI_TREE}</a>`);
+    title.querySelector(".home-tree").setAttribute("aria-label", t("圣诞树留言板", "Christmas tree notes"));
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "season-note";
+      note.innerHTML = '<a href="tree.html"></a>';
+      side.prepend(note);
+    }
+    note.querySelector("a").textContent = s === "xmas"
+      ? t("圣诞快乐 · 来树上挂一句话 →", "Merry Christmas · Hang a note on the tree →")
+      : t("新年快乐 · 来树上挂一句话 →", "Happy New Year · Hang a note on the tree →");
+  }
+
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   function renderBooks() {
@@ -380,7 +423,7 @@
 
   function initHome() {
     if (!document.getElementById("section-books")) return;
-    const render = () => { renderBooks(); renderDeadlines(); renderTools(); };
+    const render = () => { renderSeason(); renderBooks(); renderDeadlines(); renderTools(); };
     window.OpenPH.setActiveRender(render);
     render();
     bindSearch();

@@ -531,6 +531,70 @@ await test("超出私密空间被拒（测试环境限额 1 MB）", async () => 
   await M(h.pb).create(linkForm({ title: "hana 公开" }))
 })
 
+section("圣诞树留言板")
+const T = (pb) => pb.collection("tree_notes")
+await test("未登录不能留言", async () => {
+  await fails(T(newClient()).create({ text: "hi", color: "red" }), [400, 401, 403])
+})
+await test("登录后留言直接上树，服务端写显示名，不返回 author", async () => {
+  await alice.pb.collection("users").update(alice.user.id, { name: "Alice" })
+  const n = await T(alice.pb).create({ text: "  圣诞快乐\n大家  ", color: "gold", status: "removed", author: bob.user.id, display_name: "冒充" })
+  eq(n.text, "圣诞快乐 大家")
+  eq(n.status, "visible")
+  eq(n.display_name, "Alice")
+  assert(!("author" in n), "不应该返回 author")
+  state.note = n
+  const pub = await T(newClient()).getOne(n.id)
+  assert(!("author" in pub) && !("removed_by" in pub), "公开读取不应该有 author / removed_by")
+})
+await test("匿名留言不显示名字，也不能按 author 反查", async () => {
+  const n = await T(alice.pb).create({ text: "匿名的祝福", color: "blue", anonymous: true })
+  eq(n.display_name, "")
+  state.anonNote = n
+  let total = 0
+  try {
+    total = (await T(newClient()).getList(1, 50, { filter: `author = "${alice.user.id}"` })).totalItems
+  } catch (err) {
+    if (!(err instanceof ClientResponseError)) throw err
+  }
+  eq(total, 0, "按 author 过滤不应该查到")
+})
+await test("内容校验：空的、超过 80 字、颜色不对都拒绝", async () => {
+  await fails(T(bob.pb).create({ text: "   ", color: "red" }), 400)
+  await fails(T(bob.pb).create({ text: "字".repeat(81), color: "red" }), 400)
+  await fails(T(bob.pb).create({ text: "ok", color: "purple" }), 400)
+})
+await test("每天最多 3 条", async () => {
+  const k = await login(mail("kim"))
+  for (let i = 0; i < 3; i++) await T(k.pb).create({ text: `第${i + 1}句`, color: "red" })
+  const err = await fails(T(k.pb).create({ text: "第4句", color: "red" }), 429)
+  assert(/明天/.test(err.message), err.message)
+})
+await test("/tree/mine 只返回本人的留言 id", async () => {
+  const r = await fetch(`${PB_URL}/api/openph/tree/mine`, { headers: { Authorization: alice.pb.authStore.token } })
+  const j = await r.json()
+  assert(j.ids.includes(state.note.id) && j.ids.includes(state.anonNote.id), "缺少自己的留言")
+  const rb = await (await fetch(`${PB_URL}/api/openph/tree/mine`, { headers: { Authorization: bob.pb.authStore.token } })).json()
+  assert(!rb.ids.includes(state.note.id), "bob 不该看到 alice 的")
+  eq((await fetch(`${PB_URL}/api/openph/tree/mine`)).status, 401)
+  eq((await (await fetch(`${PB_URL}/api/openph/tree/status`)).json()).open, true)
+})
+await test("别人不能删、不能改；作者可以删自己的", async () => {
+  await fails(T(bob.pb).delete(state.anonNote.id), 404)
+  await fails(T(bob.pb).update(state.anonNote.id, { status: "removed" }), [403, 404])
+  await T(alice.pb).delete(state.anonNote.id)
+  await fails(T(newClient()).getOne(state.anonNote.id), 404)
+})
+await test("moderator 可以撤下（别人看不到）和恢复，但不能改内容", async () => {
+  const u = await T(mod.pb).update(state.note.id, { status: "removed" })
+  eq(u.status, "removed")
+  await fails(T(newClient()).getOne(state.note.id), 404)
+  eq((await T(mod.pb).getOne(state.note.id)).status, "removed")
+  await fails(T(mod.pb).update(state.note.id, { text: "改掉" }), 403)
+  await T(mod.pb).update(state.note.id, { status: "visible" })
+  eq((await T(newClient()).getOne(state.note.id)).status, "visible")
+})
+
 section("删除账号")
 await test("删除账号后其资料不可见（级联删除）", async () => {
   const g = await login(campusMail("gina"))

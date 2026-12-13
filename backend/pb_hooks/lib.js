@@ -82,6 +82,19 @@ module.exports = {
     return { used: row.used, count: row.count }
   },
 
+  // 圣诞树留言板
+  TREE_MAX_LEN: 80,
+  TREE_MAX_PER_DAY: 3,
+  // 开放：12 月 1 日 – 1 月 1 日（上海时间）。OPENPH_TREE_OPEN=on|off 可强制（测试 / 临时关）
+  treeOpen() {
+    const force = String($os.getenv("OPENPH_TREE_OPEN") || "").toLowerCase()
+    if (force === "on") return true
+    if (force === "off") return false
+    const d = new Date(Date.now() + 8 * 3600 * 1000)
+    const m = d.getUTCMonth() + 1
+    return m === 12 || (m === 1 && d.getUTCDate() === 1)
+  },
+
   MAX_SIZE: { pdf: 20 * MB, image: 5 * MB, html: 2 * MB, markdown: 2 * MB },
   KIND_NAME: { pdf: "PDF", image: "图片", html: "HTML", markdown: "Markdown" },
   MARKDOWN_EXT: /\.(md|markdown|txt)$/i,
