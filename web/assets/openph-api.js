@@ -179,6 +179,33 @@
       .then((j) => ({ ids: (j && Array.isArray(j.ids)) ? j.ids : [], open: !!(j && j.open) }));
   }
 
+  /* ---------- Personal trees: anyone can hang a letter with the link; only the owner reads them, from 25 Dec ---------- */
+  function jsonFetch(path, opts) {
+    const headers = Object.assign({ "Content-Type": "application/json" }, (opts && opts.headers) || {});
+    if (pb.authStore.isValid && pb.authStore.token) headers.Authorization = pb.authStore.token;
+    return fetch(`${BASE}${path}`, Object.assign({}, opts, { headers })).then(async (r) => {
+      const text = await r.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+      if (!r.ok) {
+        const err = new Error((data && data.message) || String(r.status));
+        err.status = r.status;
+        err.response = data || {};
+        throw err;
+      }
+      return data;
+    });
+  }
+  const treeByLink = (slug) => jsonFetch(`/api/openph/trees/${encodeURIComponent(slug)}`);
+  const hangLetter = (slug, data) => jsonFetch(`/api/openph/trees/${encodeURIComponent(slug)}/letters`, { method: "POST", body: JSON.stringify(data) });
+  const myTree = () => jsonFetch("/api/openph/mytree");
+  const plantTree = (title) => pb.collection("my_trees").create({ title }, OPTS);
+  const updateMyTree = (id, data) => pb.collection("my_trees").update(id, data, OPTS);
+  const deleteLetter = (id) => jsonFetch(`/api/openph/mytree/letters/${encodeURIComponent(id)}`, { method: "DELETE" });
+  const reportLetter = (id) => jsonFetch(`/api/openph/mytree/letters/${encodeURIComponent(id)}/report`, { method: "POST" });
+  const reportedLetters = () => pb.collection("tree_letters").getFullList({ filter: "reported = true", sort: "-created", requestKey: null });
+  const moderateLetter = (id, status) => pb.collection("tree_letters").update(id, { status }, OPTS);
+
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
     const me = currentUser();
@@ -289,6 +316,15 @@
     treeDelete,
     treeModerate,
     treeMine,
+    treeByLink,
+    hangLetter,
+    myTree,
+    plantTree,
+    updateMyTree,
+    deleteLetter,
+    reportLetter,
+    reportedLetters,
+    moderateLetter,
     privateList,
     createPrivate,
     deletePrivate,

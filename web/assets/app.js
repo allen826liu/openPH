@@ -876,7 +876,8 @@
     clubs: "assets/clubs.js",
     study: ["assets/study-plan.js", "assets/study.js"],
     board: "assets/board.js",
-    tree: "assets/tree.js"
+    tree: ["assets/tree-art.js", "assets/tree.js"],
+    mytree: ["vendor/qrcode-generator@1.4.4/qrcode.js", "assets/tree-art.js", "assets/mytree.js"]
   };
 
   /* ---------- Sliding Indicators (Nav Underline + Segmented Pills) ---------- */

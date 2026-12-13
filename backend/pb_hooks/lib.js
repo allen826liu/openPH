@@ -95,6 +95,48 @@ module.exports = {
     return m === 12 || (m === 1 && d.getUTCDate() === 1)
   },
 
+  // 个人圣诞树：12 月 25 日（上海时间）拆开。12 月 1–24 日只能看到有几个彩球。
+  // OPENPH_TREE_REVEAL=on|off 可强制
+  treeRevealed() {
+    // 管理员也可以在后台 openph_kv 里加一行 key = tree_reveal、value = on/off 临时改
+    let force = String($os.getenv("OPENPH_TREE_REVEAL") || "").toLowerCase()
+    try {
+      force = $app.findFirstRecordByData("openph_kv", "key", "tree_reveal").getString("value").toLowerCase() || force
+    } catch (_) {}
+    if (force === "on") return true
+    if (force === "off") return false
+    const d = new Date(Date.now() + 8 * 3600 * 1000)
+    return !(d.getUTCMonth() === 11 && d.getUTCDate() < 25)
+  },
+  LETTER_MAX_LEN: 100,
+  LETTER_PER_TREE_PER_DAY: 3,   // 同一个人（按当天指纹）给同一棵树
+  LETTER_PER_SENDER_PER_DAY: 20,
+  LETTER_MAX_PER_TREE: 500,
+
+  shanghaiDay() {
+    return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+  },
+
+  senderKey(ip) {
+    const salt = $app.findFirstRecordByData("openph_kv", "key", "tree_salt").getString("value")
+    return $security.sha256(salt + "|" + ip + "|" + this.shanghaiDay()).slice(0, 16)
+  },
+
+  // 当前登录用户自己树上的某条留言（不是自己的一律 404）
+  ownLetter(e) {
+    const auth = e.auth
+    if (!auth || auth.collection().name !== "users") throw new UnauthorizedError("请先登录。")
+    let tree, rec
+    try {
+      tree = $app.findFirstRecordByData("my_trees", "owner", auth.id)
+      rec = $app.findRecordById("tree_letters", e.request.pathValue("id"))
+    } catch (_) {
+      throw new NotFoundError("没有找到这条留言。")
+    }
+    if (rec.getString("tree") !== tree.id) throw new NotFoundError("没有找到这条留言。")
+    return rec
+  },
+
   MAX_SIZE: { pdf: 20 * MB, image: 5 * MB, html: 2 * MB, markdown: 2 * MB },
   KIND_NAME: { pdf: "PDF", image: "图片", html: "HTML", markdown: "Markdown" },
   MARKDOWN_EXT: /\.(md|markdown|txt)$/i,

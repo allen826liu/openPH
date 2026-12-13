@@ -108,6 +108,15 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 - **删除**：作者本人 DELETE（真删）。moderator 只能把 `status` 改成 `removed` / `visible`，不能改内容。
 - **我挂的**：`GET /api/openph/tree/mine`（要登录）→ `{ ids, open }`；`GET /api/openph/tree/status` → `{ open }`。
 
+### 个人圣诞树（`my_trees` / `tree_letters`）
+
+- **种树**：登录用户一人一棵（`my_trees`）。链接码 `slug` 由钩子随机生成（10 位小写字母和数字），不含账号信息；只能改 `title` 和 `accepting`。
+- **留言不用登录**：`POST /api/openph/trees/{slug}/letters`，`{ text ≤100, from_name ≤20, color }`。集合本身不能直接创建。
+- **限流**：按「随机盐 + IP + 上海日期」的 sha256 前 16 位（`sender_key`，隐藏字段）计数：同一人一天给同一棵树最多 3 句、给所有树最多 20 句；一棵树最多 500 句。盐存在 `openph_kv`（`key = tree_salt`），第二天指纹就对不上，不能反查 IP。
+- **谁能看**：`GET /api/openph/trees/{slug}` 公开，只给树名和彩球颜色。`GET /api/openph/mytree` 只给主人；**12 月 25 日（上海时间）之前不返回内容**。留言的人只在自己设备的 localStorage 里记得自己写了什么。
+- **删除、举报**：主人 `DELETE /api/openph/mytree/letters/{id}`、`POST …/{id}/report`（拆开后才能举报）。审核员通过集合规则只看得到 `reported = true` 的留言，只能改 `status`。
+- **拆开时间**：`OPENPH_TREE_REVEAL=on|off` 可强制；也可以在后台 `openph_kv` 加一行 `key = tree_reveal`、`value = on/off` 临时改，优先于环境变量。
+
 ### 错误格式
 
 `{ "status": 429, "message": "今天已经上传了 10 条资料…", "data": {} }`。字段级校验（标题过长等）是 `data.<字段>.message`（PocketBase 英文），自定义校验是顶层 `message`（中文）。
@@ -117,6 +126,7 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `OPENPH_TREE_OPEN` | 空（按日期） | `on` / `off` 强制打开或关闭圣诞树留言 |
+| `OPENPH_TREE_REVEAL` | 空（按日期） | `on` / `off` 强制拆开或封住个人树留言 |
 | `OPENPH_PRIVATE_QUOTA_MB` | 200 | 每个账号私密资料的总空间（MB） |
 | `OPENPH_CAMPUS_DOMAINS` | 空（dev.sh 默认 `campus.test`） | 校内邮箱域名，逗号分隔。**完整域名匹配**：`a@campus.test` 算，`a@x.campus.test` 不算（子域名不算，要算就把子域名也列上）；大小写不敏感；每次用户保存都重算 `campus` |
 | `OPENPH_SMTP_HOST` / `OPENPH_SMTP_PORT` | `127.0.0.1` / `1025` | SMTP（本地 Mailpit）；端口 465 自动用隐式 TLS |
