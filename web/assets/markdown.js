@@ -7,7 +7,12 @@
    http(s)/mailto, images to http(s). Supports: headings (ATX + setext),
    paragraphs, bold/italic/strike, inline code, fenced code, block quotes,
    nested lists, task lists, GFM tables, horizontal rules, links, images,
-   autolinks. YAML front matter (Obsidian) is dropped.
+   autolinks, TeX math ($…$ inline, $$…$$ display). YAML front matter
+   (Obsidian) is dropped.
+
+   Math is emitted as escaped TeX inside .md-math elements; typeset(root)
+   loads the vendored KaTeX only when a page actually has math, and renders
+   with trust off, so \href / \htmlClass and friends stay disabled.
    ========================================================================== */
 
 (function () {
@@ -16,7 +21,10 @@
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
   const MAX_DEPTH = 12;
-  const MAX_EMPHASIS = 20000; // skip emphasis on giant paragraphs so a hostile file can't freeze the tab
+  const MAX_EMPHASIS = 20000;
+  const MAX_TEX = 2000; // longest TeX span we hand to KaTeX
+  const mathHTML = (tex, display) =>
+    `<span class="md-math${display ? " md-math-display" : ""}">${esc(tex.trim())}</span>`; // skip emphasis on giant paragraphs so a hostile file can't freeze the tab
 
   const LIST_RE = /^( {0,3})([-*+]|\d{1,9}[.)])( +|$)(.*)$/;
   const FENCE_RE = /^ {0,3}(`{3,}|~{3,})\s*([^`\s]*)[^`]*$/;
@@ -43,6 +51,11 @@
 
     s = s.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (m, ticks, code) =>
       put("<code>" + esc(code.replace(/^ ([\s\S]*) $/, "$1")) + "</code>"));
+    // Math before line breaks, escapes and emphasis: TeX is full of \, _ and *.
+    s = s.replace(/\\\$/g, () => put("$"));
+    s = s.replace(/\$\$([\s\S]+?)\$\$/g, (m, tex) => tex.length > MAX_TEX ? m : put(mathHTML(tex, true)));
+    s = s.replace(/\$(?=[^\s$])((?:\\[\s\S]|[^\\$])+?)\$(?!\d)/g, (m, tex) =>
+      /\s$/.test(tex) || tex.length > MAX_TEX ? m : put(mathHTML(tex, false)));
     s = s.replace(/(?: {2,}|\\)\n/g, () => put("<br>"));
     s = s.replace(/\\([\\`*_{}[\]()#+\-.!|~<>$])/g, (m, c) => put(esc(c)));
 
@@ -195,6 +208,22 @@
         out.push(`<pre><code${lang ? ` class="lang-${lang}"` : ""}>${esc(code.join("\n"))}</code></pre>`);
         continue;
       }
+      if (/^ {0,3}\$\$/.test(line)) {
+        // display math block: $$ … $$ over one or more lines
+        let j = i, body = line.trim().slice(2);
+        let closed = /\$\$\s*$/.test(body);
+        while (!closed && j + 1 < lines.length && j - i < 60 && !blank(lines[j + 1])) {
+          j++;
+          body += "\n" + lines[j];
+          closed = /\$\$\s*$/.test(lines[j]);
+        }
+        if (closed && body.length <= MAX_TEX + 4) {
+          flush();
+          out.push(`<div class="md-math-block">${mathHTML(body.replace(/\$\$\s*$/, ""), true)}</div>`);
+          i = j + 1;
+          continue;
+        }
+      }
       if (para.length && /^ {0,3}=+\s*$/.test(line)) {
         const text = para.join("\n").trim();
         para = [];
@@ -260,5 +289,45 @@
     return restore(blocks(src.split("\n"), ctx, 0, false), ctx);
   }
 
-  window.OpenPHMarkdown = { render };
+  /* ---------- Math typesetting (lazy KaTeX) ---------- */
+  const KATEX = "/vendor/katex@0.16.11/dist/";
+  let katexReady = null;
+  function loadKatex() {
+    if (window.katex) return Promise.resolve(window.katex);
+    if (katexReady) return katexReady;
+    katexReady = new Promise((resolve, reject) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = KATEX + "katex.inline.min.css";
+      document.head.appendChild(css);
+      const js = document.createElement("script");
+      js.src = KATEX + "katex.min.js";
+      js.onload = () => (window.katex ? resolve(window.katex) : reject(new Error("katex")));
+      js.onerror = () => { katexReady = null; reject(new Error("katex")); };
+      document.head.appendChild(js);
+    });
+    return katexReady;
+  }
+
+  // Renders .md-math elements under root. Leaves the TeX as text if KaTeX can't load.
+  function typeset(root) {
+    const els = root ? Array.from(root.querySelectorAll(".md-math:not([data-typeset])")) : [];
+    if (!els.length) return Promise.resolve(0);
+    return loadKatex().then((katex) => {
+      els.forEach((el) => {
+        if (!el.isConnected) return;
+        el.setAttribute("data-typeset", "");
+        try {
+          katex.render(el.textContent, el, {
+            displayMode: el.classList.contains("md-math-display"),
+            throwOnError: false, trust: false, strict: "ignore",
+            maxSize: 20, maxExpand: 300, output: "htmlAndMathml"
+          });
+        } catch (e) { /* keep the raw TeX */ }
+      });
+      return els.length;
+    }, () => 0);
+  }
+
+  window.OpenPHMarkdown = { render, typeset };
 })();
