@@ -305,14 +305,42 @@
   function viewerActions(res) {
     const t = window.OpenPH.t;
     const saved = window.OpenPH.state.bookmarks.includes(res.id);
-    return [{
+    const actions = [];
+    // Moderators can take any uploaded item off the shelf (status → removed). The server checks the role.
+    if (res.backend && window.OpenPHApi && window.OpenPHApi.isModerator()) {
+      actions.push({ label: t("下架", "Take down"), cls: "btn btn-sm btn-reject-sm", onClick: () => takeDown(res) });
+    }
+    actions.push({
       label: saved ? t("已收藏 ✓", "Bookmarked ✓") : t("收藏", "Bookmark"),
       cls: `btn btn-sm ${saved ? "btn-secondary" : "btn-primary"}`,
       onClick: () => {
         window.OpenPH.toggleBookmark(res.id);
         window.OpenPHViewer.setActions(viewerActions(res));
       }
-    }];
+    });
+    return actions;
+  }
+
+  function takeDown(res) {
+    const O = window.OpenPH;
+    const api = window.OpenPHApi;
+    const title = res[O.state.lang].title;
+    if (!window.confirm(O.t(`下架「${title}」？\n下架后所有人都看不到它。下架后几秒内可以撤销。`, `Take down "${title}"?\nNo one will see it any more. You can undo for a few seconds.`))) return;
+    api.reviewMaterial(res.id, "removed")
+      .then(() => {
+        backendRes = backendRes.filter((r) => r.id !== res.id);
+        if (activeDrawerId === res.id) window.OpenPHViewer.close();
+        renderAll();
+        O.showToast(O.t("已下架", "Taken down"), {
+          action: { label: O.t("撤销", "Undo"), onClick: () => {
+            api.reviewMaterial(res.id, "approved")
+              .then(() => loadBackend())
+              .then(() => { renderAll(); O.showToast(O.t("已恢复上架", "Back on the shelf")); })
+              .catch((err) => O.showToast(api.friendlyError(err)));
+          } }
+        });
+      })
+      .catch((err) => O.showToast(api.friendlyError(err)));
   }
 
   // returns true when the resource exists

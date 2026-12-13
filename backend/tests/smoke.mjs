@@ -407,6 +407,21 @@ await test("普通用户改不了 reject_reason / 审核信息", async () => {
 await test("moderator 不能真删除（只有 superuser）", async () => {
   await fails(M(mod.pb).delete(state.alicePdf.id), [403, 404])
 })
+await test("moderator 能下架别人已上架的资料，也能恢复（资料页「下架」按钮）", async () => {
+  const m = await M(carol.pb).create(linkForm({ title: "待下架" }))
+  eq(m.status, "approved", "校内用户直接上架")
+  const down = await M(mod.pb).update(m.id, { status: "removed" })
+  eq(down.status, "removed")
+  eq(down.reviewed_by, mod.user.id)
+  await fails(M(newClient()).getOne(m.id), 404)
+  const back = await M(mod.pb).update(m.id, { status: "approved" })
+  eq(back.status, "approved")
+  eq((await M(newClient()).getOne(m.id)).id, m.id)
+})
+await test("普通用户不能下架别人的资料", async () => {
+  const m = await M(carol.pb).create(linkForm({ title: "别人的" }))
+  await fails(M(bob.pb).update(m.id, { status: "removed" }), [403, 404])
+})
 
 section("浏览数")
 await test("approved 资料 +1（不需要登录）", async () => {
