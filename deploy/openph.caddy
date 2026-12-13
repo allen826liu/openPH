@@ -15,8 +15,11 @@ openph.cn {
 		format json
 	}
 
-	# 隐藏文件、仓库说明文件不对外
-	@blocked path /.* *.md
+	# 隐藏文件、仓库说明文件不对外；/api/ 下是用户上传的资料文件（含 .md 笔记），不拦
+	@blocked {
+		path /.* *.md
+		not path /api/*
+	}
 	handle @blocked {
 		error 404
 	}
