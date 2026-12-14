@@ -43,7 +43,11 @@
     "material:view.markdown": ["在阅读器看 Markdown", "Viewed Markdown"],
     "search:query": ["用了搜索", "Searched"],
     "search:empty": ["搜索没结果", "Search with no results"],
+    "auth:code": ["发了登录验证码", "Requested a sign-in code"],
     "auth:login": ["登录成功", "Signed in"],
+    "tree:plant.local": ["种了一棵个人树（没登录，存在本机）", "Planted a personal tree (no sign-in, this device)"],
+    "tree:plant.account": ["种了一棵个人树（已登录）", "Planted a personal tree (signed in)"],
+    "tree:hang": ["在个人树上留言", "Left a note on a personal tree"],
     "upload:submit": ["提交资料", "Submitted an upload"],
     "board:vote": ["许愿池投票", "Voted on a wish"],
     "board:post": ["提交意见", "Posted feedback"]

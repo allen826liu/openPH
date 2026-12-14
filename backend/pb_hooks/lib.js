@@ -122,13 +122,37 @@ module.exports = {
     return $security.sha256(salt + "|" + ip + "|" + this.shanghaiDay()).slice(0, 16)
   },
 
-  // 当前登录用户自己树上的某条留言（不是自己的一律 404）
-  ownLetter(e) {
+  TREE_KEY_RE: /^[A-Za-z0-9]{32,64}$/,
+  TREES_PER_PLANTER_PER_DAY: 30, // 不登录种树：同一网络（当天指纹）每天最多种几棵。学校共用网络，放宽些
+
+  // 请求里带的本机钥匙（X-Tree-Key），格式不对当作没带
+  treeKey(e) {
+    const k = String(e.request.header.get("X-Tree-Key") || "")
+    return this.TREE_KEY_RE.test(k) ? k : ""
+  },
+  treeKeyHash(k) {
+    return $security.sha256("openph-tree:" + k)
+  },
+
+  // 当前请求的主人的树：登录了就按账号找；没登录就按本机钥匙找。没有返回 null
+  ownTree(e) {
     const auth = e.auth
-    if (!auth || auth.collection().name !== "users") throw new UnauthorizedError("请先登录。")
-    let tree, rec
     try {
-      tree = $app.findFirstRecordByData("my_trees", "owner", auth.id)
+      if (auth && auth.collection().name === "users") return $app.findFirstRecordByData("my_trees", "owner", auth.id)
+      const k = this.treeKey(e)
+      if (k) return $app.findFirstRecordByData("my_trees", "owner_key", this.treeKeyHash(k))
+    } catch (_) {}
+    return null
+  },
+
+  // 自己树上的某条留言（不是自己的一律 404）
+  ownLetter(e) {
+    const tree = this.ownTree(e)
+    const signedIn = !!e.auth && e.auth.collection().name === "users"
+    if (!tree && !signedIn) throw new UnauthorizedError("找不到你的树：请登录，或者用种树的那台设备打开。")
+    if (!tree) throw new NotFoundError("没有找到这条留言。")
+    let rec
+    try {
       rec = $app.findRecordById("tree_letters", e.request.pathValue("id"))
     } catch (_) {
       throw new NotFoundError("没有找到这条留言。")

@@ -143,15 +143,41 @@
     document.title = `${title} · OpenPH`;
   }
 
+  // Where the tree is kept: this device only (not signed in) or the account (signed in)
+  function saveNote(local, planted) {
+    return local
+      ? `<div class="mt-save is-local">
+          <p>${planted
+            ? t("这棵树只保存在这台设备的这个浏览器里，换设备、换浏览器或清除浏览器数据就看不到了。", "This tree is kept in this browser on this device only: another device, another browser or clearing browser data loses it.")
+            : t("不登录也能种。树只保存在这台设备的这个浏览器里，换设备、换浏览器或清除浏览器数据就看不到了。", "No sign-in needed. The tree is kept in this browser on this device only: another device, another browser or clearing browser data loses it.")}</p>
+          <p>${planted
+            ? t("登录后会绑到你的账号上，换设备登录也能看。", "Sign in to move it onto your account and see it on any device.")
+            : t("登录后，树跟着账号走，换设备登录也能看。", "Signed in, the tree follows your account to any device.")} <button type="button" class="link-btn" data-mt-login>${t("登录", "Sign in")}</button></p>
+        </div>`
+      : `<p class="mt-save">${t("已登录：树跟着账号走，换设备登录也能看。", "Signed in: the tree follows your account to any device.")}</p>`;
+  }
+
+  function plantFormHTML(user) {
+    const name = user ? user.name : "";
+    return `
+        <p class="tree-count">${t("种一棵自己的树", "Plant your tree")}</p>
+        <p class="tree-note">${t("种好以后会得到一个链接和二维码，发给朋友就行。朋友不用登录就能留言，内容只有你能看，12 月 25 日拆开。", "You'll get a link and a QR code to send to friends. They don't need to sign in; only you can read the notes, from 25 December.")}</p>
+        <form class="mt-plant" id="mt-plant">
+          <label class="tree-field-label" for="mt-plant-in">${t("给树起个名字（可不填）", "Name your tree (optional)")}</label>
+          <input class="input-field" id="mt-plant-in" maxlength="20" autocomplete="off" placeholder="${esc(t(`${name || "我"}的圣诞树`, `${name || "My"}'s tree`))}">
+          <div class="mt-actions"><button type="submit" class="btn btn-primary btn-sm" id="mt-plant-btn">${t("种下去", "Plant it")}</button></div>
+        </form>
+        ${saveNote(!user)}`;
+  }
+
   function ownerSide() {
     const side = $("mt-side");
     const user = api() && api().currentUser();
-    if (!user) {
+    // No tree yet (signed in or not): the plant form comes first on phones, above the tree
+    $("tree-stage").parentNode.classList.toggle("mt-plant-first", !user || !data.tree);
+    if (!user && !data.tree) {
       setHead(t("我的圣诞树", "My Christmas tree"), t("种一棵自己的树，朋友扫码给你挂一句话", "Plant your own tree; friends scan to hang a note"));
-      side.innerHTML = `
-        <p class="tree-count">${t("先登录，再种树", "Sign in to plant one")}</p>
-        <p class="tree-note">${t("种好以后会得到一个链接和二维码。朋友不用登录就能给你留言，内容只有你能看，12 月 25 日拆开。", "You get a link and a QR code. Friends can leave notes without signing in; only you can read them, from 25 December.")}</p>
-        <div class="mt-actions"><button type="button" class="btn btn-primary btn-sm" data-mt-login>${t("登录", "Sign in")}</button></div>
+      side.innerHTML = plantFormHTML(null) + `
         <p class="tree-note"><a href="tree.html">${t("先去看看大家的公共树 →", "See everyone's tree →")}</a></p>`;
       return;
     }
@@ -161,14 +187,7 @@
         side.innerHTML = `<p class="tree-count">${t("今年的活动已经结束", "Closed for this year")}</p><p class="tree-note">${t("明年 12 月再来种一棵吧。", "Come back next December.")}</p>`;
         return;
       }
-      side.innerHTML = `
-        <p class="tree-count">${t("种一棵自己的树", "Plant your tree")}</p>
-        <p class="tree-note">${t("种好以后会得到一个链接和二维码，发给朋友就行。朋友不用登录就能留言，内容只有你能看，12 月 25 日拆开。", "You'll get a link and a QR code to send to friends. They don't need to sign in; only you can read the notes, from 25 December.")}</p>
-        <form class="mt-plant" id="mt-plant">
-          <label class="tree-field-label" for="mt-plant-in">${t("给树起个名字（可不填）", "Name your tree (optional)")}</label>
-          <input class="input-field" id="mt-plant-in" maxlength="20" autocomplete="off" placeholder="${esc(t(`${user.name || "我"}的圣诞树`, `${user.name || "My"}'s tree`))}">
-          <div class="mt-actions"><button type="submit" class="btn btn-primary btn-sm" id="mt-plant-btn">${t("种下去", "Plant it")}</button></div>
-        </form>`;
+      side.innerHTML = plantFormHTML(user);
       return;
     }
 
@@ -194,6 +213,8 @@
         </div>
       </div>
 
+      ${saveNote(tr.local, true)}
+
       <label class="aside-toggle mt-toggle">
         <input type="checkbox" id="mt-accept" ${tr.accepting ? "checked" : ""}>
         <span>${t("接收新留言（关掉后链接还能打开，但不能再挂）", "Accept new notes (the link still opens when this is off)")}</span>
@@ -217,6 +238,7 @@
 
   function visitSide() {
     const side = $("mt-side");
+    $("tree-stage").parentNode.classList.remove("mt-plant-first");
     if (state === "missing") {
       setHead(t("找不到这棵树", "Tree not found"), "");
       side.innerHTML = `<p class="tree-note">${t("链接可能不完整，找发给你的人再要一次吧。", "The link may be incomplete. Ask whoever sent it for it again.")}</p>
@@ -276,7 +298,15 @@
         if (d.mine) { mode = "owner"; history.replaceState(null, "", "mytree.html"); return load(); }
         data = d;
       } else {
-        data = api().currentUser() ? await api().myTree() : { tree: null };
+        if (api().currentUser()) {
+          // Signed in with a tree planted on this device before: move it onto the account
+          const c = api().treeKey() ? await api().claimTree().catch(() => null) : null;
+          if (c && c.claimed) window.OpenPH.showToast(t("这台设备上的树已经绑到你的账号了", "Your tree from this device is now on your account"));
+          if (c && c.reason === "has_tree") window.OpenPH.showToast(t("这个账号已经有一棵树了；这台设备上种的那棵退出登录后还能看到", "This account already has a tree; the one planted on this device shows when you sign out"));
+          data = await api().myTree();
+        } else {
+          data = api().treeKey() ? await api().myTree() : { tree: null };
+        }
         if (token !== loadToken) return;
       }
       state = "ready";
@@ -290,13 +320,20 @@
 
   async function plant(e) {
     e.preventDefault();
+    await plantNow($("mt-plant-in").value.trim());
+  }
+
+  async function plantNow(title) {
     if (busy) return;
     busy = true;
-    $("mt-plant-btn").disabled = true;
+    if ($("mt-plant-btn")) $("mt-plant-btn").disabled = true;
     try {
-      await api().plantTree($("mt-plant-in").value.trim());
+      const r = await api().plantTree(title);
+      window.OpenPH.track(r && r.key ? "tree:plant.local" : "tree:plant.account");
       window.OpenPH.showToast(t("种好了，把链接发给朋友吧", "Planted. Send your link to friends"));
       await load();
+      // On phones the share link sits below the tree: bring it into view
+      if (window.matchMedia("(max-width: 860px)").matches) $("mt-side").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
       window.OpenPH.showToast(api().friendlyError(err));
       if ($("mt-plant-btn")) $("mt-plant-btn").disabled = false;
@@ -319,7 +356,7 @@
 
   async function setAccepting(on) {
     try {
-      await api().updateMyTree(data.tree.id, { accepting: on });
+      await api().updateMyTree({ accepting: on });
       data.tree.accepting = on;
       window.OpenPH.showToast(on ? t("已打开留言", "Notes on") : t("已暂停留言", "Notes paused"));
     } catch (err) {
@@ -387,6 +424,7 @@
     try {
       const rec = await api().hangLetter(code, { text, from_name: from, color });
       remember(code, { id: rec.id, text, color, at: new Date().toISOString() });
+      window.OpenPH.track("tree:hang");
       window.OpenPH.closeModal("mt-modal");
       $("mt-text-in").value = "";
       window.OpenPH.showToast(t("挂上去了", "It's on the tree"));
