@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      OPENPH_BACKEND_CODE: ${{ runner.temp }}/code
-      OPENPH_BACKEND_HOME: ${{ runner.temp }}/home
+      OPENPH_BACKEND_CODE: /tmp/openph-test/code
+      OPENPH_BACKEND_HOME: /tmp/openph-test/home
       OPENPH_CHECK_SECONDS: '0'
     steps:
       - uses: actions/checkout@v4
