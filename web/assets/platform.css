@@ -747,6 +747,8 @@ span.review-cover { cursor: default; }
 .stats-day-bar { width: 100%; max-width: 28px; background: var(--brand); border-radius: var(--r-sm) var(--r-sm) 0 0; }
 .stats-day-date { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .stats-body-note { margin-top: 28px; }
+.stats-optout { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-1); }
+.stats-optout .btn { margin: 10px 0 4px; }
 @media (max-width: 760px) {
   .stats-kpis { gap: 22px; }
   .stats-kpi-num { font-size: 34px; }

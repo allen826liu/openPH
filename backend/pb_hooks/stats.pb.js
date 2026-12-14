@@ -8,6 +8,9 @@ routerAdd("POST", "/api/openph/e", (e) => {
   const body = e.requestInfo().body || {}
   const key = String(body.k || "")
   const vid = String(body.v || "")
+  // 没有 User-Agent 或者自称爬虫 / 无头浏览器的请求不记（前端也会先挡一道）
+  const ua = String(e.request.header.get("User-Agent") || "")
+  if (!ua || st.BOT_UA_RE.test(ua)) return e.noContent(204)
   if (st.KEY_RE.test(key) && st.VISITOR_RE.test(vid)) {
     try {
       st.record(key, vid)
