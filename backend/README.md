@@ -111,6 +111,8 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 ### 个人圣诞树（`my_trees` / `tree_letters`）
 
 - **种树**：登录用户一人一棵（`my_trees`）。链接码 `slug` 由钩子随机生成（10 位小写字母和数字），不含账号信息；只能改 `title` 和 `accepting`。
+- **不登录也能种**：`POST /api/openph/mytree` 不带登录时生成一把随机钥匙返回给浏览器（存在 localStorage），库里只存 `owner_key = sha256(钥匙)`，`owner` 为空。之后的主人接口（看树、开关收留言 `PATCH /api/openph/mytree`、删 / 举报留言）都可以用请求头 `X-Tree-Key` 代替登录。同一网络（当天指纹 `planter`）每天最多种 30 棵。
+- **认领**：登录后前端调 `POST /api/openph/mytree/claim`（带钥匙），账号还没有树就把本机的树绑到账号并作废钥匙；账号已经有树就不动（返回 `reason: "has_tree"`）。
 - **留言不用登录**：`POST /api/openph/trees/{slug}/letters`，`{ text ≤100, from_name ≤20, color }`。集合本身不能直接创建。
 - **限流**：按「随机盐 + IP + 上海日期」的 sha256 前 16 位（`sender_key`，隐藏字段）计数：同一人一天给同一棵树最多 3 句、给所有树最多 20 句；一棵树最多 500 句。盐存在 `openph_kv`（`key = tree_salt`），第二天指纹就对不上，不能反查 IP。
 - **谁能看**：`GET /api/openph/trees/{slug}` 公开，只给树名和彩球颜色。`GET /api/openph/mytree` 只给主人；**12 月 25 日（上海时间）之前不返回内容**。留言的人只在自己设备的 localStorage 里记得自己写了什么。

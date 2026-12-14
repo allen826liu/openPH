@@ -196,13 +196,32 @@
       return data;
     });
   }
-  const treeByLink = (slug) => jsonFetch(`/api/openph/trees/${encodeURIComponent(slug)}`);
   const hangLetter = (slug, data) => jsonFetch(`/api/openph/trees/${encodeURIComponent(slug)}/letters`, { method: "POST", body: JSON.stringify(data) });
-  const myTree = () => jsonFetch("/api/openph/mytree");
-  const plantTree = (title) => pb.collection("my_trees").create({ title }, OPTS);
-  const updateMyTree = (id, data) => pb.collection("my_trees").update(id, data, OPTS);
-  const deleteLetter = (id) => jsonFetch(`/api/openph/mytree/letters/${encodeURIComponent(id)}`, { method: "DELETE" });
-  const reportLetter = (id) => jsonFetch(`/api/openph/mytree/letters/${encodeURIComponent(id)}/report`, { method: "POST" });
+  // A tree planted without signing in belongs to this browser: its key lives only here.
+  const TREE_KEY = "openph_v2_tree_key";
+  const treeKey = () => { try { return localStorage.getItem(TREE_KEY) || ""; } catch { return ""; } };
+  const setTreeKey = (k) => { try { k ? localStorage.setItem(TREE_KEY, k) : localStorage.removeItem(TREE_KEY); } catch { /* private mode */ } };
+  const withKey = (opts) => {
+    const k = treeKey();
+    return k ? Object.assign({}, opts, { headers: Object.assign({}, (opts && opts.headers) || {}, { "X-Tree-Key": k }) }) : opts;
+  };
+  const treeByLink = (slug) => jsonFetch(`/api/openph/trees/${encodeURIComponent(slug)}`, withKey());
+  const myTree = () => jsonFetch("/api/openph/mytree", withKey());
+  const plantTree = async (title) => {
+    const r = await jsonFetch("/api/openph/mytree", withKey({ method: "POST", body: JSON.stringify({ title }) }));
+    if (r && r.key) setTreeKey(r.key);
+    return r;
+  };
+  const updateMyTree = (data) => jsonFetch("/api/openph/mytree", withKey({ method: "PATCH", body: JSON.stringify(data) }));
+  // After signing in: move this browser's tree onto the account (unless the account already has one)
+  const claimTree = async () => {
+    if (!treeKey()) return null;
+    const r = await jsonFetch("/api/openph/mytree/claim", withKey({ method: "POST" }));
+    if (r && (r.claimed || r.reason === "gone")) setTreeKey("");
+    return r;
+  };
+  const deleteLetter = (id) => jsonFetch(`/api/openph/mytree/letters/${encodeURIComponent(id)}`, withKey({ method: "DELETE" }));
+  const reportLetter = (id) => jsonFetch(`/api/openph/mytree/letters/${encodeURIComponent(id)}/report`, withKey({ method: "POST" }));
   const reportedLetters = () => pb.collection("tree_letters").getFullList({ filter: "reported = true", sort: "-created", requestKey: null });
   const moderateLetter = (id, status) => pb.collection("tree_letters").update(id, { status }, OPTS);
 
@@ -374,6 +393,8 @@
     myTree,
     plantTree,
     updateMyTree,
+    claimTree,
+    treeKey,
     deleteLetter,
     reportLetter,
     reportedLetters,

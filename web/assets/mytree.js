@@ -143,6 +143,20 @@
     document.title = `${title} · OpenPH`;
   }
 
+  // Where the tree is kept: this device only (not signed in) or the account (signed in)
+  function saveNote(local, planted) {
+    return local
+      ? `<div class="mt-save is-local">
+          <p>${planted
+            ? t("这棵树只保存在这台设备的这个浏览器里，换设备、换浏览器或清除浏览器数据就看不到了。", "This tree is kept in this browser on this device only: another device, another browser or clearing browser data loses it.")
+            : t("不登录也能种。树只保存在这台设备的这个浏览器里，换设备、换浏览器或清除浏览器数据就看不到了。", "No sign-in needed. The tree is kept in this browser on this device only: another device, another browser or clearing browser data loses it.")}</p>
+          <p>${planted
+            ? t("登录后会绑到你的账号上，换设备登录也能看。", "Sign in to move it onto your account and see it on any device.")
+            : t("登录后，树跟着账号走，换设备登录也能看。", "Signed in, the tree follows your account to any device.")} <button type="button" class="link-btn" data-mt-login>${t("登录", "Sign in")}</button></p>
+        </div>`
+      : `<p class="mt-save">${t("已登录：树跟着账号走，换设备登录也能看。", "Signed in: the tree follows your account to any device.")}</p>`;
+  }
+
   function plantFormHTML(user) {
     const name = user ? user.name : "";
     return `
@@ -151,8 +165,9 @@
         <form class="mt-plant" id="mt-plant">
           <label class="tree-field-label" for="mt-plant-in">${t("给树起个名字（可不填）", "Name your tree (optional)")}</label>
           <input class="input-field" id="mt-plant-in" maxlength="20" autocomplete="off" placeholder="${esc(t(`${name || "我"}的圣诞树`, `${name || "My"}'s tree`))}">
-          <div class="mt-actions"><button type="submit" class="btn btn-primary btn-sm" id="mt-plant-btn">${user ? t("种下去", "Plant it") : t("登录并种下", "Sign in and plant")}</button></div>
-        </form>`;
+          <div class="mt-actions"><button type="submit" class="btn btn-primary btn-sm" id="mt-plant-btn">${t("种下去", "Plant it")}</button></div>
+        </form>
+        ${saveNote(!user)}`;
   }
 
   function ownerSide() {
@@ -160,10 +175,9 @@
     const user = api() && api().currentUser();
     // No tree yet (signed in or not): the plant form comes first on phones, above the tree
     $("tree-stage").parentNode.classList.toggle("mt-plant-first", !user || !data.tree);
-    if (!user) {
+    if (!user && !data.tree) {
       setHead(t("我的圣诞树", "My Christmas tree"), t("种一棵自己的树，朋友扫码给你挂一句话", "Plant your own tree; friends scan to hang a note"));
       side.innerHTML = plantFormHTML(null) + `
-        <p class="tree-note">${t("要用邮箱收个验证码登录，一分钟就好；登录后树会直接种好。", "You'll sign in with a code sent to your email; the tree is planted right after.")}</p>
         <p class="tree-note"><a href="tree.html">${t("先去看看大家的公共树 →", "See everyone's tree →")}</a></p>`;
       return;
     }
@@ -198,6 +212,8 @@
           <p class="field-hint">${t("二维码可以截图发到朋友圈或群里。", "Screenshot the QR code to post it anywhere.")}</p>
         </div>
       </div>
+
+      ${saveNote(tr.local, true)}
 
       <label class="aside-toggle mt-toggle">
         <input type="checkbox" id="mt-accept" ${tr.accepting ? "checked" : ""}>
@@ -282,7 +298,15 @@
         if (d.mine) { mode = "owner"; history.replaceState(null, "", "mytree.html"); return load(); }
         data = d;
       } else {
-        data = api().currentUser() ? await api().myTree() : { tree: null };
+        if (api().currentUser()) {
+          // Signed in with a tree planted on this device before: move it onto the account
+          const c = api().treeKey() ? await api().claimTree().catch(() => null) : null;
+          if (c && c.claimed) window.OpenPH.showToast(t("这台设备上的树已经绑到你的账号了", "Your tree from this device is now on your account"));
+          if (c && c.reason === "has_tree") window.OpenPH.showToast(t("这个账号已经有一棵树了；这台设备上种的那棵退出登录后还能看到", "This account already has a tree; the one planted on this device shows when you sign out"));
+          data = await api().myTree();
+        } else {
+          data = api().treeKey() ? await api().myTree() : { tree: null };
+        }
         if (token !== loadToken) return;
       }
       state = "ready";
@@ -296,17 +320,7 @@
 
   async function plant(e) {
     e.preventDefault();
-    if (busy) return;
-    const title = $("mt-plant-in").value.trim();
-    if (!api().currentUser()) {
-      // Sign in, then plant with the name typed before signing in (unless they already have a tree)
-      window.OpenPH.openAuthModal(async () => {
-        await load();
-        if (!data.tree && data.open) await plantNow(title);
-      });
-      return;
-    }
-    await plantNow(title);
+    await plantNow($("mt-plant-in").value.trim());
   }
 
   async function plantNow(title) {
@@ -314,8 +328,8 @@
     busy = true;
     if ($("mt-plant-btn")) $("mt-plant-btn").disabled = true;
     try {
-      await api().plantTree(title);
-      window.OpenPH.track("tree:plant");
+      const r = await api().plantTree(title);
+      window.OpenPH.track(r && r.key ? "tree:plant.local" : "tree:plant.account");
       window.OpenPH.showToast(t("种好了，把链接发给朋友吧", "Planted. Send your link to friends"));
       await load();
       // On phones the share link sits below the tree: bring it into view
@@ -342,7 +356,7 @@
 
   async function setAccepting(on) {
     try {
-      await api().updateMyTree(data.tree.id, { accepting: on });
+      await api().updateMyTree({ accepting: on });
       data.tree.accepting = on;
       window.OpenPH.showToast(on ? t("已打开留言", "Notes on") : t("已暂停留言", "Notes paused"));
     } catch (err) {
@@ -428,9 +442,10 @@
   function bindPage() {
     const side = $("mt-side");
     side.addEventListener("click", (e) => {
-      const el = e.target.closest("[data-mt-copy], [data-mt-share], [data-mt-hang], [data-del-letter], [data-report-letter], [data-pick]");
+      const el = e.target.closest("[data-mt-login], [data-mt-copy], [data-mt-share], [data-mt-hang], [data-del-letter], [data-report-letter], [data-pick]");
       if (!el) return;
-      if (el.matches("[data-mt-copy]")) copyLink();
+      if (el.matches("[data-mt-login]")) window.OpenPH.openAuthModal(() => load());
+      else if (el.matches("[data-mt-copy]")) copyLink();
       else if (el.matches("[data-mt-share]")) navigator.share({ title: data.tree.title || t("我的圣诞树", "My Christmas tree"), text: t("来我的圣诞树上挂一句话", "Hang a note on my Christmas tree"), url: shareUrl() }).catch(() => {});
       else if (el.matches("[data-mt-hang]")) openForm();
       else if (el.dataset.delLetter) deleteLetter(el.dataset.delLetter);

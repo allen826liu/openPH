@@ -700,6 +700,69 @@ await test("主人可以删留言、关掉收留言", async () => {
   await kvSet("tree_reveal", "")
 })
 
+// 不登录种树：钥匙只在浏览器里，请求头 X-Tree-Key 带上
+const kapi = async (key, method, path, body, pb) => {
+  const r = await fetch(`${PB_URL}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", ...(key ? { "X-Tree-Key": key } : {}), ...(pb && pb.authStore.token ? { Authorization: pb.authStore.token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  const text = await r.text()
+  return { status: r.status, json: text ? JSON.parse(text) : null }
+}
+await test("不登录也能种树：拿到本机钥匙，凭钥匙看自己的树", async () => {
+  const r = await kapi(null, "POST", "/api/openph/mytree", { title: "  本机的 树 " })
+  eq(r.status, 200, JSON.stringify(r.json))
+  assert(/^[A-Za-z0-9]{40}$/.test(r.json.key), "钥匙格式不对")
+  eq(r.json.tree.title, "本机的 树")
+  eq(r.json.tree.local, true)
+  state.anon = { key: r.json.key, slug: r.json.tree.slug, id: r.json.tree.id }
+  const raw = await admin.collection("my_trees").getOne(state.anon.id)
+  eq(raw.owner, "")
+  assert(raw.owner_key && raw.owner_key !== state.anon.key, "库里只能存钥匙的哈希")
+  const mine = await kapi(state.anon.key, "GET", "/api/openph/mytree")
+  eq(mine.json.tree.slug, state.anon.slug)
+  eq(mine.json.tree.local, true)
+  eq((await kapi(null, "GET", "/api/openph/mytree")).status, 401)
+  eq((await kapi("x".repeat(40), "GET", "/api/openph/mytree")).json.tree, null, "别的钥匙看不到")
+  eq((await kapi(state.anon.key, "GET", `/api/openph/trees/${state.anon.slug}`)).json.mine, true)
+  eq((await kapi(null, "GET", `/api/openph/trees/${state.anon.slug}`)).json.mine, false)
+  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree", { title: "再种一棵" })).status, 400, "一把钥匙只能一棵")
+})
+await test("不登录的树：集合接口读不到，钥匙能管留言、开关收留言", async () => {
+  eq((await newClient().collection("my_trees").getList(1, 50)).items.filter((x) => x.id === state.anon.id).length, 0)
+  eq((await MT(alice.pb).getList(1, 50)).items.filter((x) => x.id === state.anon.id).length, 0)
+  await fails(MT(alice.pb).update(state.anon.id, { accepting: false }), [403, 404])
+  const h = await kapi(null, "POST", `/api/openph/trees/${state.anon.slug}/letters`, { text: "给本机的树", color: "blue" })
+  eq(h.status, 200)
+  eq((await kapi("y".repeat(40), "DELETE", `/api/openph/mytree/letters/${h.json.id}`)).status, 401, "别的钥匙删不了")
+  eq((await kapi(null, "DELETE", `/api/openph/mytree/letters/${h.json.id}`, null, alice.pb)).status, 404, "别的账号删不了")
+  eq((await kapi(state.anon.key, "PATCH", "/api/openph/mytree", { accepting: false })).json.accepting, false)
+  eq((await kapi(null, "POST", `/api/openph/trees/${state.anon.slug}/letters`, { text: "还能挂吗", color: "red" })).status, 403)
+  eq((await kapi(state.anon.key, "PATCH", "/api/openph/mytree", { accepting: true })).json.accepting, true)
+  eq((await kapi(state.anon.key, "DELETE", `/api/openph/mytree/letters/${h.json.id}`)).status, 204)
+})
+await test("登录后把本机的树认领到账号；账号已经有树就不动", async () => {
+  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim", null, bob.pb)).json.reason, "has_tree")
+  const carl = await login(`carl-${Date.now()}@gmail.test`)
+  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim")).status, 401, "不登录不能认领")
+  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim", null, carl.pb)).json.claimed, true)
+  const raw = await admin.collection("my_trees").getOne(state.anon.id)
+  eq(raw.owner, carl.user.id)
+  eq(raw.owner_key, "", "认领后钥匙作废")
+  eq((await kapi(state.anon.key, "GET", "/api/openph/mytree")).json.tree, null, "旧钥匙看不到了")
+  const mine = await kapi(null, "GET", "/api/openph/mytree", null, carl.pb)
+  eq(mine.json.tree.slug, state.anon.slug)
+  eq(mine.json.tree.local, false)
+  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim", null, carl.pb)).json.reason, "gone")
+})
+await test("不登录种树：同一网络每天有上限", async () => {
+  let last = 0
+  for (let i = 0; i < 32 && last !== 429; i++) last = (await kapi(null, "POST", "/api/openph/mytree", {})).status
+  eq(last, 429)
+  eq((await kapi(null, "POST", "/api/openph/mytree", { title: "登录的" }, (await login(`dan-${Date.now()}@gmail.test`)).pb)).status, 200, "登录了不受这个上限")
+})
+
 section("删除账号")
 await test("删除账号后其资料不可见（级联删除）", async () => {
   const g = await login(campusMail("gina"))
