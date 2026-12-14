@@ -33,6 +33,22 @@ jobs:
       - name: Caddy config parses
         run: caddy adapt --config deploy/openph.caddy --adapter caddyfile >/dev/null
 
+      - name: Real site config — headers (no HTTP/3, HSTS) with a local certificate
+        run: |
+          sudo mkdir -p /var/log/caddy /opt/openph-site
+          sudo cp -R web /opt/openph-site/web
+          printf '{\n\tlocal_certs\n\tadmin off\n}\nimport %s\n' "$PWD/deploy/openph.caddy" >/tmp/Caddyfile.site
+          sudo caddy start --config /tmp/Caddyfile.site --adapter caddyfile
+          sleep 2
+          for path in / /mytree.html /no-such-page /.git/config /api/health; do
+            h=$(curl -sk -o /dev/null -D - --resolve openph.cn:443:127.0.0.1 "https://openph.cn$path")
+            echo "== $path"; echo "$h" | grep -iE '^(HTTP|alt-svc|strict-transport)'
+            echo "$h" | grep -qi '^alt-svc: clear' || { echo "没有 Alt-Svc: clear"; exit 1; }
+            echo "$h" | grep -qi '^alt-svc:.*h3' && { echo "还在宣告 h3"; exit 1; }
+            echo "$h" | grep -qi '^strict-transport-security: max-age=31536000' || { echo "没有 HSTS"; exit 1; }
+          done
+          sudo caddy stop || sudo pkill caddy
+
       - name: Start backend with the current code
         run: |
           mkdir -p "$OPENPH_BACKEND_CODE" "$OPENPH_BACKEND_HOME"
