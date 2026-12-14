@@ -44,6 +44,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms", (e) => {
   rec.set("round", 1)
   rec.set("black_wins", 0)
   rec.set("white_wins", 0)
+  rec.set("chat", [])
   $app.save(rec)
 
   return e.json(200, G.serialize(rec, auth.id))
@@ -293,6 +294,57 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
       room.set("round", (room.getInt("round") || 1) + 1)
     }
 
+    txApp.save(room)
+    out = G.serialize(room, auth.id)
+  })
+
+  return e.json(200, out)
+})
+
+// ---------------- 双方聊天（仅对局双方可发，最多保留最近 60 条） ----------------
+routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
+  const G = require(`${__hooks}/gomoku.js`)
+  const auth = G.requireUser(e)
+  const rawCode = e.request.pathValue("code")
+  const body = e.requestInfo().body || {}
+  const text = String(body.text || "").replace(/\s+/g, " ").trim()
+
+  if (!text) throw new BadRequestError("请输入消息内容。")
+  if ([...text].length > G.CHAT_MAX_LEN) {
+    throw new BadRequestError(`每条消息最多 ${G.CHAT_MAX_LEN} 个字。`)
+  }
+
+  let out = null
+  $app.runInTransaction((txApp) => {
+    const room = G.findRoom(txApp, rawCode)
+    const role = G.roleOf(room, auth.id)
+    if (role !== "black" && role !== "white") {
+      throw new ForbiddenError("观战模式暂不支持发言。")
+    }
+
+    const chat = G.readJsonArray(room, "chat")
+    const now = Date.now()
+    for (let i = chat.length - 1; i >= 0; i--) {
+      if (chat[i] && chat[i].uid === auth.id) {
+        if (now - Number(chat[i].at || 0) < G.CHAT_COOLDOWN_MS) {
+          throw new TooManyRequestsError("发得太快啦，慢一点。")
+        }
+        break
+      }
+    }
+
+    chat.push({
+      id: $security.randomString(8),
+      uid: auth.id,
+      role: role,
+      name: G.displayName(auth),
+      text: text,
+      at: now,
+    })
+    if (chat.length > G.CHAT_MAX_ITEMS) {
+      chat.splice(0, chat.length - G.CHAT_MAX_ITEMS)
+    }
+    room.set("chat", chat)
     txApp.save(room)
     out = G.serialize(room, auth.id)
   })

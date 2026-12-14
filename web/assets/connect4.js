@@ -26,7 +26,45 @@
   let subscribedId = "";
   let realtimeLive = false;
   let pollTimer = null;
+  let lastChatId = "";
+  let chatDraft = "";
+  let chatBusy = false;
   let audioCtx = null;
+
+  const QUICK_CHATS = [
+    ["你好", "Hi!"],
+    ["厉害！", "Nice move!"],
+    ["手滑了", "Misclick!"],
+    ["再来一局", "Rematch?"]
+  ];
+
+  function playChatPing() {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } catch (_) {}
+  }
+
+  function formatTime(ms) {
+    if (!ms) return "";
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
 
   /* ---------- Audio ---------- */
   function playDrop(isWin) {
@@ -105,6 +143,7 @@
       round: rec.round || 1,
       red_wins: rec.red_wins || 0,
       yellow_wins: rec.yellow_wins || 0,
+      chat: Array.isArray(rec.chat) ? rec.chat : [],
       role: rec.role || computeRole(rec),
       updated: rec.updated || ""
     };
@@ -113,13 +152,19 @@
   function applyRoom(next, silent) {
     const prevCount = room ? room.moves.length : 0;
     const prevStatus = room ? room.status : "";
+    const prevChatId = lastChatId;
     room = normalizeRecord(next);
+    const newestMsg = room && room.chat.length ? room.chat[room.chat.length - 1] : null;
+    lastChatId = newestMsg ? newestMsg.id : "";
     animateLast = !silent && !!room && room.moves.length > prevCount;
     if (!silent && room) {
       if (room.moves.length > prevCount) {
         playDrop(room.status === "finished" && prevStatus !== "finished");
       } else if (room.status === "finished" && prevStatus !== "finished") {
         playDrop(true);
+      } else if (newestMsg && newestMsg.id && newestMsg.id !== prevChatId) {
+        const me = api() && api().currentUser();
+        if (!me || newestMsg.uid !== me.id) playChatPing();
       }
     }
     if (room && room.status !== "playing") confirmResign = false;
@@ -332,6 +377,24 @@
     }
   }
 
+  async function sendChat(rawText) {
+    const text = String(rawText || "").replace(/\s+/g, " ").trim();
+    if (!text || chatBusy || !room || !api()) return;
+    if (room.role !== "red" && room.role !== "yellow") return;
+    chatBusy = true;
+    errorMsg = "";
+    try {
+      const res = await api().connect4Chat(room.code, text);
+      chatDraft = "";
+      applyRoom(res, true);
+    } catch (err) {
+      errorMsg = api().friendlyError(err);
+      render();
+    } finally {
+      chatBusy = false;
+    }
+  }
+
   function leaveRoom() {
     stopSync();
     room = null;
@@ -339,6 +402,8 @@
     errorMsg = "";
     showQR = false;
     confirmResign = false;
+    chatDraft = "";
+    lastChatId = "";
     setUrlCode("");
     render();
   }
@@ -468,9 +533,59 @@
     </div>`;
   }
 
+  function chatCardHTML() {
+    const me = api() && api().currentUser();
+    const msgs = room.chat || [];
+    const canSend = room.role === "red" || room.role === "yellow";
+    const listHtml = msgs.length
+      ? msgs.map((m) => {
+        const isMe = me && m.uid === me.id;
+        const dotCls = m.role === "red" ? "red" : "yellow";
+        return `<div class="gm-chat-item ${isMe ? "is-me" : ""}">
+          <div class="gm-chat-meta">
+            <span class="gm-stone-dot ${dotCls}" aria-hidden="true"></span>
+            <span>${esc(m.name || (m.role === "red" ? t("红方", "Red") : t("黄方", "Yellow")))}</span>
+            <span>${esc(formatTime(m.at))}</span>
+          </div>
+          <div class="gm-chat-bubble">${esc(m.text)}</div>
+        </div>`;
+      }).join("")
+      : `<div class="gm-chat-empty">${t("还没有消息，打个招呼吧", "No messages yet — say hi!")}</div>`;
+
+    const quickHtml = canSend
+      ? `<div class="gm-chat-quick">${QUICK_CHATS.map(([zh, en]) => {
+        const label = t(zh, en);
+        return `<button type="button" class="gm-chat-chip" data-quick-chat="${esc(label)}">${esc(label)}</button>`;
+      }).join("")}</div>`
+      : "";
+
+    const inputHtml = canSend
+      ? `<form class="gm-chat-form" id="c4-chat-form" autocomplete="off">
+          <input type="text" class="gm-chat-input" id="c4-chat-in" maxlength="120" value="${esc(chatDraft)}" placeholder="${esc(t("发句话给对手…", "Message opponent…"))}" aria-label="${esc(t("聊天消息", "Chat message"))}">
+          <button type="submit" class="btn btn-primary btn-xs" id="c4-chat-send">${t("发送", "Send")}</button>
+        </form>`
+      : `<p class="gm-chat-spec-note">${t("观战模式下仅可查看双方对话", "Spectators can view chat only")}</p>`;
+
+    return `<div class="gm-card gm-chat-card">
+      <div class="gm-chat-head">
+        <span>${t("对局聊天", "Room chat")}</span>
+        <span class="gm-chat-count">${msgs.length}</span>
+      </div>
+      <div class="gm-chat-list" id="c4-chat-list">${listHtml}</div>
+      ${quickHtml}
+      ${inputHtml}
+    </div>`;
+  }
+
   function render() {
     const root = $("c4-root");
     if (!root) return;
+
+    const prevChatEl = $("c4-chat-in");
+    const keepChatFocus = prevChatEl && document.activeElement === prevChatEl;
+    const selStart = keepChatFocus ? prevChatEl.selectionStart : null;
+    const selEnd = keepChatFocus ? prevChatEl.selectionEnd : null;
+    if (prevChatEl) chatDraft = prevChatEl.value;
 
     const me = api() && api().currentUser();
     if (!me) {
@@ -588,10 +703,23 @@
             ${room.role === "spectator" ? `<button type="button" class="btn btn-ghost btn-xs" id="c4-leave-btn">${t("退出观战", "Leave")}</button>` : ""}
           </div>
         </div>
+
+        ${chatCardHTML()}
       </aside>
     </div>`;
 
     bindRoomEvents();
+    const listEl = $("c4-chat-list");
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    if (keepChatFocus) {
+      const nextChatEl = $("c4-chat-in");
+      if (nextChatEl) {
+        nextChatEl.focus();
+        if (selStart !== null && selEnd !== null) {
+          try { nextChatEl.setSelectionRange(selStart, selEnd); } catch (_) {}
+        }
+      }
+    }
   }
 
   function bindRoomEvents() {
@@ -623,6 +751,21 @@
 
     const snd = $("c4-opt-sound");
     if (snd) snd.addEventListener("change", () => { soundOn = snd.checked; });
+
+    const chatForm = $("c4-chat-form");
+    const chatIn = $("c4-chat-in");
+    if (chatIn) {
+      chatIn.addEventListener("input", () => { chatDraft = chatIn.value; });
+    }
+    if (chatForm) {
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (chatIn) sendChat(chatIn.value);
+      });
+    }
+    document.querySelectorAll("[data-quick-chat]").forEach((b) => {
+      b.addEventListener("click", () => sendChat(b.dataset.quickChat));
+    });
   }
 
   /* ---------- Init ---------- */

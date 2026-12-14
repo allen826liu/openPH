@@ -5,6 +5,9 @@ const COLS = 7
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const MAX_ROOMS_PER_DAY = 40
 const ROOM_TTL_MS = 24 * 3600 * 1000
+const CHAT_MAX_LEN = 120
+const CHAT_MAX_ITEMS = 60
+const CHAT_COOLDOWN_MS = 800
 
 module.exports = {
   ROWS,
@@ -12,6 +15,9 @@ module.exports = {
   CODE_ALPHABET,
   MAX_ROOMS_PER_DAY,
   ROOM_TTL_MS,
+  CHAT_MAX_LEN,
+  CHAT_MAX_ITEMS,
+  CHAT_COOLDOWN_MS,
 
   requireUser(e) {
     const auth = e.auth
@@ -70,6 +76,7 @@ module.exports = {
       round: room.getInt("round") || 1,
       red_wins: room.getInt("red_wins") || 0,
       yellow_wins: room.getInt("yellow_wins") || 0,
+      chat: this.readJsonArray(room, "chat"),
       role: this.roleOf(room, userId),
       updated: room.getString("updated"),
     }

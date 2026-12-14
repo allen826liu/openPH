@@ -230,6 +230,10 @@
   });
   const gomokuResign = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
   const gomokuRematch = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const gomokuChat = (code, text) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/chat`, {
+    method: "POST",
+    body: JSON.stringify({ text })
+  });
   const gomokuSubscribe = (roomId, cb) => pb.collection("gomoku_rooms").subscribe(roomId, cb);
   const gomokuUnsubscribe = (roomId) => pb.collection("gomoku_rooms").unsubscribe(roomId);
 
@@ -247,6 +251,10 @@
   });
   const connect4Resign = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
   const connect4Rematch = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const connect4Chat = (code, text) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/chat`, {
+    method: "POST",
+    body: JSON.stringify({ text })
+  });
   const connect4Subscribe = (roomId, cb) => pb.collection("connect4_rooms").subscribe(roomId, cb);
   const connect4Unsubscribe = (roomId) => pb.collection("connect4_rooms").unsubscribe(roomId);
 
@@ -388,6 +396,7 @@
     gomokuUndo,
     gomokuResign,
     gomokuRematch,
+    gomokuChat,
     gomokuSubscribe,
     gomokuUnsubscribe,
     connect4Create,
@@ -397,6 +406,7 @@
     connect4Undo,
     connect4Resign,
     connect4Rematch,
+    connect4Chat,
     connect4Subscribe,
     connect4Unsubscribe,
     isModerator,

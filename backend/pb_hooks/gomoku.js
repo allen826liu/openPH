@@ -4,12 +4,18 @@ const BOARD_SIZE = 15
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const MAX_ROOMS_PER_DAY = 40
 const ROOM_TTL_MS = 24 * 3600 * 1000
+const CHAT_MAX_LEN = 120
+const CHAT_MAX_ITEMS = 60
+const CHAT_COOLDOWN_MS = 800
 
 module.exports = {
   BOARD_SIZE,
   CODE_ALPHABET,
   MAX_ROOMS_PER_DAY,
   ROOM_TTL_MS,
+  CHAT_MAX_LEN,
+  CHAT_MAX_ITEMS,
+  CHAT_COOLDOWN_MS,
 
   requireUser(e) {
     const auth = e.auth
@@ -68,6 +74,7 @@ module.exports = {
       round: room.getInt("round") || 1,
       black_wins: room.getInt("black_wins") || 0,
       white_wins: room.getInt("white_wins") || 0,
+      chat: this.readJsonArray(room, "chat"),
       role: this.roleOf(room, userId),
       updated: room.getString("updated"),
     }

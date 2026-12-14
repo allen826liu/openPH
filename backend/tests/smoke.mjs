@@ -854,6 +854,7 @@ const gmMove = (pb, code, row, col) => pb.send(`/api/openph/gomoku/rooms/${code}
 const gmUndo = (pb, code, action) => pb.send(`/api/openph/gomoku/rooms/${code}/undo`, { method: "POST", body: { action } })
 const gmResign = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}/resign`, { method: "POST" })
 const gmRematch = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}/rematch`, { method: "POST" })
+const gmChat = (pb, code, text) => pb.send(`/api/openph/gomoku/rooms/${code}/chat`, { method: "POST", body: { text } })
 
 let gmCode = ""
 await test("未登录不能建房、不能进房；房间表不设公开列表", async () => {
@@ -926,6 +927,15 @@ await test("认输判负并计入对手胜场", async () => {
   const view = await gmGet(carol.pb, gmCode)
   eq(view.role, "spectator"); eq(view.winner, "white")
 })
+await test("五子棋双方可互发聊天，空消息/超长/观战发言被拒", async () => {
+  await fails(gmChat(alice.pb, gmCode, "   "), 400)
+  await fails(gmChat(alice.pb, gmCode, "聊".repeat(121)), 400)
+  await fails(gmChat(carol.pb, gmCode, "我来观战"), 403)
+  const c1 = await gmChat(alice.pb, gmCode, "这步妙啊")
+  eq(c1.chat.length, 1); eq(c1.chat[0].text, "这步妙啊")
+  const c2 = await gmChat(bob.pb, gmCode, "承让承让")
+  eq(c2.chat.length, 2); eq(c2.chat[1].text, "承让承让")
+})
 
 // ---------- 在线对战四子棋 ----------
 section("在线对战四子棋（房间号 / 重力落子 / 悔棋 / 四子连珠 / 再来一局 / 观战）")
@@ -934,6 +944,7 @@ const c4Join = (pb, code) => pb.send(`/api/openph/connect4/rooms/${code}/join`, 
 const c4Move = (pb, code, col) => pb.send(`/api/openph/connect4/rooms/${code}/move`, { method: "POST", body: { col } })
 const c4Undo = (pb, code, action) => pb.send(`/api/openph/connect4/rooms/${code}/undo`, { method: "POST", body: { action } })
 const c4Rematch = (pb, code) => pb.send(`/api/openph/connect4/rooms/${code}/rematch`, { method: "POST" })
+const c4Chat = (pb, code, text) => pb.send(`/api/openph/connect4/rooms/${code}/chat`, { method: "POST", body: { text } })
 
 let c4Code = ""
 await test("四子棋未登录被拒、房间表不公开列表", async () => {
@@ -966,10 +977,13 @@ await test("四子棋建房、加入、观战、重力下落与四子连珠换�
   eq(win.status, "finished"); eq(win.winner, "red"); eq(win.win_reason, "four")
   eq(win.win_line.length, 4); eq(win.red_wins, 1)
 
-  // 再来一局换先手
+  // 再来一局换先手，聊天记录保留
+  await c4Chat(alice.pb, c4Code, "再来一局！")
+  await fails(c4Chat(carol.pb, c4Code, "我也想说"), 403)
   await c4Rematch(alice.pb, c4Code)
   const rm = await c4Rematch(bob.pb, c4Code)
   eq(rm.status, "playing"); eq(rm.round, 2); eq(rm.role, "red"); eq(rm.yellow_wins, 1)
+  eq(rm.chat.length, 1); eq(rm.chat[0].text, "再来一局！")
 })
 
 // ---------- 汇总 ----------
