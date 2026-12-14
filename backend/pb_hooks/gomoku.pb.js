@@ -45,6 +45,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms", (e) => {
   rec.set("black_wins", 0)
   rec.set("white_wins", 0)
   rec.set("chat", "[]")
+  rec.set("round_start_ms", 0)
   $app.save(rec)
 
   return e.json(200, G.serialize(rec, auth.id))
@@ -86,6 +87,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/join", (e) => {
       room.set("white", auth.id)
       room.set("white_name", G.displayName(auth))
       room.set("status", "playing")
+      room.set("round_start_ms", Date.now())
       txApp.save(room)
     }
     out = G.serialize(room, auth.id)
@@ -130,6 +132,8 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
     room.set("undo_by", "none")
 
     const winLine = G.findWinLine(board, row, col, stone)
+    let finishedWinner = ""
+    let finishedReason = ""
     if (winLine) {
       room.set("status", "finished")
       room.set("winner", role)
@@ -137,16 +141,21 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
       room.set("win_line", JSON.stringify(winLine))
       if (role === "black") room.set("black_wins", (room.getInt("black_wins") || 0) + 1)
       else room.set("white_wins", (room.getInt("white_wins") || 0) + 1)
+      finishedWinner = role
+      finishedReason = "five"
     } else if (moves.length >= G.BOARD_SIZE * G.BOARD_SIZE) {
       room.set("status", "finished")
       room.set("winner", "draw")
       room.set("win_reason", "draw")
       room.set("win_line", "[]")
+      finishedWinner = "draw"
+      finishedReason = "draw"
     } else {
       room.set("turn", role === "black" ? "white" : "black")
     }
 
     txApp.save(room)
+    if (finishedWinner) G.recordMatch(txApp, room, moves, finishedWinner, finishedReason)
     out = G.serialize(room, auth.id)
   })
 
@@ -241,6 +250,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/resign", (e) => {
     else room.set("white_wins", (room.getInt("white_wins") || 0) + 1)
 
     txApp.save(room)
+    G.recordMatch(txApp, room, G.readJsonArray(room, "moves"), opp, "resign")
     out = G.serialize(room, auth.id)
   })
 
@@ -292,6 +302,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
       room.set("rematch_black", false)
       room.set("rematch_white", false)
       room.set("round", (room.getInt("round") || 1) + 1)
+      room.set("round_start_ms", Date.now())
     }
 
     txApp.save(room)
@@ -350,6 +361,21 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
   })
 
   return e.json(200, out)
+})
+
+// ---------------- 个人五子棋统计（仅返回当前登录用户自己的战绩） ----------------
+routerAdd("GET", "/api/openph/gomoku/stats", (e) => {
+  const G = require(`${__hooks}/gomoku.js`)
+  const auth = G.requireUser(e)
+  const rows = $app.findRecordsByFilter(
+    "gomoku_matches",
+    "black = {:u} || white = {:u}",
+    "created",
+    1000,
+    0,
+    { u: auth.id }
+  )
+  return e.json(200, G.computeUserStats(rows, auth.id))
 })
 
 // ---------------- 每小时清理超过 24 小时无活动的房间 ----------------

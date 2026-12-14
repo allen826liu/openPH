@@ -234,6 +234,7 @@
     method: "POST",
     body: JSON.stringify({ text })
   });
+  const gomokuStats = () => jsonFetch("/api/openph/gomoku/stats");
   const gomokuSubscribe = (roomId, cb) => pb.collection("gomoku_rooms").subscribe(roomId, cb);
   const gomokuUnsubscribe = (roomId) => pb.collection("gomoku_rooms").unsubscribe(roomId);
 
@@ -397,6 +398,7 @@
     gomokuResign,
     gomokuRematch,
     gomokuChat,
+    gomokuStats,
     gomokuSubscribe,
     gomokuUnsubscribe,
     connect4Create,

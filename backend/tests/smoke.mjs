@@ -861,6 +861,7 @@ const gmUndo = (pb, code, action) => pb.send(`/api/openph/gomoku/rooms/${code}/u
 const gmResign = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}/resign`, { method: "POST" })
 const gmRematch = (pb, code) => pb.send(`/api/openph/gomoku/rooms/${code}/rematch`, { method: "POST" })
 const gmChat = (pb, code, text) => pb.send(`/api/openph/gomoku/rooms/${code}/chat`, { method: "POST", body: { text } })
+const gmStats = (pb) => pb.send("/api/openph/gomoku/stats", { method: "GET" })
 
 let gmCode = ""
 await test("未登录不能建房、不能进房；房间表不设公开列表", async () => {
@@ -941,6 +942,29 @@ await test("五子棋双方可互发聊天，空消息/超长/观战发言被拒
   eq(c1.chat.length, 1); eq(c1.chat[0].text, "这步妙啊")
   const c2 = await gmChat(bob.pb, gmCode, "承让承让")
   eq(c2.chat.length, 2); eq(c2.chat[1].text, "承让承让")
+})
+await test("五子棋战绩统计：仅自己可见，先手/后手胜率与胜负方式准确", async () => {
+  await fails(gmStats(newClient()), 401)
+  await fails(alice.pb.collection("gomoku_matches").getList(1, 5), [403, 404])
+
+  // carol 只是观战者，看不到别人的战绩，自己的统计为 0 局
+  const cs = await gmStats(carol.pb)
+  eq(cs.overview.total, 0); eq(cs.recent.length, 0)
+
+  // alice：第 1 局执黑五子胜，第 2 局执白对手认输胜 -> 2 战 2 胜，先手 100%，后手 100%
+  const as = await gmStats(alice.pb)
+  eq(as.overview.total, 2); eq(as.overview.wins, 2); eq(as.overview.win_rate, 100)
+  eq(as.black.total, 1); eq(as.black.win_rate, 100)
+  eq(as.white.total, 1); eq(as.white.win_rate, 100)
+  eq(as.reasons.win_five, 1); eq(as.reasons.win_resign, 1)
+  eq(as.overview.best_win_streak, 2); eq(as.recent.length, 2)
+
+  // bob：2 战 2 负（1 局后手被五子击败，1 局先手认输）
+  const bs = await gmStats(bob.pb)
+  eq(bs.overview.total, 2); eq(bs.overview.losses, 2); eq(bs.overview.win_rate, 0)
+  eq(bs.black.total, 1); eq(bs.white.total, 1)
+  eq(bs.reasons.loss_five, 1); eq(bs.reasons.loss_resign, 1)
+  eq(bs.overview.worst_loss_streak, 2)
 })
 
 // ---------- 在线对战四子棋 ----------
