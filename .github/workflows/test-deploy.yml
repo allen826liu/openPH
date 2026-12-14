@@ -1,0 +1,119 @@
+name: Test backend watchdog and Caddy config
+
+# 改了看门狗 deploy/backend-run.sh 或 Caddy 配置时，在 Linux 上真跑一遍：
+#   - Caddy 配置能解析；
+#   - 后端换新代码时，经过 Caddy 的请求一个都不失败；
+#   - 新代码起不来会自动回到上一个版本，而且不会反复重试；
+#   - 后端崩溃后能拉起来；旧版本只留 3 个。
+on:
+  pull_request:
+    paths:
+      - 'deploy/backend-run.sh'
+      - 'deploy/openph.caddy'
+      - '.github/workflows/test-deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENPH_BACKEND_CODE: ${{ runner.temp }}/code
+      OPENPH_BACKEND_HOME: ${{ runner.temp }}/home
+      OPENPH_CHECK_SECONDS: '0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Caddy
+        run: |
+          curl -fsSL -o /tmp/caddy "https://caddyserver.com/api/download?os=linux&arch=amd64"
+          chmod +x /tmp/caddy && sudo mv /tmp/caddy /usr/local/bin/caddy
+          caddy version
+
+      - name: Caddy config parses
+        run: caddy adapt --config deploy/openph.caddy --adapter caddyfile >/dev/null
+
+      - name: Start backend with the current code
+        run: |
+          mkdir -p "$OPENPH_BACKEND_CODE" "$OPENPH_BACKEND_HOME"
+          cp -R backend/pb_hooks backend/pb_migrations "$OPENPH_BACKEND_CODE/"
+          : >"$OPENPH_BACKEND_HOME/.env"
+          bash deploy/backend-run.sh check
+          curl -fsS http://127.0.0.1:8090/api/health
+          ls "$OPENPH_BACKEND_HOME/releases"
+
+      - name: Caddy in front, using the same reverse_proxy settings as production
+        run: |
+          # 从正式配置里取出 /api/* 那段 reverse_proxy，套在本机 8080 上
+          block=$(awk '/reverse_proxy 127.0.0.1:8090 \{/,/^\t\t\}/' deploy/openph.caddy)
+          test -n "$block" || { echo "找不到 reverse_proxy 配置"; exit 1; }
+          printf '{\n\tadmin off\n\tauto_https off\n}\n:8080 {\n%s\n}\n' "$block" >/tmp/Caddyfile
+          cat /tmp/Caddyfile
+          caddy start --config /tmp/Caddyfile --adapter caddyfile
+          curl -fsS http://127.0.0.1:8080/api/health
+
+      - name: Deploy new code — no failed requests through Caddy
+        run: |
+          # 后台一直打请求，记下失败的
+          ( while [ ! -f /tmp/stop ]; do
+              curl -s -o /dev/null -w '%{http_code}\n' --max-time 20 http://127.0.0.1:8080/api/health >>/tmp/codes
+              sleep 0.05
+            done ) &
+          sleep 1
+          before=$(cat "$OPENPH_BACKEND_HOME/code.sha256")
+          echo "// test change $(date +%s)" >>"$OPENPH_BACKEND_CODE/pb_hooks/stats.js"
+          bash deploy/backend-run.sh check
+          sleep 1; touch /tmp/stop; wait
+          after=$(cat "$OPENPH_BACKEND_HOME/code.sha256")
+          test "$before" != "$after" || { echo "没有切换到新代码"; exit 1; }
+          echo "requests: $(wc -l </tmp/codes)"; sort /tmp/codes | uniq -c
+          if grep -qv '^200$' /tmp/codes; then echo "重启期间有请求失败"; exit 1; fi
+          tail -n 5 "$OPENPH_BACKEND_HOME/logs/run.log"
+
+      - name: Broken code — rolls back and does not retry
+        run: |
+          good=$(cat "$OPENPH_BACKEND_HOME/code.sha256")
+          echo 'routerAdd("GET", "/api/broken", (e) => {' >"$OPENPH_BACKEND_CODE/pb_hooks/zz_broken.pb.js"
+          bash deploy/backend-run.sh check || true
+          tail -n 12 "$OPENPH_BACKEND_HOME/logs/run.log"
+          curl -fsS http://127.0.0.1:8090/api/health
+          test "$(cat "$OPENPH_BACKEND_HOME/code.sha256")" = "$good" || { echo "没有回到上一个版本"; exit 1; }
+          test -s "$OPENPH_BACKEND_HOME/code.failed.sha256" || { echo "没有记下坏版本"; exit 1; }
+          n=$(grep -c '起不来' "$OPENPH_BACKEND_HOME/logs/run.log")
+          bash deploy/backend-run.sh check
+          test "$(grep -c '起不来' "$OPENPH_BACKEND_HOME/logs/run.log")" = "$n" || { echo "坏版本被反复重试了"; exit 1; }
+
+      - name: Fixed code after a broken one — deploys again
+        run: |
+          rm "$OPENPH_BACKEND_CODE/pb_hooks/zz_broken.pb.js"
+          echo "// fixed $(date +%s)" >>"$OPENPH_BACKEND_CODE/pb_hooks/stats.js"
+          bash deploy/backend-run.sh check
+          curl -fsS http://127.0.0.1:8090/api/health
+          test ! -f "$OPENPH_BACKEND_HOME/code.failed.sha256"
+          test "$(cat "$OPENPH_BACKEND_HOME/code.sha256")" = "$(basename "$(ls -1td "$OPENPH_BACKEND_HOME"/releases/* | head -1)")"
+
+      - name: Crash — comes back on the next check
+        run: |
+          kill -9 "$(cat "$OPENPH_BACKEND_HOME/pocketbase.pid")"; sleep 0.5
+          ! curl -fs http://127.0.0.1:8090/api/health
+          bash deploy/backend-run.sh check
+          curl -fsS http://127.0.0.1:8090/api/health
+
+      - name: Old releases pruned to 3
+        run: |
+          for i in 1 2 3; do echo "// v$i" >>"$OPENPH_BACKEND_CODE/pb_hooks/stats.js"; bash deploy/backend-run.sh check; done
+          ls "$OPENPH_BACKEND_HOME/releases"
+          test "$(ls "$OPENPH_BACKEND_HOME/releases" | wc -l)" -le 3
+
+      - name: Manual commands work while cron loop is running
+        run: |
+          OPENPH_CHECK_SECONDS=8 bash deploy/backend-run.sh check &
+          sleep 1
+          bash deploy/backend-run.sh status
+          wait
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          tail -n 60 "$OPENPH_BACKEND_HOME/logs/run.log" || true
+          tail -n 60 "$OPENPH_BACKEND_HOME/logs/pocketbase.log" || true
