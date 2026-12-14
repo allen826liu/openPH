@@ -377,17 +377,22 @@
     }
   }
 
-  async function sendChat(rawText) {
+  async function sendChat(rawText, fromInput) {
     const text = String(rawText || "").replace(/\s+/g, " ").trim();
     if (!text || chatBusy || !room || !api()) return;
     if (room.role !== "red" && room.role !== "yellow") return;
     chatBusy = true;
     errorMsg = "";
+    if (fromInput) {
+      chatDraft = "";
+      const chatIn = $("c4-chat-in");
+      if (chatIn) chatIn.value = "";
+    }
     try {
       const res = await api().connect4Chat(room.code, text);
-      chatDraft = "";
       applyRoom(res, true);
     } catch (err) {
+      if (fromInput) chatDraft = text;
       errorMsg = api().friendlyError(err);
       render();
     } finally {
@@ -760,7 +765,7 @@
     if (chatForm) {
       chatForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        if (chatIn) sendChat(chatIn.value);
+        if (chatIn) sendChat(chatIn.value, true);
       });
     }
     document.querySelectorAll("[data-quick-chat]").forEach((b) => {
