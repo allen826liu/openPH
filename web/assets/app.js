@@ -547,6 +547,7 @@
       submit.textContent = t("发送中…", "Sending…");
       try {
         const otpId = await api().requestCode(email);
+        track("auth:code");
         renderCodeStep(email, otpId);
       } catch (err) {
         showAuthError(authErrorText(err));
@@ -1367,7 +1368,7 @@
   // 只记「哪个页面 / 功能被用了」，不记输入的内容、不关联账号。
   // 本浏览器存一个随机匿名编号，用来算人数；浏览器开了「请勿跟踪」就不发。
   // 后端：backend/pb_hooks/stats.pb.js；汇总页：stats.html（只给审核员）。
-  const TRACK_KEY_RE = /^(page|tool|study|res|search|auth|upload|board|material):[a-z0-9][a-z0-9._-]{0,47}$/;
+  const TRACK_KEY_RE = /^(page|tool|study|res|search|auth|upload|board|material|tree):[a-z0-9][a-z0-9._-]{0,47}$/;
   const trackedOnce = new Set(); // 每次进入页面清空：{ once: true } 的事件每个页面只记一次
 
   function anonId() {
