@@ -41,3 +41,7 @@
 - 前端：`?auth_preview=1` 只对当前浏览器打开登录，手机上也能在线上先测。
 - 验证：`npm test` 58/58（新增 otp_log 不可读）；重启后第 4 次发码仍是 429；浏览器（390px）走通注册→收码→设昵称→各页切换，无报错、无横向滚动；关着登录时学习页与线上一致；本机模拟服务器跑通 setup，看门狗四种情况（首次启动 / 无变化不动 / 新代码重启 / 崩溃拉起）都对。
 - 还剩：合并到 main → 有私钥的电脑上运行一次 backend-setup.sh → `?auth_preview=1` 实测 QQ / 163 / 学校邮箱收码 → `authEnabled` 改 true，Impact 页「目前没有账号系统」那句同时改掉。
+
+## 2026-12-14 · 网站上设置审核员
+- 做了：新页面 `web/admins.html`（`admins.js`，头像菜单「管理审核员」）：审核员输入对方邮箱或个人主页链接设为审核员，名单里可以取消别人；邮箱打码显示；有「最近的变动」记录。后端 `pb_hooks/roles.pb.js` 提供 `GET/POST /api/openph/moderators`，只给审核员，不能改自己的角色；新表 `role_log`（迁移 `1765200016`，API 规则全 null）。users 表的 `role:changed = false` 规则不变。
+- 验证：`bash backend/tests/run.sh` 130/130（新增 9 项）；浏览器 1200px / 390px 截图检查，无脚本报错。

@@ -759,3 +759,24 @@ span.review-cover { cursor: default; }
   .stats-range-note { margin-left: 0; width: 100%; }
   .stats-row { grid-template-columns: minmax(0, 1fr) 52px 52px; gap: 8px; font-size: 13.5px; }
 }
+
+/* ---------- 管理审核员（admins.html） ---------- */
+.admins-add { margin-top: 8px; max-width: 620px; }
+.admins-add > label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+.admins-add-row { display: flex; gap: 8px; }
+.admins-add-row .input-field { flex: 1; min-width: 0; }
+.admins-add-row .btn { flex: none; height: auto; min-height: 40px; }
+.admins-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.admins-msg { margin-top: 10px; font-size: 13.5px; color: var(--brand); }
+.admins-msg.is-error { color: var(--danger); }
+.admins-items, .admins-log { list-style: none; margin: 0; padding: 0; max-width: 620px; }
+.admins-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-1); }
+.admins-ava { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
+.admins-ava-empty { display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.admins-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.admins-who a { color: var(--ink-1); font-weight: 600; }
+.admins-email { font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admins-me { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--brand-soft); color: var(--brand); }
+.admins-log li { font-size: 13.5px; color: var(--ink-2); padding: 6px 0; }
+.admins-log li > span { color: var(--ink-3); margin-right: 8px; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .admins-add-row { flex-direction: column; } }
