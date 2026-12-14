@@ -737,6 +737,12 @@ await test("不合法的事件名 / 访客编号：同样 204，但不记录", a
   const bad = await fetch(`${PB_URL}/api/openph/e`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "not json" })
   assert(bad.status === 204 || bad.status === 400, `非 JSON 返回 ${bad.status}`)
 })
+await test("爬虫 / 无头浏览器 / 没有 User-Agent：204 但不记录", async () => {
+  for (const ua of ["Mozilla/5.0 (compatible; Baiduspider/2.0)", "Mozilla/5.0 HeadlessChrome/120.0", "Googlebot/2.1", ""]) {
+    const r = await fetch(`${PB_URL}/api/openph/e`, { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": ua }, body: JSON.stringify({ k: "page:botcheck", v: "e".repeat(32) }) })
+    eq(r.status, 204, ua || "(空)")
+  }
+})
 await test("未登录 / 普通用户不能看统计（403）", async () => {
   await fails(statsOf(newClient()), 403)
   await fails(statsOf(alice.pb), 403)
@@ -755,7 +761,7 @@ await test("审核员能看：次数和人数分开算，坏事件没进来", as
   eq(home.users, 2, "page:home 人数")
   eq(r.events.find((e) => e.key === "tool:gpa").users, 1, "tool:gpa 人数")
   eq(r.users, 2, "总人数")
-  assert(!r.events.some((e) => /evil|junk|\.\./.test(e.key)), "坏事件被记录了：" + JSON.stringify(r.events))
+  assert(!r.events.some((e) => /evil|junk|botcheck|\.\./.test(e.key)), "坏事件被记录了：" + JSON.stringify(r.events))
   eq(r.daily.length, 1)
   eq(r.daily[0].views, 3, "当天页面浏览")
   eq(r.daily[0].users, 2)

@@ -125,7 +125,7 @@
     if (!data) return;
     const views = data.events.filter((e) => e.key.startsWith("page:")).reduce((n, e) => n + e.hits, 0);
     if (!data.events.length) {
-      body.innerHTML = `<div class="lib-empty"><p>${t("这段时间还没有记录。", "Nothing recorded in this period yet.")}</p></div>`;
+      body.innerHTML = `<div class="lib-empty"><p>${t("这段时间还没有记录。", "Nothing recorded in this period yet.")}</p></div>${optOutHTML()}`;
       return;
     }
     const left = data.events.slice();
@@ -144,9 +144,27 @@
       ${dailyHTML(data.daily)}
       ${sections}
       <p class="stats-note stats-body-note">${t(
-        "「人数」是这段时间里用过的不同浏览器数。工具一栏的「次数」是打开工具页后动手用过的次数（同一次打开只算一次）。",
-        "“People” counts distinct browsers. For tools, “times” counts page visits where the tool was actually used (once per visit)."
-      )}</p>`;
+        "「人数」是这段时间里用过的不同浏览器数，同一个人换设备、换浏览器或清缓存会算成多个人，所以只能看趋势，不是准确人数。页面浏览要停留 3 秒或者有操作才记；爬虫、自动化浏览器和标记为团队的浏览器不计。工具一栏的「次数」是打开工具页后动手用过的次数（同一次打开只算一次）。",
+        "“People” counts distinct browsers: one person on two devices counts twice, so read it as a trend. A page view counts after 3 seconds or an interaction; bots, automated browsers and browsers marked as team are skipped. For tools, “times” counts visits where the tool was actually used (once per visit)."
+      )}</p>
+      ${optOutHTML()}`;
+  }
+
+  // 团队成员自己的浏览器不计入统计（只存在这台设备的浏览器里）
+  function optOutHTML() {
+    const off = O().statsOptedOut();
+    return `<div class="stats-optout">
+      <p class="stats-note">${off
+        ? t("这个浏览器已标记为团队成员，不计入统计。", "This browser is marked as team and isn't counted.")
+        : t("这个浏览器目前会被计入统计。团队成员测试时请标记一下，免得把自己算进去。", "This browser is counted. Team members should mark theirs so testing doesn't inflate the numbers.")}</p>
+      <button type="button" class="btn btn-secondary btn-sm" data-stats-optout>${off
+        ? t("恢复计入", "Count this browser again")
+        : t("这个浏览器不计入统计", "Don't count this browser")}</button>
+      <p class="stats-note">${t(
+        "不是审核员的团队成员：在任意页面地址后加 ?nostats=1 打开一次就行（?nostats=0 恢复）。",
+        "Team members without moderator access: open any page once with ?nostats=1 (?nostats=0 to undo)."
+      )}</p>
+    </div>`;
   }
 
   function load() {
@@ -174,6 +192,11 @@
       $("stats-range").querySelectorAll("[data-days]").forEach((x) => x.classList.toggle("active", x === b));
       O().syncSegmented($("stats-range"));
       load();
+    });
+    $("stats-body").addEventListener("click", (e) => {
+      if (!e.target.closest("[data-stats-optout]")) return;
+      O().setStatsOptOut(!O().statsOptedOut());
+      render();
     });
     document.addEventListener("openph:update", render);
     document.addEventListener("openph:auth", load);

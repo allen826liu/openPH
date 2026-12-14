@@ -73,6 +73,7 @@ ssh -N -L 8090:127.0.0.1:8090 -i ~/.ssh/openph_cn openph-deploy@47.76.156.205
 
 - 前端用 `OpenPH.track("前缀:名字")` 记匿名事件（`web/assets/app.js`），后端 `backend/pb_hooks/stats.pb.js` 收进 `stats_daily`（每天每个事件的次数，长期保留）和 `stats_visitors`（访客编号哈希，35 天后自动删）。不存 IP、不记输入内容、不关联账号。
 - 审核员登录后在账号菜单里点「使用统计」（`/stats.html`）。没有审核员账号就先在 PocketBase 后台把自己的 `role` 改成 `moderator`。
+- 不计入统计的情况：爬虫 / 无头浏览器 / 自动化浏览器（前端看 `navigator.webdriver` 和 User-Agent，后端再按 User-Agent 挡一次，两边的正则要一致）；页面浏览要停留 3 秒或者有操作才记。**团队成员测试前先把自己的浏览器标记掉**：审核员在统计页点「这个浏览器不计入统计」，其他人在任意页面地址后加 `?nostats=1` 打开一次（`?nostats=0` 恢复）。每个浏览器、每台设备都要各标一次。
 - 加新功能的统计：给区域加 `data-track-use="tool:xxx"`（第一次操作记一次），或给按钮加 `data-track="tool:xxx.copy"`（每点一次记一次）；事件名前缀只能是 page / tool / study / res / search / auth / upload / board / material，名字只用小写字母、数字和 `. _ -`。再在 `web/assets/stats.js` 的 `LABELS` 里加中文名。
 
 ## 改 Caddy 配置

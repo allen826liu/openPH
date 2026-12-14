@@ -1385,31 +1385,91 @@
     }
   }
 
+  // 不计入统计的情况：自动化 / 无头浏览器、爬虫，以及团队成员自己标记过的浏览器
+  const NO_STATS_KEY = "openph_nostats";
+  const BOT_UA_RE = /bot|spider|crawl|slurp|headless|lighthouse|phantom|puppeteer|playwright|selenium|prerender/i;
+  function statsOptedOut() {
+    try { return localStorage.getItem(NO_STATS_KEY) === "1"; } catch { return false; }
+  }
+  function setStatsOptOut(on) {
+    try {
+      if (on) localStorage.setItem(NO_STATS_KEY, "1");
+      else localStorage.removeItem(NO_STATS_KEY);
+    } catch { /* ignore */ }
+  }
+  // 任意页面带 ?nostats=1 / ?nostats=0 可以开关（给非审核员的团队成员用）
+  try {
+    const q = new URLSearchParams(location.search).get("nostats");
+    if (q === "1" || q === "0") setStatsOptOut(q === "1");
+  } catch { /* ignore */ }
+  function isAutomated() {
+    try {
+      if (navigator.webdriver) return true;
+      return BOT_UA_RE.test(navigator.userAgent || "");
+    } catch { return false; }
+  }
+
+  function send(key) {
+    const v = anonId();
+    if (!v) return;
+    const body = JSON.stringify({ k: key, v });
+    const url = "/api/openph/e";
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: "application/json" }))) return;
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  }
+
   function track(key, opts) {
     try {
       key = String(key || "").toLowerCase();
       if (!TRACK_KEY_RE.test(key)) return;
       if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
       if (!/^https?:$/.test(location.protocol)) return;
+      if (statsOptedOut() || isAutomated()) return;
       if (opts && opts.once) {
         if (trackedOnce.has(key)) return;
         trackedOnce.add(key);
       }
-      const v = anonId();
-      if (!v) return;
-      const body = JSON.stringify({ k: key, v });
-      const url = "/api/openph/e";
-      if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: "application/json" }))) return;
-      fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+      flushPageView(); // 先记页面浏览，再记这次操作
+      send(key);
     } catch {
       /* 统计失败不影响使用 */
     }
   }
 
+  // 页面浏览不在打开时立刻记：要在页面上（标签页可见）停留 3 秒，或者点击、触摸、滚轮、按键过，才算一次。
+  // 这样只打开一下就走的预览、扫描不会算进去；3 秒内就切到别的页面的那一次也不算。
+  const PAGE_DWELL_MS = 3000;
+  let pendingPage = null;
+  let pageTimer = null;
+  function flushPageView() {
+    if (!pendingPage) return;
+    const key = pendingPage;
+    pendingPage = null;
+    clearTimeout(pageTimer);
+    send(key);
+  }
+  function armPageTimer() {
+    clearTimeout(pageTimer);
+    if (pendingPage && document.visibilityState === "visible") pageTimer = setTimeout(flushPageView, PAGE_DWELL_MS);
+  }
   function trackPage(name) {
     trackedOnce.clear();
-    track("page:" + (name || "other"));
+    pendingPage = null;
+    clearTimeout(pageTimer);
+    try {
+      const key = ("page:" + (name || "other")).toLowerCase();
+      if (!TRACK_KEY_RE.test(key)) return;
+      if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+      if (!/^https?:$/.test(location.protocol)) return;
+      if (statsOptedOut() || isAutomated()) return;
+      pendingPage = key;
+      armPageTimer();
+    } catch { /* ignore */ }
   }
+  document.addEventListener("visibilitychange", armPageTimer);
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach((type) =>
+    window.addEventListener(type, flushPageView, { capture: true, passive: true })
+  );
 
   // data-track="key"：点一次记一次；data-track-use="key"：在这块区域里第一次操作时记一次（每个页面）
   function bindTracking() {
@@ -1476,6 +1536,8 @@
     subjectCover,
     refreshReviewBadge,
     track,
+    statsOptedOut,
+    setStatsOptOut,
     parseUnitTag,
     makeUnitTag,
     tagLabel,

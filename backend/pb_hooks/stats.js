@@ -7,6 +7,8 @@ module.exports = {
   // 事件名：前缀:名字。前缀固定，名字只允许小写字母、数字和 . _ -
   KEY_RE: /^(page|tool|study|res|search|auth|upload|board|material):[a-z0-9][a-z0-9._-]{0,47}$/,
   VISITOR_RE: /^[A-Za-z0-9_-]{16,40}$/,
+  // 和 web/assets/app.js 里的 BOT_UA_RE 保持一致
+  BOT_UA_RE: /bot|spider|crawl|slurp|headless|lighthouse|phantom|puppeteer|playwright|selenium|prerender/i,
   MAX_KEYS_PER_DAY: 3000, // 防止有人刷出大量不同的事件名
   KEEP_VISITOR_DAYS: 35,
 
