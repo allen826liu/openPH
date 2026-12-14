@@ -23,7 +23,8 @@ gh workflow run deploy.yml -R allen826liu/openPH
 | 东西 | 在哪 | 谁管 |
 | :--- | :--- | :--- |
 | 后端代码 `pb_hooks/`、`pb_migrations/` | 仓库 `backend/` → 部署时复制进 `deploy/backend/` → 服务器 `/opt/openph-site/deploy/backend/` | 合并到 main 自动同步 |
-| 看门狗 `deploy/backend-run.sh` | 服务器 `/opt/openph-site/deploy/` | crontab 每分钟运行：没在跑就启动；代码变了就重启（新迁移在重启时执行）；崩溃后 1 分钟内拉起 |
+| 看门狗 `deploy/backend-run.sh` | 服务器 `/opt/openph-site/deploy/` | crontab 每分钟运行一次，每次在 55 秒里每 5 秒看一次：没在跑就启动；代码变了就复制成版本目录再重启（新迁移在重启时执行），新代码起不来自动回到上一个版本；崩溃后几秒内拉起 |
+| 运行中的后端代码（版本目录） | `~/openph-backend/releases/<哈希>/`，留最近 3 个 | 看门狗管，不要手改 |
 | PocketBase 程序（固定 0.40.6，核对 SHA-256） | `~/openph-backend/bin/` | 看门狗自动下载 |
 | 配置和发信密码 `.env`（权限 600） | `~/openph-backend/.env` | 只在服务器上，不进仓库 |
 | 数据库和上传文件 | `~/openph-backend/pb_data/`；每天 3 点自动备份到 `pb_data/backups/`，留 7 份 | 部署不会碰 |
@@ -48,10 +49,26 @@ ssh -t -i ~/.ssh/openph_cn openph-deploy@47.76.156.205 'bash /opt/openph-site/de
 ### 日常
 
 ```bash
-bash /opt/openph-site/deploy/backend-run.sh status    # 状态 + 最近日志
-bash /opt/openph-site/deploy/backend-run.sh restart   # 手动重启
+bash /opt/openph-site/deploy/backend-run.sh status    # 状态 + 最近日志（也会显示起不来、没再重试的版本）
+bash /opt/openph-site/deploy/backend-run.sh restart   # 手动重启（会把同步目录里的代码重新试一次）
 tail -n 50 ~/openph-backend/logs/pocketbase.log
 ```
+
+### 部署后端时网站不中断
+
+合并含后端改动的代码后会发生什么：
+
+1. Actions 把 `web/` 和后端代码一起传到服务器。**前端马上生效**，后端代码先放在同步目录里。
+2. 5～10 秒内看门狗发现代码变了，等它 3 秒不再变化，复制成 `releases/<哈希>/`，重启后端。重启大约 1 秒。
+3. 这 1 秒里 Caddy 不会给用户报 502，而是等着、每 0.25 秒重试（最多 15 秒），用户只会觉得那一下慢了点。实时连接（五子棋、四子棋房间的 `/api/realtime`）会断一下，PocketBase SDK 会自动重连。
+4. 新代码起不来（钩子写错、迁移报错）：自动回到上一个版本，`run.log` 里写「起不来」，这个版本不再自动重试。修好再合并一次就行；`backend-run.sh status` 能看到。
+
+所以写后端代码时要注意：
+
+- **前端比后端早几秒上线**，那几秒里是「新前端 + 旧后端」。新前端调用新接口时要能处理接口还不存在（404）的情况，或者先单独合并后端、再合并前端。
+- **迁移只做加法**：加表、加字段、加索引可以；删字段、改名、改类型要分两次上线（先让代码不再用它，下次再删），否则回退到旧版本时旧代码会出错。
+- **合并前在本机跑 `backend/tests/run.sh`**，全部通过再合并。起不来的代码虽然会自动回退，但这次改动就没上线。
+- 不要直接推 main，走 PR；大改动避开晚上用的人多的时候。
 
 管理后台 `/_/` 不对外。要用时开 SSH 隧道，再在本机浏览器打开 `http://127.0.0.1:8090/_/`：
 
