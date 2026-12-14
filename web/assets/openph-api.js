@@ -233,6 +233,23 @@
   const gomokuSubscribe = (roomId, cb) => pb.collection("gomoku_rooms").subscribe(roomId, cb);
   const gomokuUnsubscribe = (roomId) => pb.collection("gomoku_rooms").unsubscribe(roomId);
 
+  /* ---------- Connect Four (room-code multiplayer; no lobby) ---------- */
+  const connect4Create = () => jsonFetch("/api/openph/connect4/rooms", { method: "POST" });
+  const connect4Get = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}`);
+  const connect4Join = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/join`, { method: "POST" });
+  const connect4Move = (code, col) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/move`, {
+    method: "POST",
+    body: JSON.stringify({ col })
+  });
+  const connect4Undo = (code, action) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/undo`, {
+    method: "POST",
+    body: JSON.stringify({ action })
+  });
+  const connect4Resign = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
+  const connect4Rematch = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const connect4Subscribe = (roomId, cb) => pb.collection("connect4_rooms").subscribe(roomId, cb);
+  const connect4Unsubscribe = (roomId) => pb.collection("connect4_rooms").unsubscribe(roomId);
+
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
     const me = currentUser();
@@ -373,6 +390,15 @@
     gomokuRematch,
     gomokuSubscribe,
     gomokuUnsubscribe,
+    connect4Create,
+    connect4Get,
+    connect4Join,
+    connect4Move,
+    connect4Undo,
+    connect4Resign,
+    connect4Rematch,
+    connect4Subscribe,
+    connect4Unsubscribe,
     isModerator,
     listPending,
     pendingCount,

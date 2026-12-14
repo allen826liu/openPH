@@ -1,0 +1,178 @@
+/* ==========================================================================
+   OpenPH — Connect Four (connect4.html)
+   Extends gomoku.css with the 7×6 vertical gravity board
+   ========================================================================== */
+
+:root {
+  --c4-frame: #274B66;
+  --c4-frame-2: #1E3B52;
+  --c4-frame-border: #172E40;
+  --c4-hole: #F3F1EB;
+  --c4-red-1: #F06D58;
+  --c4-red-2: #C93E2B;
+  --c4-yellow-1: #F7D154;
+  --c4-yellow-2: #D99B16;
+}
+
+[data-theme="dark"] {
+  --c4-frame: #223B50;
+  --c4-frame-2: #192C3D;
+  --c4-frame-border: #33526C;
+  --c4-hole: #191918;
+}
+
+.c4-board-shell {
+  width: 100%;
+  max-width: 560px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.c4-drop-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  padding: 0 12px 8px;
+}
+
+.c4-drop-btn {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px dashed transparent;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.c4-drop-btn:hover:not(:disabled) {
+  background: var(--bg-surface);
+  border-color: var(--line-2);
+}
+
+.c4-drop-btn:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.c4-drop-disc {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.c4-drop-btn:hover:not(:disabled) .c4-drop-disc {
+  opacity: 0.85;
+  transform: translateY(0);
+}
+
+.c4-drop-disc.red {
+  background: radial-gradient(circle at 35% 30%, var(--c4-red-1), var(--c4-red-2));
+}
+
+.c4-drop-disc.yellow {
+  background: radial-gradient(circle at 35% 30%, var(--c4-yellow-1), var(--c4-yellow-2));
+}
+
+.c4-board {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--c4-frame), var(--c4-frame-2));
+  border: 2px solid var(--c4-frame-border);
+  box-shadow: 0 12px 28px rgba(20, 20, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.c4-col {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 2px;
+  transition: background-color 0.12s ease;
+}
+
+.c4-col.can-drop:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.c4-col.is-disabled {
+  cursor: default;
+}
+
+.c4-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--c4-hole);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.c4-disc {
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  position: relative;
+}
+
+.c4-disc.red {
+  background: radial-gradient(circle at 34% 30%, var(--c4-red-1), var(--c4-red-2) 72%);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.c4-disc.yellow {
+  background: radial-gradient(circle at 34% 30%, var(--c4-yellow-1), var(--c4-yellow-2) 75%);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.c4-disc.is-last::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.c4-disc.is-win {
+  box-shadow: 0 0 0 3px #5FD4A4, 0 0 12px rgba(95, 212, 164, 0.65);
+}
+
+@keyframes c4-drop {
+  from { transform: translateY(-220%); opacity: 0.85; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.c4-disc.is-drop {
+  animation: c4-drop 0.22s cubic-bezier(0.22, 0.82, 0.36, 1);
+}
+
+.gm-stone-dot.red {
+  background: radial-gradient(circle at 35% 30%, var(--c4-red-1), var(--c4-red-2));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.gm-stone-dot.yellow {
+  background: radial-gradient(circle at 35% 30%, var(--c4-yellow-1), var(--c4-yellow-2));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+@media (max-width: 480px) {
+  .c4-board, .c4-drop-row {
+    gap: 5px;
+    padding: 8px;
+  }
+  .c4-col {
+    gap: 5px;
+  }
+}

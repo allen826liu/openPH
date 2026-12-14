@@ -927,6 +927,51 @@ await test("认输判负并计入对手胜场", async () => {
   eq(view.role, "spectator"); eq(view.winner, "white")
 })
 
+// ---------- 在线对战四子棋 ----------
+section("在线对战四子棋（房间号 / 重力落子 / 悔棋 / 四子连珠 / 再来一局 / 观战）")
+const c4Create = (pb) => pb.send("/api/openph/connect4/rooms", { method: "POST" })
+const c4Join = (pb, code) => pb.send(`/api/openph/connect4/rooms/${code}/join`, { method: "POST" })
+const c4Move = (pb, code, col) => pb.send(`/api/openph/connect4/rooms/${code}/move`, { method: "POST", body: { col } })
+const c4Undo = (pb, code, action) => pb.send(`/api/openph/connect4/rooms/${code}/undo`, { method: "POST", body: { action } })
+const c4Rematch = (pb, code) => pb.send(`/api/openph/connect4/rooms/${code}/rematch`, { method: "POST" })
+
+let c4Code = ""
+await test("四子棋未登录被拒、房间表不公开列表", async () => {
+  await fails(c4Create(newClient()), 401)
+  await fails(alice.pb.collection("connect4_rooms").getList(1, 5), [403, 404])
+})
+await test("四子棋建房、加入、观战、重力下落与四子连珠换先手", async () => {
+  const r1 = await c4Create(alice.pb)
+  c4Code = r1.code
+  eq(r1.status, "waiting"); eq(r1.role, "red")
+  const r2 = await c4Join(bob.pb, c4Code)
+  eq(r2.status, "playing"); eq(r2.role, "yellow")
+  const r3 = await c4Join(carol.pb, c4Code)
+  eq(r3.role, "spectator")
+  await fails(c4Move(carol.pb, c4Code, 3), 403)
+
+  // 红落第 0 列底部 (row=5, col=0)，申请悔棋并获同意
+  let m = await c4Move(alice.pb, c4Code, 0)
+  eq(m.moves[0][0], 5); eq(m.moves[0][1], 0)
+  await c4Undo(alice.pb, c4Code, "request")
+  m = await c4Undo(bob.pb, c4Code, "accept")
+  eq(m.moves.length, 0); eq(m.turn, "red")
+
+  // 红方在第 0 列连下 4 子，黄方在第 1 列陪跑
+  for (let i = 0; i < 3; i++) {
+    await c4Move(alice.pb, c4Code, 0)
+    await c4Move(bob.pb, c4Code, 1)
+  }
+  const win = await c4Move(alice.pb, c4Code, 0)
+  eq(win.status, "finished"); eq(win.winner, "red"); eq(win.win_reason, "four")
+  eq(win.win_line.length, 4); eq(win.red_wins, 1)
+
+  // 再来一局换先手
+  await c4Rematch(alice.pb, c4Code)
+  const rm = await c4Rematch(bob.pb, c4Code)
+  eq(rm.status, "playing"); eq(rm.round, 2); eq(rm.role, "red"); eq(rm.yellow_wins, 1)
+})
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (共 ${results.length} 项)`)
