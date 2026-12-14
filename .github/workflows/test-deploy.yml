@@ -40,7 +40,7 @@ jobs:
           printf '{\n\tlocal_certs\n\tadmin off\n}\nimport %s\n' "$PWD/deploy/openph.caddy" >/tmp/Caddyfile.site
           sudo caddy start --config /tmp/Caddyfile.site --adapter caddyfile
           sleep 2
-          for path in / /mytree.html /no-such-page; do
+          for path in / /mytree.html /no-such-page /.git/config /api/health; do
             h=$(curl -sk -o /dev/null -D - --resolve openph.cn:443:127.0.0.1 "https://openph.cn$path")
             echo "== $path"; echo "$h" | grep -iE '^(HTTP|alt-svc|strict-transport)'
             echo "$h" | grep -qi '^alt-svc: clear' || { echo "没有 Alt-Svc: clear"; exit 1; }

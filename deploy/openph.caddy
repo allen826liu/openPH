@@ -73,6 +73,9 @@ openph.cn {
 
 	# 不存在的页面返回站点自己的 404.html（仍是 404 状态码）
 	handle_errors {
+		# 出错的响应（404、502 等）走这里，上面 header 块加的头会丢，这两条要再加一次
+		header Alt-Svc "clear"
+		header Strict-Transport-Security "max-age=31536000"
 		@notfound expression {err.status_code} == 404
 		handle @notfound {
 			root * /opt/openph-site/web
