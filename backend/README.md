@@ -26,7 +26,7 @@ cd backend
 
 dev.sh 会先 `superuser upsert` 再 `serve`（所以不会弹出 PocketBase 的安装页），然后起 Mailpit 和 PocketBase。Ctrl+C 一起退出。
 
-**设 moderator**：后台 `users` 表里把某人的 `role` 改成 `moderator`。审核资料：后台 `materials` 筛 `status = "pending"`，或用 moderator 账号通过 API 改 status。
+**设 moderator**：已经是审核员的人在网站上打开「管理审核员」（`admins.html`，头像菜单里）输入对方邮箱或个人主页链接即可；接口 `GET/POST /api/openph/moderators`（只给审核员，不能改自己，操作记到 `role_log`）。第一个审核员仍需在后台 `users` 表里把 `role` 改成 `moderator`。审核资料：后台 `materials` 筛 `status = "pending"`，或用 moderator 账号通过 API 改 status。
 
 ## 跑测试
 

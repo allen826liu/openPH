@@ -423,6 +423,58 @@ await test("普通用户不能下架别人的资料", async () => {
   await fails(M(bob.pb).update(m.id, { status: "removed" }), [403, 404])
 })
 
+section("在网站上设置审核员")
+const modsGet = (pb) => pb.send("/api/openph/moderators", {})
+const modsSet = (pb, target, role) => pb.send("/api/openph/moderators", { method: "POST", body: { target, role } })
+await test("未登录 / 普通用户不能看名单、不能设审核员（403）", async () => {
+  await fails(modsGet(newClient()), 403)
+  await fails(modsGet(bob.pb), 403)
+  await fails(modsSet(bob.pb, mail("alice"), "moderator"), 403)
+  await fails(modsSet(bob.pb, bob.user.id, "moderator"), 403)
+  eq((await admin.collection("users").getOne(bob.user.id)).role, "user")
+})
+await test("普通用户仍然不能通过 users.update 改自己的 role", async () => {
+  await fails(bob.pb.collection("users").update(bob.user.id, { role: "moderator" }), [400, 403, 404])
+})
+await test("审核员看名单：有自己，邮箱打码", async () => {
+  const r = await modsGet(mod.pb)
+  const me = r.moderators.find((u) => u.id === mod.user.id)
+  assert(me && me.me, "名单里应有自己")
+  assert(me.email.includes("***") && !me.email.includes(mail("mod")), "邮箱应打码：" + me.email)
+})
+await test("审核员用邮箱把别人设为审核员；对方立刻有审核权限；记录写入", async () => {
+  const u = await modsSet(mod.pb, mail("alice").toUpperCase(), "moderator")
+  eq(u.id, alice.user.id); eq(u.role, "moderator")
+  eq((await admin.collection("users").getOne(alice.user.id)).role, "moderator")
+  await modsGet(alice.pb)
+  const r = await modsGet(mod.pb)
+  eq(r.log[0].action, "add")
+})
+await test("也可以用个人主页链接；重复设置给出提示（400）", async () => {
+  await fails(modsSet(mod.pb, `https://openph.cn/me.html?u=${alice.user.id}`, "moderator"), 400)
+})
+await test("不能修改自己的角色（400）", async () => {
+  await fails(modsSet(mod.pb, mod.user.id, "user"), 400)
+  await fails(modsSet(mod.pb, mail("mod"), "user"), 400)
+  eq((await admin.collection("users").getOne(mod.user.id)).role, "moderator")
+})
+await test("找不到的邮箱 / id 返回 404；角色值不对返回 400", async () => {
+  await fails(modsSet(mod.pb, mail("nobody"), "moderator"), 404)
+  await fails(modsSet(mod.pb, "abcdefghijklmno", "moderator"), 404)
+  await fails(modsSet(mod.pb, bob.user.id, "admin"), 400)
+  await fails(modsSet(mod.pb, "", "moderator"), 400)
+})
+await test("审核员取消别人的审核员；对方立刻失去权限", async () => {
+  const u = await modsSet(mod.pb, `me.html?u=${alice.user.id}`, "user")
+  eq(u.role, "user")
+  await fails(modsGet(alice.pb), 403)
+  eq((await modsGet(mod.pb)).log[0].action, "remove")
+})
+await test("role_log 对外不可读", async () => {
+  await fails(newClient().collection("role_log").getList(1, 1), [403, 404])
+  await fails(mod.pb.collection("role_log").getList(1, 1), [403, 404])
+})
+
 section("浏览数")
 await test("approved 资料 +1（不需要登录）", async () => {
   const id = state.carolPdf.id
