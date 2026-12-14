@@ -4,8 +4,8 @@
      scenery            SVG markup for the tree, lights, pot and gifts (viewBox 0 -10 400 466)
      slots              up to 60 ornament positions [x, y], in a fixed shuffled order
      ornament(o)        one ornament: { id, color, x, y, label, mine, active, wrapped }
-     paint(svg, html)   draw the scenery once, then (re)fill only the ornament layer, so the
-                        falling snow and the lights keep running when ornaments change
+     paint(svg, html)   draw the scenery (and the garland above the tree) once, then (re)fill
+                        only the ornament layer, so the snow and lights keep running
    ========================================================================== */
 
 (function () {
@@ -212,7 +212,43 @@
       </g>`;
   }
 
+  /* ---------- Garland of lights strung above the tree ----------
+     Its own SVG (viewBox 0 -4 460 50) placed before the tree: four swags hung from five bows,
+     the middle bow just above the star. Bulbs hang below the wire and pulse in a wave like the
+     tree's lights; the glow gradients come from the tree's own <defs>. */
+  const GARLAND = (function () {
+    const HOOKS = [6, 118, 230, 342, 454];
+    const HY = 8, SAG = 22;
+    const COLS = ["red", "gold", "blue", "cream"];
+    let wire = `M${HOOKS[0]} ${HY}`;
+    let bulbs = "";
+    let glows = "";
+    let k = 0;
+    for (let i = 0; i < HOOKS.length - 1; i++) {
+      const a = HOOKS[i], b = HOOKS[i + 1], c = (a + b) / 2;
+      wire += ` Q${c} ${HY + SAG * 2} ${b} ${HY}`;
+      const n = 6;
+      for (let j = 1; j < n; j++) {
+        const u = j / n;
+        const x = f1((1 - u) * (1 - u) * a + 2 * (1 - u) * u * c + u * u * b);
+        const y = f1(HY + 2 * (1 - u) * u * SAG * 2);
+        const col = COLS[k % 4];
+        const delay = `animation-delay:${f1(-k * 0.2)}s`;
+        glows += `<circle class="tree-glow" cx="${x}" cy="${f1(y + 7)}" r="12" fill="url(#xm-glow-${col})" style="${delay}"/>`;
+        bulbs += `<rect class="garland-cap" x="${f1(x - 2.2)}" y="${f1(y - 0.5)}" width="4.4" height="4" rx="0.8"/>`
+          + `<ellipse class="tree-light light-${col}" cx="${x}" cy="${f1(y + 7.5)}" rx="3.6" ry="4.8" style="${delay}"/>`;
+        k++;
+      }
+    }
+    const bow = (x) => `<path class="garland-bow" d="M${x} ${HY} C${x - 9} ${HY - 7} ${x - 11} ${HY + 4} ${x} ${HY} C${x + 11} ${HY + 4} ${x + 9} ${HY - 7} ${x} ${HY} Z M${x} ${HY} L${x - 4} ${HY + 9} M${x} ${HY} L${x + 4} ${HY + 9}"/>`;
+    return `<svg class="tree-garland" viewBox="0 -4 460 50" aria-hidden="true">
+      <path class="garland-wire" d="${wire}"/>
+      <g class="tree-glows">${glows}</g>${bulbs}${HOOKS.map(bow).join("")}
+    </svg>`;
+  })();
+
   function paint(svg, html) {
+    if (!svg.parentNode.querySelector(".tree-garland")) svg.insertAdjacentHTML("beforebegin", GARLAND);
     if (!svg.querySelector(".tree-ornaments")) svg.innerHTML = SCENERY + `<g class="tree-ornaments"></g>`;
     svg.querySelector(".tree-ornaments").innerHTML = html;
   }
