@@ -39,10 +39,11 @@ module.exports = {
   readJsonArray(rec, field) {
     const raw = rec.get(field)
     if (raw === null || raw === undefined) return []
-    if (Array.isArray(raw)) return raw
     let v
     try {
-      v = typeof raw === "string" ? JSON.parse(raw) : JSON.parse(toString(raw))
+      const s = typeof raw === "string" ? raw : toString(raw)
+      if (!s) return []
+      v = JSON.parse(s)
     } catch (_) {
       return []
     }

@@ -34,17 +34,17 @@ routerAdd("POST", "/api/openph/gomoku/rooms", (e) => {
   rec.set("black_name", G.displayName(auth))
   rec.set("white_name", "")
   rec.set("turn", "black")
-  rec.set("moves", [])
+  rec.set("moves", "[]")
   rec.set("winner", "none")
   rec.set("win_reason", "none")
-  rec.set("win_line", [])
+  rec.set("win_line", "[]")
   rec.set("undo_by", "none")
   rec.set("rematch_black", false)
   rec.set("rematch_white", false)
   rec.set("round", 1)
   rec.set("black_wins", 0)
   rec.set("white_wins", 0)
-  rec.set("chat", [])
+  rec.set("chat", "[]")
   $app.save(rec)
 
   return e.json(200, G.serialize(rec, auth.id))
@@ -126,7 +126,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
     const stone = role === "black" ? 1 : 2
     moves.push([row, col])
     board[row][col] = stone
-    room.set("moves", moves)
+    room.set("moves", JSON.stringify(moves))
     room.set("undo_by", "none")
 
     const winLine = G.findWinLine(board, row, col, stone)
@@ -134,14 +134,14 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
       room.set("status", "finished")
       room.set("winner", role)
       room.set("win_reason", "five")
-      room.set("win_line", winLine)
+      room.set("win_line", JSON.stringify(winLine))
       if (role === "black") room.set("black_wins", (room.getInt("black_wins") || 0) + 1)
       else room.set("white_wins", (room.getInt("white_wins") || 0) + 1)
     } else if (moves.length >= G.BOARD_SIZE * G.BOARD_SIZE) {
       room.set("status", "finished")
       room.set("winner", "draw")
       room.set("win_reason", "draw")
-      room.set("win_line", [])
+      room.set("win_line", "[]")
     } else {
       room.set("turn", role === "black" ? "white" : "black")
     }
@@ -202,7 +202,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/undo", (e) => {
       const popCount = room.getString("turn") === role ? 1 : 2
       if (moves.length < popCount) throw new BadRequestError("棋盘步数不足，无法悔棋。")
       moves.splice(moves.length - popCount, popCount)
-      room.set("moves", moves)
+      room.set("moves", JSON.stringify(moves))
       room.set("turn", opp)
       room.set("undo_by", "none")
     }
@@ -235,7 +235,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/resign", (e) => {
     room.set("status", "finished")
     room.set("winner", opp)
     room.set("win_reason", "resign")
-    room.set("win_line", [])
+    room.set("win_line", "[]")
     room.set("undo_by", "none")
     if (opp === "black") room.set("black_wins", (room.getInt("black_wins") || 0) + 1)
     else room.set("white_wins", (room.getInt("white_wins") || 0) + 1)
@@ -284,10 +284,10 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
       room.set("white_wins", oldBlackWins)
       room.set("status", "playing")
       room.set("turn", "black")
-      room.set("moves", [])
+      room.set("moves", "[]")
       room.set("winner", "none")
       room.set("win_reason", "none")
-      room.set("win_line", [])
+      room.set("win_line", "[]")
       room.set("undo_by", "none")
       room.set("rematch_black", false)
       room.set("rematch_white", false)
@@ -344,7 +344,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
     if (chat.length > G.CHAT_MAX_ITEMS) {
       chat.splice(0, chat.length - G.CHAT_MAX_ITEMS)
     }
-    room.set("chat", chat)
+    room.set("chat", JSON.stringify(chat))
     txApp.save(room)
     out = G.serialize(room, auth.id)
   })

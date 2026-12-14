@@ -33,17 +33,17 @@ routerAdd("POST", "/api/openph/connect4/rooms", (e) => {
   rec.set("red_name", C.displayName(auth))
   rec.set("yellow_name", "")
   rec.set("turn", "red")
-  rec.set("moves", [])
+  rec.set("moves", "[]")
   rec.set("winner", "none")
   rec.set("win_reason", "none")
-  rec.set("win_line", [])
+  rec.set("win_line", "[]")
   rec.set("undo_by", "none")
   rec.set("rematch_red", false)
   rec.set("rematch_yellow", false)
   rec.set("round", 1)
   rec.set("red_wins", 0)
   rec.set("yellow_wins", 0)
-  rec.set("chat", [])
+  rec.set("chat", "[]")
   $app.save(rec)
 
   return e.json(200, C.serialize(rec, auth.id))
@@ -125,7 +125,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/move", (e) => {
     const stone = role === "red" ? 1 : 2
     moves.push([row, col])
     board[row][col] = stone
-    room.set("moves", moves)
+    room.set("moves", JSON.stringify(moves))
     room.set("undo_by", "none")
 
     const winLine = C.findWinLine(board, row, col, stone)
@@ -133,14 +133,14 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/move", (e) => {
       room.set("status", "finished")
       room.set("winner", role)
       room.set("win_reason", "four")
-      room.set("win_line", winLine)
+      room.set("win_line", JSON.stringify(winLine))
       if (role === "red") room.set("red_wins", (room.getInt("red_wins") || 0) + 1)
       else room.set("yellow_wins", (room.getInt("yellow_wins") || 0) + 1)
     } else if (moves.length >= C.ROWS * C.COLS) {
       room.set("status", "finished")
       room.set("winner", "draw")
       room.set("win_reason", "draw")
-      room.set("win_line", [])
+      room.set("win_line", "[]")
     } else {
       room.set("turn", role === "red" ? "yellow" : "red")
     }
@@ -198,7 +198,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/undo", (e) => {
       const popCount = room.getString("turn") === role ? 1 : 2
       if (moves.length < popCount) throw new BadRequestError("棋盘步数不足，无法悔棋。")
       moves.splice(moves.length - popCount, popCount)
-      room.set("moves", moves)
+      room.set("moves", JSON.stringify(moves))
       room.set("turn", opp)
       room.set("undo_by", "none")
     }
@@ -231,7 +231,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/resign", (e) => {
     room.set("status", "finished")
     room.set("winner", opp)
     room.set("win_reason", "resign")
-    room.set("win_line", [])
+    room.set("win_line", "[]")
     room.set("undo_by", "none")
     if (opp === "red") room.set("red_wins", (room.getInt("red_wins") || 0) + 1)
     else room.set("yellow_wins", (room.getInt("yellow_wins") || 0) + 1)
@@ -279,10 +279,10 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/rematch", (e) => {
       room.set("yellow_wins", oldRedWins)
       room.set("status", "playing")
       room.set("turn", "red")
-      room.set("moves", [])
+      room.set("moves", "[]")
       room.set("winner", "none")
       room.set("win_reason", "none")
-      room.set("win_line", [])
+      room.set("win_line", "[]")
       room.set("undo_by", "none")
       room.set("rematch_red", false)
       room.set("rematch_yellow", false)
@@ -339,7 +339,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/chat", (e) => {
     if (chat.length > C.CHAT_MAX_ITEMS) {
       chat.splice(0, chat.length - C.CHAT_MAX_ITEMS)
     }
-    room.set("chat", chat)
+    room.set("chat", JSON.stringify(chat))
     txApp.save(room)
     out = C.serialize(room, auth.id)
   })
