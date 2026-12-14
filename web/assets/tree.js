@@ -45,11 +45,11 @@
     const svg = $("tree-art");
     if (!svg) return;
     // Oldest of the shown notes takes the first slot, so a new note adds a ball without moving the others
-    const { scenery, slots, ornament } = ART();
+    const { slots, ornament, paint } = ART();
     const shown = visible().slice(0, slots.length).reverse();
-    svg.innerHTML = scenery + `<g class="tree-ornaments">${shown.map((n, i) => ornament({
+    paint(svg, shown.map((n, i) => ornament({
       id: n.id, color: n.color, x: slots[i][0], y: slots[i][1], label: noteLabel(n), mine: mine.has(n.id), active: n.id === activeId
-    })).join("")}</g>`;
+    })).join(""));
   }
 
   /* ---------- Popover ---------- */

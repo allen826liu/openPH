@@ -4,6 +4,8 @@
      scenery            SVG markup for the tree, lights, pot and gifts (viewBox 0 -10 400 466)
      slots              up to 60 ornament positions [x, y], in a fixed shuffled order
      ornament(o)        one ornament: { id, color, x, y, label, mine, active, wrapped }
+     paint(svg, html)   draw the scenery once, then (re)fill only the ornament layer, so the
+                        falling snow and the lights keep running when ornaments change
    ========================================================================== */
 
 (function () {
@@ -95,6 +97,34 @@
     return out;
   }
 
+  /* ---------- Snow ----------
+     Two layers of flakes: small slow ones behind the tree, a few bigger, quicker ones in front of
+     the branches (but under the ornaments, which are drawn after the scenery). Positions and
+     timings come from a fixed seed, and negative delays start every flake mid-fall. */
+  function seeded(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const SNOW_BACK = { cls: "snow-back", n: 44, r: [1.3, 2.4], dur: [10, 16], seed: 7 };
+  const SNOW_FRONT = { cls: "snow-front", n: 14, r: [2.2, 3.4], dur: [7, 10.5], seed: 25 };
+  function snow(o) {
+    const rnd = seeded(o.seed);
+    let flakes = "";
+    for (let i = 0; i < o.n; i++) {
+      const x = f1(8 + (384 * (i + rnd())) / o.n);           // spread evenly across the width
+      const r = f1(o.r[0] + rnd() * (o.r[1] - o.r[0]));
+      const dur = f1(o.dur[0] + rnd() * (o.dur[1] - o.dur[0]));
+      const drift = f1((rnd() - 0.5) * 36);
+      flakes += `<circle class="flake" cx="${x}" cy="-14" r="${r}" style="--dx:${drift}px;animation-duration:${dur}s;animation-delay:${f1(-rnd() * dur)}s"/>`;
+    }
+    return `<g class="tree-snow ${o.cls}" aria-hidden="true">${flakes}</g>`;
+  }
+
   const SCENERY = (function () {
     const tiers = TIERS.slice().reverse().map((tier, i) => {
       const { body, ticks } = tierPath(tier);
@@ -104,6 +134,7 @@
     // Lights: one sagging string across each of the lower three tiers
     const LIGHT_COLORS = ["gold", "red", "cream", "blue"];
     let lights = "";
+    let glows = "";
     let k = 0;
     [[1, 0.42, 0.78], [2, 0.38, 0.8], [3, 0.4, 0.82]].forEach(([ti, a, b]) => {
       const [top, hem, hw] = TIERS[ti];
@@ -113,16 +144,25 @@
       const p1 = [CX + halfWidth(yB) - 8, yB];
       const c = [CX - hw * 0.05, Math.max(yA, yB) + 26];
       lights += `<path class="tree-wire" d="M${f1(p0[0])} ${f1(p0[1])} Q${f1(c[0])} ${f1(c[1])} ${f1(p1[0])} ${f1(p1[1])}"/>`;
-      quadPoints(p0, c, p1, 9).forEach(([x, y]) => {
-        lights += `<circle class="tree-light light-${LIGHT_COLORS[k % 4]}" cx="${x}" cy="${y}" r="3.4" style="animation-delay:${(k * 0.37) % 2.6}s"/>`;
+      // A wave runs along each string: each bulb lags the one before it
+      quadPoints(p0, c, p1, 9).forEach(([x, y], j) => {
+        const col = LIGHT_COLORS[k % 4];
+        const delay = `animation-delay:${f1(-(ti * 0.5 + j * 0.22))}s`;
+        glows += `<circle class="tree-glow" cx="${x}" cy="${y}" r="13" fill="url(#xm-glow-${col})" style="${delay}"/>`;
+        lights += `<circle class="tree-light light-${col}" cx="${x}" cy="${y}" r="3.4" style="${delay}"/>`;
         k++;
       });
     });
 
-    const sparkle = (x, y, r) => `<path class="tree-sparkle" d="M${x} ${y - r} L${x} ${y + r} M${x - r} ${y} L${x + r} ${y} M${f1(x - r * 0.55)} ${f1(y - r * 0.55)} L${f1(x + r * 0.55)} ${f1(y + r * 0.55)} M${f1(x - r * 0.55)} ${f1(y + r * 0.55)} L${f1(x + r * 0.55)} ${f1(y - r * 0.55)}"/>`;
+    const sparkle = (x, y, r, i) => `<path class="tree-sparkle" style="transform-origin:${x}px ${y}px;animation-delay:${-i * 0.9}s" d="M${x} ${y - r} L${x} ${y + r} M${x - r} ${y} L${x + r} ${y} M${f1(x - r * 0.55)} ${f1(y - r * 0.55)} L${f1(x + r * 0.55)} ${f1(y + r * 0.55)} M${f1(x - r * 0.55)} ${f1(y + r * 0.55)} L${f1(x + r * 0.55)} ${f1(y - r * 0.55)}"/>`;
+
+    const glowDefs = LIGHT_COLORS.map((col) => `
+      <radialGradient id="xm-glow-${col}"><stop offset="0.2" style="stop-color:var(--xm-${col});stop-opacity:0.95"/><stop offset="0.45" style="stop-color:var(--xm-${col});stop-opacity:0.45"/><stop offset="1" style="stop-color:var(--xm-${col});stop-opacity:0"/></radialGradient>`).join("");
 
     return `
-      <g class="tree-sparkles">${sparkle(66, 92, 6)}${sparkle(338, 70, 5)}${sparkle(352, 196, 4)}${sparkle(44, 236, 4)}${sparkle(312, 128, 3)}</g>
+      <defs>${glowDefs}</defs>
+      ${snow(SNOW_BACK)}
+      <g class="tree-sparkles">${sparkle(66, 92, 6, 0)}${sparkle(338, 70, 5, 1)}${sparkle(352, 196, 4, 2)}${sparkle(44, 236, 4, 3)}${sparkle(312, 128, 3, 4)}</g>
       <line class="tree-ground" x1="24" y1="446" x2="376" y2="446"/>
       <rect class="tree-trunk" x="186" y="396" width="28" height="18"/>
       <g class="tree-pot">
@@ -141,11 +181,12 @@
         <path class="gift-ribbon" d="M306 407 V446"/><path class="gift-bow" d="M306 407 C297 395 290 403 306 407 C322 403 315 395 306 407 Z"/>
       </g>
       ${tiers}
-      <g class="tree-lights">${lights}</g>
+      <g class="tree-lights"><g class="tree-glows">${glows}</g>${lights}</g>
       <g class="tree-top">
         <path class="star-rays" d="M200 4 V-2 M222 16 L228 12 M178 16 L172 12 M226 38 L232 40 M174 38 L168 40"/>
         <path class="tree-star" d="M200 9 L206.2 22.4 L220.8 24 L210 34 L213 48.4 L200 41.2 L187 48.4 L190 34 L179.2 24 L193.8 22.4 Z"/>
-      </g>`;
+      </g>
+      ${snow(SNOW_FRONT)}`;
   })();
 
 
@@ -171,5 +212,10 @@
       </g>`;
   }
 
-  window.OpenPHTreeArt = { scenery: SCENERY, slots: SLOTS, ornament };
+  function paint(svg, html) {
+    if (!svg.querySelector(".tree-ornaments")) svg.innerHTML = SCENERY + `<g class="tree-ornaments"></g>`;
+    svg.querySelector(".tree-ornaments").innerHTML = html;
+  }
+
+  window.OpenPHTreeArt = { scenery: SCENERY, slots: SLOTS, ornament, paint };
 })();

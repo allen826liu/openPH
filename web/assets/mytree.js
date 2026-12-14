@@ -68,16 +68,16 @@
   function renderTree() {
     const svg = $("tree-art");
     if (!svg) return;
-    const { scenery, slots, ornament } = ART();
+    const { slots, ornament, paint } = ART();
     const mineSet = mode === "visit" ? sentIds() : new Set();
     const shown = balls().slice(-slots.length); // oldest first, so new ones don't move old ones
-    svg.innerHTML = scenery + `<g class="tree-ornaments">${shown.map((b, i) => ornament({
+    paint(svg, shown.map((b, i) => ornament({
       id: b.id, color: b.color, x: slots[i][0], y: slots[i][1],
       label: t("一个彩球", "An ornament"),
       mine: mineSet.has(b.id),
       active: b.id === activeId,
       wrapped: !revealed()
-    })).join("")}</g>`;
+    })).join(""));
   }
 
   /* ---------- Popover ---------- */
