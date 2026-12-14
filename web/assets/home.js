@@ -133,7 +133,7 @@
         ${STAMP}${POSTMARK}
         <div class="season-greet">
           <p class="season-hi">${xmas ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
-          <p class="season-to">${xmas ? "Merry Christmas" : "Happy New Year"} <span>·</span> ${t("寄给你和你的朋友们", "to you and your friends")}</p>
+          <p class="season-to">${t(`${xmas ? "Merry Christmas" : "Happy New Year"} <span class="season-sep">·</span> `, "")}<span class="season-msg">${t("寄给你和你的朋友们", "to you and your friends")}</span></p>
         </div>
         <div class="season-body">
         <div class="season-actions">
