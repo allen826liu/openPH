@@ -51,7 +51,12 @@ openph.cn {
 		request_body {
 			max_size 25MB
 		}
-		reverse_proxy 127.0.0.1:8090
+		# 后端重启（部署新代码）的那一两秒里连不上：先等一等、每 0.25 秒重试，最多 15 秒，
+		# 而不是马上给用户返回 502。只在连不上的时候重试，已经发出去的请求不会重复发。
+		reverse_proxy 127.0.0.1:8090 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
+		}
 	}
 
 	handle {
