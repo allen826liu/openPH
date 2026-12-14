@@ -766,6 +766,19 @@ await test("审核员能看：次数和人数分开算，坏事件没进来", as
   eq(r.daily[0].views, 3, "当天页面浏览")
   eq(r.daily[0].users, 2)
 })
+await test("统计里有个人圣诞树的总数，只有数字", async () => {
+  const r = await statsOf(mod.pb, 1)
+  const count = async (c, filter) => (await admin.collection(c).getList(1, 1, filter ? { filter } : {})).totalItems
+  const trees = await count("my_trees")
+  const letters = await count("tree_letters", 'status = "visible"')
+  assert(trees >= 1 && letters >= 1, "前面的测试应该已经种了树、挂了留言")
+  eq(JSON.stringify(Object.keys(r.trees).sort()), JSON.stringify(["letters", "letters_new", "trees", "trees_new", "with_letters"]))
+  eq(r.trees.trees, trees, "树")
+  eq(r.trees.trees_new, trees, "今天新种（测试里的树都是今天种的）")
+  eq(r.trees.letters, letters, "留言（不含撤下的）")
+  eq(r.trees.letters_new, letters)
+  assert(r.trees.with_letters >= 1 && r.trees.with_letters <= trees, "有留言的树：" + r.trees.with_letters)
+})
 await test("days 参数被夹在 1..35", async () => {
   eq((await statsOf(mod.pb, 999)).days, 35)
   eq((await statsOf(mod.pb, "abc")).days, 7)

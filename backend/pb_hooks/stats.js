@@ -109,6 +109,26 @@ module.exports = {
       users: total.length ? total[0].users : 0,
       events: events,
       daily: series,
+      trees: this.trees(from),
+    }
+  },
+
+  // 个人圣诞树：只给总数（全部 + 这段时间新增），不带树名、主人或留言内容。
+  // from 是上海日期 YYYY-MM-DD；created 存的是 UTC "YYYY-MM-DD HH:MM:SS.sssZ"，按字符串比较即可。
+  trees(from) {
+    const db = $app.db()
+    const since = new Date(Date.parse(from + "T00:00:00Z") - H8).toISOString().replace("T", " ")
+    const one = (sql) => {
+      const r = arrayOf(new DynamicModel({ c: 0 }))
+      db.newQuery(sql).bind({ since: since }).all(r)
+      return r.length ? r[0].c : 0
+    }
+    return {
+      trees: one("SELECT COUNT(*) AS c FROM my_trees"),
+      trees_new: one("SELECT COUNT(*) AS c FROM my_trees WHERE created >= {:since}"),
+      letters: one("SELECT COUNT(*) AS c FROM tree_letters WHERE status = 'visible'"),
+      letters_new: one("SELECT COUNT(*) AS c FROM tree_letters WHERE status = 'visible' AND created >= {:since}"),
+      with_letters: one("SELECT COUNT(DISTINCT tree) AS c FROM tree_letters WHERE status = 'visible'"),
     }
   },
 }

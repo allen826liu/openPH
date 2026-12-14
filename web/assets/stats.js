@@ -120,12 +120,28 @@
     </section>`;
   }
 
+  // 个人圣诞树：服务端只给总数，不带树名、主人或留言内容
+  function treesHTML(tr) {
+    if (!tr) return "";
+    const range = data.days === 1 ? t("今天", "today") : t(`这 ${data.days} 天`, `last ${data.days} days`);
+    const kpi = (n, zh, en, add) => `<div class="stats-kpi"><span class="stats-kpi-num">${n}</span><span class="stats-kpi-label">${t(zh, en)}${add != null ? `<span class="stats-kpi-add">${range} +${add}</span>` : ""}</span></div>`;
+    return `<section class="stats-section">
+      <h2>${t("个人圣诞树", "Personal trees")}</h2>
+      <div class="stats-kpis stats-kpis-sm">
+        ${kpi(tr.trees, "棵树", "trees", tr.trees_new)}
+        ${kpi(tr.letters, "条留言", "notes", tr.letters_new)}
+        ${kpi(tr.with_letters, "棵收到过留言", "with notes")}
+      </div>
+      <p class="stats-note">${t("全部是累计数，不含已撤下的留言。", "Running totals; notes taken down are not counted.")}</p>
+    </section>`;
+  }
+
   function render() {
     const body = $("stats-body");
     if (!data) return;
     const views = data.events.filter((e) => e.key.startsWith("page:")).reduce((n, e) => n + e.hits, 0);
     if (!data.events.length) {
-      body.innerHTML = `<div class="lib-empty"><p>${t("这段时间还没有记录。", "Nothing recorded in this period yet.")}</p></div>${optOutHTML()}`;
+      body.innerHTML = `<div class="lib-empty"><p>${t("这段时间还没有记录。", "Nothing recorded in this period yet.")}</p></div>${treesHTML(data.trees)}${optOutHTML()}`;
       return;
     }
     const left = data.events.slice();
@@ -142,6 +158,7 @@
         <p class="stats-range-note">${esc(data.from)} – ${esc(data.to)}</p>
       </div>
       ${dailyHTML(data.daily)}
+      ${treesHTML(data.trees)}
       ${sections}
       <p class="stats-note stats-body-note">${t(
         "「人数」是这段时间里用过的不同浏览器数，同一个人换设备、换浏览器或清缓存会算成多个人，所以只能看趋势，不是准确人数。页面浏览要停留 3 秒或者有操作才记；爬虫、自动化浏览器和标记为团队的浏览器不计。工具一栏的「次数」是打开工具页后动手用过的次数（同一次打开只算一次）。",
