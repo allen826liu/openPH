@@ -1,16 +1,18 @@
 /// <reference path="../pb_data/types.d.ts" />
-// 在线对战五子棋：通过房间号创建 / 加入 / 落子 / 悔棋 / 认输 / 再来一局 / 观战。
-// 不设大厅，不暴露房间列表；所有状态变更均在服务端校验。
+// 在线对战五子棋：免登录凭房间号创建 / 加入 / 落子 / 悔棋 / 认输 / 再来一局 / 聊天 / 观战 / 个人统计。
+// 已登录自动用 OpenPH 账号，未登录自动用浏览器游客身份（X-OpenPH-Guest）。不设大厅。
 
 // ---------------- 创建房间 ----------------
 routerAdd("POST", "/api/openph/gomoku/rooms", (e) => {
   const lib = require(`${__hooks}/lib.js`)
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
+  const body = e.requestInfo().body || {}
+  const player = GA.resolvePlayer(e, body.name)
 
   const today = $app.countRecords(
     "gomoku_rooms",
-    $dbx.exp("black = {:u} AND created >= {:t}", { u: auth.id, t: lib.shanghaiDayStartUTC() })
+    $dbx.exp("black_key = {:k} AND created >= {:t}", { k: player.key, t: lib.shanghaiDayStartUTC() })
   )
   if (today >= G.MAX_ROOMS_PER_DAY) {
     throw new TooManyRequestsError("今天创建的房间太多了，请复用已有房间或明天再来。")
@@ -29,9 +31,11 @@ routerAdd("POST", "/api/openph/gomoku/rooms", (e) => {
   const rec = new Record($app.findCollectionByNameOrId("gomoku_rooms"))
   rec.set("code", code)
   rec.set("status", "waiting")
-  rec.set("black", auth.id)
+  rec.set("black", player.userId)
   rec.set("white", "")
-  rec.set("black_name", G.displayName(auth))
+  rec.set("black_key", player.key)
+  rec.set("white_key", "")
+  rec.set("black_name", player.name)
   rec.set("white_name", "")
   rec.set("turn", "black")
   rec.set("moves", "[]")
@@ -48,49 +52,51 @@ routerAdd("POST", "/api/openph/gomoku/rooms", (e) => {
   rec.set("round_start_ms", 0)
   $app.save(rec)
 
-  return e.json(200, G.serialize(rec, auth.id))
+  return e.json(200, G.serialize(rec, player.key))
 })
 
 // ---------------- 获取房间状态（只读，不占座） ----------------
 routerAdd("GET", "/api/openph/gomoku/rooms/{code}", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const room = G.findRoom($app, e.request.pathValue("code"))
-  return e.json(200, G.serialize(room, auth.id))
+  return e.json(200, G.serialize(room, player.key))
 })
 
 // ---------------- 加入房间（空白位入座，满员则自动观战） ----------------
 routerAdd("POST", "/api/openph/gomoku/rooms/{code}/join", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
+  const body = e.requestInfo().body || {}
+  const player = GA.resolvePlayer(e, body.name)
   const rawCode = e.request.pathValue("code")
 
   let out = null
   $app.runInTransaction((txApp) => {
     const room = G.findRoom(txApp, rawCode)
-    const blackId = room.getString("black")
-    const whiteId = room.getString("white")
+    const bk = G.blackKeyOf(room)
+    const wk = G.whiteKeyOf(room)
 
-    if (blackId === auth.id) {
-      const name = G.displayName(auth)
-      if (room.getString("black_name") !== name) {
-        room.set("black_name", name)
+    if (bk === player.key) {
+      if ((body.name || !player.isGuest) && room.getString("black_name") !== player.name) {
+        room.set("black_name", player.name)
         txApp.save(room)
       }
-    } else if (whiteId === auth.id) {
-      const name = G.displayName(auth)
-      if (room.getString("white_name") !== name) {
-        room.set("white_name", name)
+    } else if (wk === player.key) {
+      if ((body.name || !player.isGuest) && room.getString("white_name") !== player.name) {
+        room.set("white_name", player.name)
         txApp.save(room)
       }
-    } else if (!whiteId && room.getString("status") === "waiting") {
-      room.set("white", auth.id)
-      room.set("white_name", G.displayName(auth))
+    } else if (!wk && room.getString("status") === "waiting") {
+      room.set("white", player.userId)
+      room.set("white_key", player.key)
+      room.set("white_name", player.name)
       room.set("status", "playing")
       room.set("round_start_ms", Date.now())
       txApp.save(room)
     }
-    out = G.serialize(room, auth.id)
+    out = G.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -98,8 +104,9 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/join", (e) => {
 
 // ---------------- 落子 ----------------
 routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
   const body = e.requestInfo().body || {}
   const row = Number(body.row)
@@ -112,7 +119,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
   let out = null
   $app.runInTransaction((txApp) => {
     const room = G.findRoom(txApp, rawCode)
-    const role = G.roleOf(room, auth.id)
+    const role = G.roleOf(room, player.key)
     if (role !== "black" && role !== "white") {
       throw new ForbiddenError("你当前处于观战模式，不能落子。")
     }
@@ -156,7 +163,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
 
     txApp.save(room)
     if (finishedWinner) G.recordMatch(txApp, room, moves, finishedWinner, finishedReason)
-    out = G.serialize(room, auth.id)
+    out = G.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -164,8 +171,9 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/move", (e) => {
 
 // ---------------- 悔棋（请求 / 取消 / 同意 / 拒绝） ----------------
 routerAdd("POST", "/api/openph/gomoku/rooms/{code}/undo", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
   const body = e.requestInfo().body || {}
   const action = String(body.action || "")
@@ -176,7 +184,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/undo", (e) => {
   let out = null
   $app.runInTransaction((txApp) => {
     const room = G.findRoom(txApp, rawCode)
-    const role = G.roleOf(room, auth.id)
+    const role = G.roleOf(room, player.key)
     if (role !== "black" && role !== "white") {
       throw new ForbiddenError("观战者不能操作悔棋。")
     }
@@ -192,7 +200,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/undo", (e) => {
       const minMoves = role === "black" ? 1 : 2
       if (moves.length < minMoves) throw new BadRequestError("你还没有落子，无法悔棋。")
       if (curUndo === role) {
-        out = G.serialize(room, auth.id)
+        out = G.serialize(room, player.key)
         return
       }
       if (curUndo === opp) throw new BadRequestError("对方正在请求悔棋，请先回应。")
@@ -205,9 +213,6 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/undo", (e) => {
       room.set("undo_by", "none")
     } else if (action === "accept") {
       if (curUndo !== opp) throw new BadRequestError("当前没有待处理的悔棋请求。")
-      // 退回到请求方（opp）落子前的回合：
-      // 若当前轮到同意方（role），说明请求方刚下完，退 1 步；
-      // 若当前轮到请求方（opp），说明同意方已经回应了一步，退 2 步。
       const popCount = room.getString("turn") === role ? 1 : 2
       if (moves.length < popCount) throw new BadRequestError("棋盘步数不足，无法悔棋。")
       moves.splice(moves.length - popCount, popCount)
@@ -217,7 +222,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/undo", (e) => {
     }
 
     txApp.save(room)
-    out = G.serialize(room, auth.id)
+    out = G.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -225,14 +230,15 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/undo", (e) => {
 
 // ---------------- 认输 ----------------
 routerAdd("POST", "/api/openph/gomoku/rooms/{code}/resign", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
 
   let out = null
   $app.runInTransaction((txApp) => {
     const room = G.findRoom(txApp, rawCode)
-    const role = G.roleOf(room, auth.id)
+    const role = G.roleOf(room, player.key)
     if (role !== "black" && role !== "white") {
       throw new ForbiddenError("观战者不能认输。")
     }
@@ -251,7 +257,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/resign", (e) => {
 
     txApp.save(room)
     G.recordMatch(txApp, room, G.readJsonArray(room, "moves"), opp, "resign")
-    out = G.serialize(room, auth.id)
+    out = G.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -259,14 +265,15 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/resign", (e) => {
 
 // ---------------- 再来一局（双方确认后自动交换先手） ----------------
 routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
 
   let out = null
   $app.runInTransaction((txApp) => {
     const room = G.findRoom(txApp, rawCode)
-    const role = G.roleOf(room, auth.id)
+    const role = G.roleOf(room, player.key)
     if (role !== "black" && role !== "white") {
       throw new ForbiddenError("观战者不能发起再来一局。")
     }
@@ -278,9 +285,10 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
     else room.set("rematch_white", true)
 
     if (room.getBool("rematch_black") && room.getBool("rematch_white")) {
-      // 交换黑白先手，胜场计数跟随玩家一起交换
       const oldBlack = room.getString("black")
       const oldWhite = room.getString("white")
+      const oldBlackKey = G.blackKeyOf(room)
+      const oldWhiteKey = G.whiteKeyOf(room)
       const oldBlackName = room.getString("black_name")
       const oldWhiteName = room.getString("white_name")
       const oldBlackWins = room.getInt("black_wins") || 0
@@ -288,6 +296,8 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
 
       room.set("black", oldWhite)
       room.set("white", oldBlack)
+      room.set("black_key", oldWhiteKey)
+      room.set("white_key", oldBlackKey)
       room.set("black_name", oldWhiteName)
       room.set("white_name", oldBlackName)
       room.set("black_wins", oldWhiteWins)
@@ -306,7 +316,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
     }
 
     txApp.save(room)
-    out = G.serialize(room, auth.id)
+    out = G.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -314,10 +324,11 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/rematch", (e) => {
 
 // ---------------- 双方聊天（仅对局双方可发，最多保留最近 60 条） ----------------
 routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
-  const rawCode = e.request.pathValue("code")
   const body = e.requestInfo().body || {}
+  const player = GA.resolvePlayer(e, body.name)
+  const rawCode = e.request.pathValue("code")
   const text = String(body.text || "").replace(/\s+/g, " ").trim()
 
   if (!text) throw new BadRequestError("请输入消息内容。")
@@ -328,7 +339,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
   let out = null
   $app.runInTransaction((txApp) => {
     const room = G.findRoom(txApp, rawCode)
-    const role = G.roleOf(room, auth.id)
+    const role = G.roleOf(room, player.key)
     if (role !== "black" && role !== "white") {
       throw new ForbiddenError("观战模式暂不支持发言。")
     }
@@ -336,7 +347,7 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
     const chat = G.readJsonArray(room, "chat")
     const now = Date.now()
     for (let i = chat.length - 1; i >= 0; i--) {
-      if (chat[i] && chat[i].uid === auth.id) {
+      if (chat[i] && chat[i].uid === player.key) {
         if (now - Number(chat[i].at || 0) < G.CHAT_COOLDOWN_MS) {
           throw new TooManyRequestsError("发得太快啦，慢一点。")
         }
@@ -344,11 +355,12 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
       }
     }
 
+    const senderName = role === "black" ? (room.getString("black_name") || player.name) : (room.getString("white_name") || player.name)
     chat.push({
       id: $security.randomString(8),
-      uid: auth.id,
+      uid: player.key,
       role: role,
-      name: G.displayName(auth),
+      name: senderName,
       text: text,
       at: now,
     })
@@ -357,25 +369,37 @@ routerAdd("POST", "/api/openph/gomoku/rooms/{code}/chat", (e) => {
     }
     room.set("chat", JSON.stringify(chat))
     txApp.save(room)
-    out = G.serialize(room, auth.id)
+    out = G.serialize(room, player.key)
   })
 
   return e.json(200, out)
 })
 
-// ---------------- 个人五子棋统计（仅返回当前登录用户自己的战绩） ----------------
+// ---------------- 个人五子棋统计（仅返回当前登录用户或当前浏览器游客自己的战绩） ----------------
 routerAdd("GET", "/api/openph/gomoku/stats", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const G = require(`${__hooks}/gomoku.js`)
-  const auth = G.requireUser(e)
-  const rows = $app.findRecordsByFilter(
-    "gomoku_matches",
-    "black = {:u} || white = {:u}",
-    "created",
-    1000,
-    0,
-    { u: auth.id }
-  )
-  return e.json(200, G.computeUserStats(rows, auth.id))
+  const player = GA.resolvePlayer(e)
+  const rows = player.userId
+    ? $app.findRecordsByFilter(
+        "gomoku_matches",
+        "black_key = {:k} || white_key = {:k} || black = {:u} || white = {:u}",
+        "created",
+        1000,
+        0,
+        { k: player.key, u: player.userId }
+      )
+    : $app.findRecordsByFilter(
+        "gomoku_matches",
+        "black_key = {:k} || white_key = {:k}",
+        "created",
+        1000,
+        0,
+        { k: player.key }
+      )
+  const out = G.computeUserStats(rows, player.key)
+  out.is_guest = player.isGuest
+  return e.json(200, out)
 })
 
 // ---------------- 每小时清理超过 24 小时无活动的房间 ----------------

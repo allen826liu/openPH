@@ -1,7 +1,7 @@
 /* ==========================================================================
    OpenPH — Break Room (games.html)
-   Hub + 4 instant solo games: 2048 · Minesweeper · Schulte Grid · Reaction
-   Online multiplayer games (Gomoku, Connect Four) live on their own pages.
+   Hub + solo games (2048, Minesweeper) + private Gomoku stats
+   Online multiplayer games (Gomoku, Chess, Connect Four) live on their own pages.
    ========================================================================== */
 
 (function () {
@@ -12,7 +12,7 @@
   const api = () => window.OpenPHApi;
   const $ = (id) => document.getElementById(id);
 
-  let currentGame = ""; // "" | "2048" | "minesweeper" | "schulte" | "reaction" | "gomoku-stats"
+  let currentGame = ""; // "" | "2048" | "minesweeper" | "gomoku-stats"
   let activeCleanup = null;
   let activeDraw = null;
 
@@ -26,7 +26,7 @@
 
   function readGameParam() {
     const g = (new URLSearchParams(location.search).get("game") || "").toLowerCase();
-    return ["2048", "minesweeper", "schulte", "reaction", "gomoku-stats"].includes(g) ? g : "";
+    return ["2048", "minesweeper", "gomoku-stats"].includes(g) ? g : "";
   }
 
   function openGame(name, push = true) {
@@ -49,14 +49,12 @@
 
     const best2048 = readBest("openph_g_2048_best");
     const bestMine = readBest("openph_g_mine_best_easy");
-    const bestSchulte = readBest("openph_g_schulte_best_5");
-    const bestReact = readBest("openph_g_react_best");
 
     root.innerHTML = `
       <section class="br-group">
         <div class="br-group-head">
           <span class="br-group-title">${t("好友联机 · 凭房间号直连", "Multiplayer · Room code")}</span>
-          <span class="br-group-note">${t("不设大厅 · 需登录 OpenPH 账号", "No lobby · OpenPH account required")}</span>
+          <span class="br-group-note">${t("不设大厅 · 免登录直接玩", "No lobby · No sign-in required")}</span>
         </div>
         <div class="br-grid">
           <a class="br-card" href="gomoku.html">
@@ -66,7 +64,17 @@
                 <span class="br-card-name">${t("五子棋", "Gomoku")}</span>
                 <span class="br-card-badge live">${t("在线对战", "Online 2P")}</span>
               </div>
-              <p class="br-card-desc">${t("15×15 棋盘，房间号或扫码邀请好友。支持悔棋、认输、换先手再来一局和观战。", "15×15 board with room code & QR invite, undo requests, rematch side-swap, and spectating.")}</p>
+              <p class="br-card-desc">${t("15×15 棋盘，房间号或扫码邀请好友。支持悔棋、认输、换先手再来一局、聊天和观战。", "15×15 board with room code & QR invite, undo requests, rematch side-swap, chat, and spectating.")}</p>
+            </div>
+          </a>
+          <a class="br-card" href="chess.html">
+            <span class="br-icon tone-slate" aria-hidden="true">♞</span>
+            <div class="br-card-body">
+              <div class="br-card-top">
+                <span class="br-card-name">${t("国际象棋", "Chess")}</span>
+                <span class="br-card-badge live">${t("在线对战", "Online 2P")}</span>
+              </div>
+              <p class="br-card-desc">${t("标准 8×8 国际象棋，完整支持王车易位、吃过路兵、兵升变、悔棋、提和、聊天和观战。", "Full-rules 8×8 chess: castling, en passant, promotion, undo, draw offers, chat & spectating.")}</p>
             </div>
           </a>
           <a class="br-card" href="connect4.html">
@@ -119,30 +127,6 @@
               </div>
               <p class="br-card-desc">${t("9×9 / 12×12 / 16×16 三档难度，第一下保证安全。支持插旗和快速展开。", "Three board sizes, safe first click, flag mode for mobile, and chord reveal.")}</p>
               ${bestMine ? `<div class="br-card-best">${t("初级最快", "Easy best")}: ${esc(bestMine)}s</div>` : ""}
-            </div>
-          </button>
-
-          <button type="button" class="br-card" data-open-game="schulte">
-            <span class="br-icon tone-indigo" aria-hidden="true">1–25</span>
-            <div class="br-card-body">
-              <div class="br-card-top">
-                <span class="br-card-name">${t("舒尔特方格", "Schulte Grid")}</span>
-                <span class="br-card-badge">${t("专注力", "Focus")}</span>
-              </div>
-              <p class="br-card-desc">${t("按顺序最快点完 1 到 25（或 1 到 16），练眼力与专注力的 30 秒课间热身。", "Tap 1 through 25 (or 16) in order as fast as you can. Great 30-second focus warm-up.")}</p>
-              ${bestSchulte ? `<div class="br-card-best">5×5 ${t("最快", "Best")}: ${esc(bestSchulte)}s</div>` : ""}
-            </div>
-          </button>
-
-          <button type="button" class="br-card" data-open-game="reaction">
-            <span class="br-icon tone-green" aria-hidden="true">ms</span>
-            <div class="br-card-body">
-              <div class="br-card-top">
-                <span class="br-card-name">${t("反应力测试", "Reaction Test")}</span>
-                <span class="br-card-badge">${t("手速", "Reflex")}</span>
-              </div>
-              <p class="br-card-desc">${t("等屏幕变绿的瞬间点击，5 轮测平均反应毫秒数，和同桌比比谁更快。", "Tap the instant the pad turns green. 5-round average reaction time in milliseconds.")}</p>
-              ${bestReact ? `<div class="br-card-best">${t("最佳平均", "Best avg")}: ${esc(bestReact)} ms</div>` : ""}
             </div>
           </button>
         </div>
@@ -758,266 +742,7 @@
   }
 
   /* ========================================================================
-     GAME 3: SCHULTE GRID (舒尔特方格)
-     ======================================================================== */
-  function mountSchulte() {
-    const root = $("br-root");
-    let size = 5;
-    let nums = [];
-    let next = 1;
-    let startTs = 0;
-    let elapsed = 0;
-    let raf = null;
-    let finished = false;
-    let wrongNum = 0;
-
-    function stopClock() {
-      if (raf) { cancelAnimationFrame(raf); raf = null; }
-    }
-
-    function tick() {
-      if (!startTs || finished) return;
-      elapsed = (performance.now() - startTs) / 1000;
-      const el = $("sc-time");
-      if (el) el.textContent = `${elapsed.toFixed(2)}s`;
-      raf = requestAnimationFrame(tick);
-    }
-
-    function reset(newSize) {
-      if (newSize) size = newSize;
-      stopClock();
-      nums = Array.from({ length: size * size }, (_, i) => i + 1);
-      for (let i = nums.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [nums[i], nums[j]] = [nums[j], nums[i]];
-      }
-      next = 1;
-      startTs = 0;
-      elapsed = 0;
-      finished = false;
-      wrongNum = 0;
-      draw();
-    }
-
-    function tap(val) {
-      if (finished) return;
-      if (val === next) {
-        wrongNum = 0;
-        if (next === 1) {
-          startTs = performance.now();
-          tick();
-        }
-        if (next === size * size) {
-          elapsed = (performance.now() - startTs) / 1000;
-          finished = true;
-          stopClock();
-          const key = `openph_g_schulte_best_${size}`;
-          const prev = parseFloat(readBest(key) || "0");
-          if (!prev || elapsed < prev) writeBest(key, elapsed.toFixed(2));
-        }
-        next += 1;
-        draw();
-      } else if (val > next) {
-        wrongNum = val;
-        draw();
-        setTimeout(() => { if (wrongNum === val) { wrongNum = 0; draw(); } }, 220);
-      }
-    }
-
-    function draw() {
-      const best = readBest(`openph_g_schulte_best_${size}`);
-      root.innerHTML = `
-        <div class="br-play-bar">
-          <div class="br-play-left">
-            <button type="button" class="btn btn-ghost btn-sm" id="br-back">← ${t("课间小憩", "Break Room")}</button>
-            <h2 class="br-play-title">${t("舒尔特方格", "Schulte Grid")}</h2>
-          </div>
-          <div class="br-stats">
-            <div class="br-stat"><small>${t("下一个", "Next")}</small><strong>${finished ? "✓" : next}</strong></div>
-            <div class="br-stat"><small>${t("用时", "Time")}</small><strong id="sc-time">${elapsed.toFixed(2)}s</strong></div>
-            ${best ? `<div class="br-stat"><small>${t("最快", "Best")}</small><strong>${esc(best)}s</strong></div>` : ""}
-          </div>
-        </div>
-        <div class="br-stage-card">
-          <div class="mine-toolbar">
-            <div class="segmented seg-sm" role="tablist">
-              <button type="button" class="${size === 4 ? "active" : ""}" data-sc-size="4">4×4 (1–16)</button>
-              <button type="button" class="${size === 5 ? "active" : ""}" data-sc-size="5">5×5 (1–25)</button>
-            </div>
-            <button type="button" class="btn btn-ghost btn-xs" id="sc-reset">${t("重新打乱", "Shuffle")}</button>
-          </div>
-          <div class="schulte-grid" id="sc-grid" style="grid-template-columns:repeat(${size}, 1fr)">
-            ${nums.map((n) => {
-              const cls = n < next ? "schulte-cell is-done" : n === wrongNum ? "schulte-cell is-wrong" : "schulte-cell";
-              return `<button type="button" class="${cls}" data-num="${n}">${n}</button>`;
-            }).join("")}
-          </div>
-          ${finished ? `<div class="mine-status">${t(`完成！总用时 ${elapsed.toFixed(2)} 秒`, `Finished in ${elapsed.toFixed(2)}s!`)}</div>` : ""}
-          <p class="br-hint">${t("点击 1 自动开始计时，按从小到大顺序点完所有数字", "Timer starts when you tap 1. Tap all numbers in ascending order.")}</p>
-        </div>
-      `;
-
-      $("br-back").addEventListener("click", () => openGame("", true));
-      $("sc-reset").addEventListener("click", () => reset());
-      root.querySelectorAll("[data-sc-size]").forEach((b) => b.addEventListener("click", () => reset(Number(b.dataset.scSize))));
-      $("sc-grid").addEventListener("pointerdown", (e) => {
-        const b = e.target.closest("[data-num]");
-        if (!b) return;
-        e.preventDefault();
-        tap(Number(b.dataset.num));
-      });
-    }
-
-    activeCleanup = stopClock;
-    activeDraw = draw;
-    reset(5);
-  }
-
-  /* ========================================================================
-     GAME 4: REACTION TEST (反应力测试)
-     ======================================================================== */
-  function mountReaction() {
-    const root = $("br-root");
-    const TOTAL = 5;
-    let phase = "idle"; // idle | wait | go | soon | round | done
-    let rounds = [];
-    let goTs = 0;
-    let lastMs = 0;
-    let waitTimer = null;
-
-    function clearWait() {
-      if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
-    }
-
-    function startRound() {
-      clearWait();
-      phase = "wait";
-      draw();
-      const delay = 1400 + Math.floor(Math.random() * 2600);
-      waitTimer = setTimeout(() => {
-        phase = "go";
-        goTs = performance.now();
-        draw();
-      }, delay);
-    }
-
-    function reset() {
-      clearWait();
-      rounds = [];
-      phase = "idle";
-      lastMs = 0;
-      draw();
-    }
-
-    function trigger() {
-      if (phase === "idle" || phase === "soon" || phase === "round") {
-        startRound();
-        return;
-      }
-      if (phase === "wait") {
-        clearWait();
-        phase = "soon";
-        draw();
-        return;
-      }
-      if (phase === "go") {
-        lastMs = Math.max(1, Math.round(performance.now() - goTs));
-        rounds.push(lastMs);
-        if (rounds.length >= TOTAL) {
-          phase = "done";
-          const avg = Math.round(rounds.reduce((a, b) => a + b, 0) / rounds.length);
-          const prev = parseInt(readBest("openph_g_react_best") || "0", 10);
-          if (!prev || avg < prev) writeBest("openph_g_react_best", avg);
-        } else {
-          phase = "round";
-        }
-        draw();
-        return;
-      }
-      if (phase === "done") {
-        reset();
-        startRound();
-      }
-    }
-
-    function draw() {
-      const best = readBest("openph_g_react_best");
-      const avg = rounds.length ? Math.round(rounds.reduce((a, b) => a + b, 0) / rounds.length) : 0;
-
-      let padCls = "react-pad";
-      let h = "";
-      let p = "";
-      if (phase === "idle") {
-        h = t("点击开始测试", "Tap to start");
-        p = t("共 5 轮，看到方块变绿立刻点击（也可按空格键）", "5 rounds. Tap or press Space the instant it turns green.");
-      } else if (phase === "wait") {
-        padCls += " is-wait";
-        h = t("稳住，等它变绿…", "Wait for green…");
-        p = t(`第 ${rounds.length + 1} / ${TOTAL} 轮`, `Round ${rounds.length + 1} / ${TOTAL}`);
-      } else if (phase === "go") {
-        padCls += " is-go";
-        h = t("现在点！", "TAP NOW!");
-        p = "";
-      } else if (phase === "soon") {
-        padCls += " is-soon";
-        h = t("太早了！", "Too soon!");
-        p = t("还没变绿就点了，点这里重测这一轮", "Tap to retry this round");
-      } else if (phase === "round") {
-        h = `${lastMs} ms`;
-        p = t(`第 ${rounds.length} / ${TOTAL} 轮完成 · 点击进入下一轮`, `Round ${rounds.length}/${TOTAL} · Tap for next`);
-      } else if (phase === "done") {
-        h = `${t("平均", "Avg")} ${avg} ms`;
-        p = t("5 轮完成！点击再来一轮", "All 5 rounds done! Tap to try again.");
-      }
-
-      root.innerHTML = `
-        <div class="br-play-bar">
-          <div class="br-play-left">
-            <button type="button" class="btn btn-ghost btn-sm" id="br-back">← ${t("课间小憩", "Break Room")}</button>
-            <h2 class="br-play-title">${t("反应力测试", "Reaction Test")}</h2>
-          </div>
-          <div class="br-stats">
-            <div class="br-stat"><small>${t("进度", "Round")}</small><strong>${rounds.length}/${TOTAL}</strong></div>
-            ${best ? `<div class="br-stat"><small>${t("最佳平均", "Best avg")}</small><strong>${esc(best)} ms</strong></div>` : ""}
-          </div>
-        </div>
-        <div class="br-stage-card">
-          <div class="${padCls}" id="react-pad" role="button" tabindex="0">
-            <h3>${h}</h3>
-            ${p ? `<p>${p}</p>` : ""}
-          </div>
-          ${rounds.length ? `<div class="react-rounds">${rounds.map((ms, i) => `<span class="react-chip">#${i + 1} · ${ms} ms</span>`).join("")}</div>` : ""}
-          <div class="br-actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="react-reset">${t("重置", "Reset")}</button>
-          </div>
-        </div>
-      `;
-
-      $("br-back").addEventListener("click", () => openGame("", true));
-      $("react-reset").addEventListener("click", reset);
-      $("react-pad").addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        trigger();
-      });
-    }
-
-    const onKey = (e) => {
-      if (e.code !== "Space" || e.repeat) return;
-      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      e.preventDefault();
-      trigger();
-    };
-    window.addEventListener("keydown", onKey);
-    activeCleanup = () => {
-      clearWait();
-      window.removeEventListener("keydown", onKey);
-    };
-    activeDraw = draw;
-    draw();
-  }
-
-  /* ========================================================================
-     VIEW 5: PRIVATE GOMOKU STATISTICS (仅自己可见)
+     VIEW 3: PRIVATE GOMOKU STATISTICS (仅自己可见，支持免登录游客与登录账号)
      ======================================================================== */
   function mountGomokuStats() {
     const root = $("br-root");
@@ -1420,10 +1145,9 @@
     }
 
     async function load() {
-      const me = api() && api().currentUser();
-      if (!me) {
-        state = "auth";
-        stats = null;
+      if (!api()) {
+        state = "error";
+        errText = t("暂时连不上服务器。", "Cannot reach server.");
         draw();
         return;
       }
@@ -1436,11 +1160,9 @@
         if (err && err.status === 404) {
           state = "rollout";
           errText = t("新接口刚发布，后端正在重启同步（约 5–10 秒），稍后点重试即可。", "Backend is restarting with the new stats endpoint (~5–10s). Please retry shortly.");
-        } else if (err && err.status === 401) {
-          state = "auth";
         } else {
           state = "error";
-          errText = api() ? api().friendlyError(err) : t("加载失败，请稍后重试。", "Failed to load stats.");
+          errText = api().friendlyError(err);
         }
       }
       draw();
@@ -1467,8 +1189,6 @@
     activeDraw = null;
     if (currentGame === "2048") mount2048();
     else if (currentGame === "minesweeper") mountMinesweeper();
-    else if (currentGame === "schulte") mountSchulte();
-    else if (currentGame === "reaction") mountReaction();
     else if (currentGame === "gomoku-stats") mountGomokuStats();
     else renderHub();
   }

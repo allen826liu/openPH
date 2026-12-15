@@ -125,16 +125,19 @@
     return "spectator";
   }
 
-  function normalizeRecord(rec) {
+  function normalizeRecord(rec, prev) {
     if (!rec) return null;
     const moves = Array.isArray(rec.moves) ? rec.moves : [];
     const winLine = Array.isArray(rec.win_line) ? rec.win_line : [];
+    const role = rec.role || (prev && prev.round === (rec.round || 1) ? prev.role : computeRole(rec));
+    const meKey = rec.me_key || (prev ? prev.me_key : "");
     return {
       id: rec.id,
       code: rec.code,
       status: rec.status,
       black: rec.black || "",
       white: rec.white || "",
+      white_joined: rec.white_joined !== undefined ? !!rec.white_joined : (!!rec.white || !!rec.white_name || rec.status !== "waiting"),
       black_name: rec.black_name || "",
       white_name: rec.white_name || "",
       turn: rec.turn || "black",
@@ -149,16 +152,24 @@
       black_wins: rec.black_wins || 0,
       white_wins: rec.white_wins || 0,
       chat: Array.isArray(rec.chat) ? rec.chat : [],
-      role: rec.role || computeRole(rec),
+      role,
+      me_key: meKey,
       updated: rec.updated || ""
     };
   }
 
-  function applyRoom(next, silent) {
-    const prevCount = room ? room.moves.length : 0;
-    const prevStatus = room ? room.status : "";
+  function applyRoom(next, silent, fromRealtime) {
+    const prev = room;
+    const prevCount = prev ? prev.moves.length : 0;
+    const prevStatus = prev ? prev.status : "";
+    const prevRound = prev ? prev.round : 0;
     const prevChatId = lastChatId;
-    room = normalizeRecord(next);
+    room = normalizeRecord(next, prev);
+    if (fromRealtime && room && prevRound && room.round !== prevRound && api()) {
+      api().gomokuGet(room.code).then((fresh) => {
+        if (fresh) applyRoom(fresh, true, false);
+      }).catch(() => {});
+    }
     const newestMsg = room && room.chat.length ? room.chat[room.chat.length - 1] : null;
     lastChatId = newestMsg ? newestMsg.id : "";
     if (!silent && room) {
@@ -167,8 +178,7 @@
       } else if (room.status === "finished" && prevStatus !== "finished") {
         playClick(true);
       } else if (newestMsg && newestMsg.id && newestMsg.id !== prevChatId) {
-        const me = api() && api().currentUser();
-        if (!me || newestMsg.uid !== me.id) playChatPing();
+        if (!room.me_key || newestMsg.uid !== room.me_key) playChatPing();
       }
     }
     lastMoveCount = room ? room.moves.length : 0;
@@ -238,7 +248,7 @@
         render();
         return;
       }
-      applyRoom(ev.record, false);
+      applyRoom(ev.record, false, true);
     }).then(() => {
       realtimeLive = true;
       updateConnDot();
@@ -247,16 +257,16 @@
       updateConnDot();
     });
 
-    // Safety-net poll: 3s if realtime isn't live, 10s when live (handles proxy drops cleanly)
+    // Safety-net poll: 2.5s if realtime isn't live, 10s when live (handles proxy drops cleanly)
     let tick = 0;
     pollTimer = setInterval(() => {
-      if (document.hidden || !room || !api() || !api().currentUser()) return;
+      if (document.hidden || !room || !api()) return;
       tick += 1;
       if (realtimeLive && tick % 4 !== 0) return;
       api().gomokuGet(room.code)
         .then((fresh) => {
           if (fresh && room && fresh.updated !== room.updated) {
-            applyRoom(fresh, false);
+            applyRoom(fresh, false, false);
           }
         })
         .catch(() => {});
@@ -270,24 +280,35 @@
     if (txt) txt.textContent = realtimeLive ? t("实时已连接", "Live") : t("同步中", "Syncing");
   }
 
+  function readNickInput() {
+    const el = $("gm-nick-in");
+    if (el && api()) {
+      api().setGuestNick(el.value);
+      return api().getGuestNick();
+    }
+    return api() ? api().getGuestNick() : "";
+  }
+
   /* ---------- API Actions ---------- */
   async function createRoom() {
     if (busy || !api()) return;
+    const nick = readNickInput();
     busy = true;
     errorMsg = "";
     render();
     try {
-      const res = await api().gomokuCreate();
+      const res = await api().gomokuCreate(nick);
       roomCode = res.code;
       setUrlCode(res.code);
       showQR = false;
-      applyRoom(res, true);
+      applyRoom(res, true, false);
       startSync(res);
     } catch (err) {
       errorMsg = api().friendlyError(err);
       render();
     } finally {
       busy = false;
+      render();
     }
   }
 
@@ -299,16 +320,17 @@
       return;
     }
     if (busy || !api()) return;
+    const nick = readNickInput();
     busy = true;
     loading = true;
     errorMsg = "";
     render();
     try {
-      const res = await api().gomokuJoin(code);
+      const res = await api().gomokuJoin(code, nick);
       roomCode = res.code;
       setUrlCode(res.code);
       showQR = false;
-      applyRoom(res, true);
+      applyRoom(res, true, false);
       startSync(res);
     } catch (err) {
       room = null;
@@ -629,7 +651,7 @@
     const canSend = room.role === "black" || room.role === "white";
     const listHtml = msgs.length
       ? msgs.map((m) => {
-        const isMe = me && m.uid === me.id;
+        const isMe = (room.me_key && m.uid === room.me_key) || (me && m.uid === me.id);
         const dotCls = m.role === "black" ? "black" : "white";
         return `<div class="gm-chat-item ${isMe ? "is-me" : ""}">
           <div class="gm-chat-meta">
@@ -677,33 +699,27 @@
     const selEnd = keepChatFocus ? prevChatEl.selectionEnd : null;
     if (prevChatEl) chatDraft = prevChatEl.value;
 
-    const me = api() && api().currentUser();
-    if (!me) {
-      const pendingCode = roomCode || readUrlCode();
-      root.innerHTML = `<div class="gm-gate">
-        <h2>${t("登录后开始对战", "Sign in to play")}</h2>
-        <p>${pendingCode
-          ? t(`你需要先登录 OpenPH 账号，才能加入房间 ${esc(pendingCode)}。`, `Sign in with your OpenPH account to join room ${esc(pendingCode)}.`)
-          : t("需要登录 OpenPH 账号才能创建或加入五子棋房间。不设公共大厅，凭房间号直连。", "Sign in with your OpenPH account to create or join a private Gomoku room.")
-        }</p>
-        <button type="button" class="btn btn-primary" id="gm-signin-btn">${t("登录 OpenPH", "Sign in")}</button>
-      </div>`;
-      const btn = $("gm-signin-btn");
-      if (btn) btn.addEventListener("click", openSignIn);
-      return;
-    }
-
     if (loading && !room) {
       root.innerHTML = `<div class="gm-gate"><p style="margin:0">${t("正在连接房间…", "Connecting to room…")}</p></div>`;
       return;
     }
 
     if (!room) {
+      const me = api() && api().currentUser();
+      const savedNick = api() ? api().getGuestNick() : "";
+      const identityHtml = me
+        ? `<div class="gm-nick-bar"><span>${t("当前使用 OpenPH 账号：", "Signed in as ")}<strong>${esc(me.name || t("同学", "Student"))}</strong></span></div>`
+        : `<div class="gm-nick-bar">
+            <label for="gm-nick-in">${t("你的昵称（选填）", "Nickname (optional)")}</label>
+            <input type="text" class="gm-nick-input" id="gm-nick-in" maxlength="20" value="${esc(savedNick)}" placeholder="${esc(t("棋友", "Guest"))}">
+          </div>`;
+
       root.innerHTML = `<div class="gm-gate">
+        ${identityHtml}
         <div class="gm-entry-grid">
           <div class="gm-entry-box">
             <h3>${t("创建新房间", "Create a room")}</h3>
-            <p>${t("生成一个 6 位房间号，发给朋友即可开局（创建者执黑先手，再来一局自动换先手）。", "Generate a 6-character room code and share it with a friend.")}</p>
+            <p>${t("免登录直接开局，生成 6 位房间号发给朋友（创建者执黑先手，再来一局自动换先手）。", "No sign-in needed. Generate a 6-character room code and share it with a friend.")}</p>
             <button type="button" class="btn btn-primary btn-sm" id="gm-create-btn" ${busy ? "disabled" : ""}>${t("创建房间", "Create room")}</button>
           </div>
           <div class="gm-entry-box">
@@ -760,7 +776,7 @@
               <div class="gm-player-left">
                 <span class="gm-stone-dot white" aria-hidden="true"></span>
                 <div style="min-width:0">
-                  <div class="gm-player-name">${room.white ? esc(room.white_name || t("白方", "White")) : t("等待加入…", "Waiting…")}</div>
+                  <div class="gm-player-name">${room.white_joined ? esc(room.white_name || t("白方", "White")) : t("等待加入…", "Waiting…")}</div>
                   <div class="gm-player-meta">${t("白棋后手", "White · Second")}${whiteTag}</div>
                 </div>
               </div>
@@ -904,18 +920,20 @@
   }
 
   /* ---------- Init ---------- */
+  function refreshNow() {
+    if (!room || !api()) return;
+    api().gomokuGet(room.code).then((fresh) => {
+      if (fresh && room && fresh.updated !== room.updated) applyRoom(fresh, false, false);
+    }).catch(() => {});
+  }
+
   function handleAuthState() {
-    const me = api() && api().currentUser();
-    if (!me) {
-      stopSync();
-      room = null;
-      render();
-      return;
-    }
     const urlCode = readUrlCode();
     if (urlCode && (!room || room.code !== urlCode)) {
       roomCode = urlCode;
       joinRoom(urlCode);
+    } else if (room) {
+      refreshNow();
     } else {
       render();
     }
@@ -934,6 +952,8 @@
         api().onAuthChange(() => handleAuthState());
       }
       document.addEventListener("openph:auth", () => handleAuthState());
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshNow(); });
+      window.addEventListener("online", refreshNow);
       window.addEventListener("beforeunload", stopSync);
     }
     handleAuthState();

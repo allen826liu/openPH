@@ -48,20 +48,36 @@ module.exports = {
     return Array.isArray(v) ? v : []
   },
 
-  roleOf(room, userId) {
-    if (!userId) return "spectator"
-    if (room.getString("black") === userId) return "black"
-    if (room.getString("white") === userId) return "white"
+  blackKeyOf(rec) {
+    const k = rec.getString("black_key")
+    if (k) return k
+    const id = rec.getString("black")
+    return id ? "u:" + id : ""
+  },
+
+  whiteKeyOf(rec) {
+    const k = rec.getString("white_key")
+    if (k) return k
+    const id = rec.getString("white")
+    return id ? "u:" + id : ""
+  },
+
+  roleOf(room, playerKey) {
+    if (!playerKey) return "spectator"
+    if (this.blackKeyOf(room) === playerKey) return "black"
+    if (this.whiteKeyOf(room) === playerKey) return "white"
     return "spectator"
   },
 
-  serialize(room, userId) {
+  serialize(room, playerKey) {
     return {
       id: room.id,
       code: room.getString("code"),
       status: room.getString("status"),
       black: room.getString("black"),
       white: room.getString("white"),
+      black_joined: !!this.blackKeyOf(room),
+      white_joined: !!this.whiteKeyOf(room),
       black_name: room.getString("black_name"),
       white_name: room.getString("white_name"),
       turn: room.getString("turn"),
@@ -76,7 +92,8 @@ module.exports = {
       black_wins: room.getInt("black_wins") || 0,
       white_wins: room.getInt("white_wins") || 0,
       chat: this.readJsonArray(room, "chat"),
-      role: this.roleOf(room, userId),
+      role: this.roleOf(room, playerKey),
+      me_key: playerKey || "",
       updated: room.getString("updated"),
     }
   },
@@ -166,6 +183,8 @@ module.exports = {
       rec.set("round", room.getInt("round") || 1)
       rec.set("black", room.getString("black"))
       rec.set("white", room.getString("white"))
+      rec.set("black_key", this.blackKeyOf(room))
+      rec.set("white_key", this.whiteKeyOf(room))
       rec.set("black_name", room.getString("black_name"))
       rec.set("white_name", room.getString("white_name"))
       rec.set("winner", winner)
@@ -179,8 +198,8 @@ module.exports = {
     }
   },
 
-  // 仅针对当前登录用户汇总详细五子棋统计
-  computeUserStats(rows, userId) {
+  // 仅针对当前玩家（登录用户或当前浏览器游客）汇总详细五子棋统计
+  computeUserStats(rows, playerKey) {
     const pct = (w, n) => (n > 0 ? Math.round((w * 1000) / n) / 10 : 0)
     const avg = (sum, n) => (n > 0 ? Math.round((sum * 10) / n) / 10 : 0)
 
@@ -229,8 +248,8 @@ module.exports = {
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i]
-      const isBlack = r.getString("black") === userId
-      const isWhite = r.getString("white") === userId
+      const isBlack = this.blackKeyOf(r) === playerKey
+      const isWhite = this.whiteKeyOf(r) === playerKey
       if (!isBlack && !isWhite) continue
 
       const color = isBlack ? "black" : "white"
@@ -318,7 +337,7 @@ module.exports = {
       }
 
       // 对手交手统计
-      const oppId = isBlack ? r.getString("white") : r.getString("black")
+      const oppId = isBlack ? this.whiteKeyOf(r) : this.blackKeyOf(r)
       const oppName = (isBlack ? r.getString("white_name") : r.getString("black_name")) || "对手"
       const oppKey = oppId || ("name:" + oppName)
       if (!oppMap[oppKey]) oppMap[oppKey] = { id: oppId, name: oppName, total: 0, wins: 0, losses: 0, draws: 0 }

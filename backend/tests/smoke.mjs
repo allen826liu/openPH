@@ -992,8 +992,8 @@ const gmChat = (pb, code, text) => pb.send(`/api/openph/gomoku/rooms/${code}/cha
 const gmStats = (pb) => pb.send("/api/openph/gomoku/stats", { method: "GET" })
 
 let gmCode = ""
-await test("未登录不能建房、不能进房；房间表不设公开列表", async () => {
-  await fails(gmCreate(newClient()), 401)
+await test("缺少登录且无游客头被拒；房间表不设公开列表", async () => {
+  await fails(gmCreate(newClient()), 400)
   await fails(alice.pb.collection("gomoku_rooms").getList(1, 5), [403, 404])
   await fails(alice.pb.collection("gomoku_rooms").create({ code: "ABCDEF" }), [400, 403, 404])
 })
@@ -1072,7 +1072,7 @@ await test("五子棋双方可互发聊天，空消息/超长/观战发言被拒
   eq(c2.chat.length, 2); eq(c2.chat[1].text, "承让承让")
 })
 await test("五子棋战绩统计：仅自己可见，先手/后手胜率与胜负方式准确", async () => {
-  await fails(gmStats(newClient()), 401)
+  await fails(gmStats(newClient()), 400)
   await fails(alice.pb.collection("gomoku_matches").getList(1, 5), [403, 404])
 
   // carol 只是观战者，看不到别人的战绩，自己的统计为 0 局
@@ -1105,8 +1105,8 @@ const c4Rematch = (pb, code) => pb.send(`/api/openph/connect4/rooms/${code}/rema
 const c4Chat = (pb, code, text) => pb.send(`/api/openph/connect4/rooms/${code}/chat`, { method: "POST", body: { text } })
 
 let c4Code = ""
-await test("四子棋未登录被拒、房间表不公开列表", async () => {
-  await fails(c4Create(newClient()), 401)
+await test("四子棋无身份头被拒、房间表不公开列表", async () => {
+  await fails(c4Create(newClient()), 400)
   await fails(alice.pb.collection("connect4_rooms").getList(1, 5), [403, 404])
 })
 await test("四子棋建房、加入、观战、重力下落与四子连珠换先手", async () => {
@@ -1142,6 +1142,68 @@ await test("四子棋建房、加入、观战、重力下落与四子连珠换�
   const rm = await c4Rematch(bob.pb, c4Code)
   eq(rm.status, "playing"); eq(rm.round, 2); eq(rm.role, "red"); eq(rm.yellow_wins, 1)
   eq(rm.chat.length, 1); eq(rm.chat[0].text, "再来一局！")
+})
+
+// ---------- 免登录游客对战 + 国际象棋 ----------
+section("免登录游客对战 + 在线国际象棋（完整规则 / 将杀 / 悔棋 / 提和 / 聊天 / 观战）")
+const guestSend = (guestId, path, method = "POST", body = undefined) =>
+  newClient().send(path, { method, headers: { "X-OpenPH-Guest": guestId }, body })
+const g1 = "g_test_guest_one_12345678"
+const g2 = "g_test_guest_two_87654321"
+const g3 = "g_test_guest_spec_11223344"
+
+await test("免登录游客可直接玩五子棋并查看自己的私人战绩", async () => {
+  const r1 = await guestSend(g1, "/api/openph/gomoku/rooms", "POST", { name: "游客甲" })
+  eq(r1.status, "waiting"); eq(r1.role, "black"); eq(r1.black_name, "游客甲")
+  const r2 = await guestSend(g2, `/api/openph/gomoku/rooms/${r1.code}/join`, "POST", { name: "游客乙" })
+  eq(r2.status, "playing"); eq(r2.role, "white"); eq(r2.white_name, "游客乙")
+  await guestSend(g1, `/api/openph/gomoku/rooms/${r1.code}/move`, "POST", { row: 7, col: 7 })
+  await guestSend(g2, `/api/openph/gomoku/rooms/${r1.code}/resign`, "POST")
+  const st1 = await guestSend(g1, "/api/openph/gomoku/stats", "GET")
+  eq(st1.overview.total, 1); eq(st1.overview.wins, 1); eq(st1.is_guest, true)
+  const st3 = await guestSend(g3, "/api/openph/gomoku/stats", "GET")
+  eq(st3.overview.total, 0)
+})
+await test("国际象棋：游客免登录建房、学者将杀、悔棋、提和、换先手与聊天", async () => {
+  await fails(newClient().collection("chess_rooms").getList(1, 5), [403, 404])
+  const r1 = await guestSend(g1, "/api/openph/chess/rooms", "POST", { name: "白棋客" })
+  eq(r1.status, "waiting"); eq(r1.role, "w")
+  const r2 = await guestSend(g2, `/api/openph/chess/rooms/${r1.code}/join`, "POST", { name: "黑棋客" })
+  eq(r2.status, "playing"); eq(r2.role, "b")
+  const r3 = await guestSend(g3, `/api/openph/chess/rooms/${r1.code}/join`, "POST", { name: "旁观者" })
+  eq(r3.role, "spectator")
+  await fails(guestSend(g3, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "e2", to: "e4" }), 403)
+
+  // 非法走法被拒
+  await fails(guestSend(g1, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "e2", to: "e5" }), 400)
+
+  // 走一步并悔棋恢复 FEN
+  const m1 = await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "e2", to: "e4" })
+  eq(m1.moves[0].san, "e4"); eq(m1.turn, "b")
+  await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/undo`, "POST", { action: "request" })
+  const u1 = await guestSend(g2, `/api/openph/chess/rooms/${r1.code}/undo`, "POST", { action: "accept" })
+  eq(u1.moves.length, 0); eq(u1.turn, "w")
+
+  // 学者将杀：1. e4 e5  2. Qh5 Nc6  3. Bc4 Nf6  4. Qxf7#
+  await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "e2", to: "e4" })
+  await guestSend(g2, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "e7", to: "e5" })
+  await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "d1", to: "h5" })
+  await guestSend(g2, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "b8", to: "c6" })
+  await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "f1", to: "c4" })
+  await guestSend(g2, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "g8", to: "f6" })
+  const mate = await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/move`, "POST", { from: "h5", to: "f7" })
+  eq(mate.status, "finished"); eq(mate.winner, "w"); eq(mate.win_reason, "checkmate")
+  eq(mate.moves[mate.moves.length - 1].san, "Qxf7#"); eq(mate.white_wins, 1)
+
+  // 聊天 + 换先手再来一局 + 协议和棋
+  const ch = await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/chat`, "POST", { text: "承让！" })
+  eq(ch.chat.length, 1)
+  await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/rematch`, "POST")
+  const rm = await guestSend(g2, `/api/openph/chess/rooms/${r1.code}/rematch`, "POST")
+  eq(rm.status, "playing"); eq(rm.round, 2); eq(rm.role, "w"); eq(rm.black_wins, 1)
+  await guestSend(g2, `/api/openph/chess/rooms/${r1.code}/draw`, "POST", { action: "offer" })
+  const dr = await guestSend(g1, `/api/openph/chess/rooms/${r1.code}/draw`, "POST", { action: "accept" })
+  eq(dr.status, "finished"); eq(dr.winner, "draw"); eq(dr.win_reason, "agreement")
 })
 
 // ---------- 汇总 ----------

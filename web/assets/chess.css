@@ -1,0 +1,301 @@
+/* ==========================================================================
+   OpenPH — Chess (chess.html)
+   Extends gomoku.css with 8×8 tournament-green board, SVG pieces & promo picker
+   ========================================================================== */
+
+:root {
+  --ch-light: #EFE6D1;
+  --ch-dark: #6D8F68;
+  --ch-border: #557051;
+  --ch-sel: rgba(240, 196, 60, 0.62);
+  --ch-last: rgba(235, 206, 84, 0.42);
+  --ch-check: radial-gradient(circle at center, rgba(220, 56, 42, 0.82), rgba(220, 56, 42, 0.16) 72%, transparent 82%);
+  --ch-dot: rgba(20, 20, 20, 0.24);
+  --ch-coord-light: #597654;
+  --ch-coord-dark: #EFE6D1;
+}
+
+[data-theme="dark"] {
+  --ch-light: #9A9384;
+  --ch-dark: #3F5947;
+  --ch-border: #53705C;
+  --ch-sel: rgba(230, 186, 56, 0.52);
+  --ch-last: rgba(225, 195, 76, 0.34);
+  --ch-dot: rgba(255, 255, 255, 0.28);
+  --ch-coord-light: #2E4234;
+  --ch-coord-dark: #DCD4C2;
+}
+
+.ch-board-shell {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.ch-cap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 0 4px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.ch-cap-pieces {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.ch-cap-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+}
+
+.ch-cap-adv {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  margin-left: 6px;
+}
+
+.ch-board-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--ch-border);
+  box-shadow: 0 10px 28px rgba(20, 20, 20, 0.12);
+}
+
+.ch-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.ch-sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: var(--ch-light);
+}
+
+.ch-sq.is-dark {
+  background: var(--ch-dark);
+}
+
+.ch-sq.is-last::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ch-last);
+  pointer-events: none;
+}
+
+.ch-sq.is-sel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ch-sel);
+  pointer-events: none;
+}
+
+.ch-sq.is-check::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ch-check);
+  pointer-events: none;
+}
+
+.ch-coord-rank {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+  color: var(--ch-coord-light);
+  z-index: 2;
+}
+
+.ch-sq.is-dark .ch-coord-rank {
+  color: var(--ch-coord-dark);
+}
+
+.ch-coord-file {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+  color: var(--ch-coord-light);
+  z-index: 2;
+}
+
+.ch-sq.is-dark .ch-coord-file {
+  color: var(--ch-coord-dark);
+}
+
+.ch-piece {
+  position: relative;
+  z-index: 3;
+  width: 84%;
+  height: 84%;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.8px rgba(0, 0, 0, 0.24));
+}
+
+.ch-dot {
+  position: relative;
+  z-index: 4;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: var(--ch-dot);
+  pointer-events: none;
+}
+
+.ch-ring {
+  position: absolute;
+  inset: 6%;
+  z-index: 4;
+  border-radius: 50%;
+  border: 4px solid var(--ch-dot);
+  pointer-events: none;
+}
+
+/* Promotion overlay */
+.ch-promo-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: rgba(20, 20, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ch-promo-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-1);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+}
+
+.ch-promo-card p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.ch-promo-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ch-promo-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 6px;
+  transition: transform 0.1s ease, border-color 0.12s ease;
+}
+
+.ch-promo-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+}
+
+/* Move history */
+.ch-moves-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  max-height: 112px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-1);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-1);
+}
+
+.ch-move-pair {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.ch-move-num {
+  color: var(--ink-3);
+}
+
+.ch-nick-bar {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.ch-nick-input {
+  flex: 1;
+  min-width: 140px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-elevated);
+  color: var(--ink-1);
+  font-size: 13px;
+}
+
+.ch-nick-input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+@media (max-width: 480px) {
+  .ch-coord-rank, .ch-coord-file {
+    font-size: 8.5px;
+  }
+  .ch-ring {
+    border-width: 3px;
+  }
+}

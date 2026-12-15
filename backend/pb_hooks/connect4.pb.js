@@ -1,15 +1,17 @@
 /// <reference path="../pb_data/types.d.ts" />
-// 在线对战四子棋（Connect Four）：房间号创建 / 加入 / 投子 / 悔棋 / 认输 / 换先手再来一局 / 观战。
+// 在线对战四子棋（Connect Four）：免登录凭房间号创建 / 加入 / 投子 / 悔棋 / 认输 / 换先手再来一局 / 聊天 / 观战。
 
 // ---------------- 创建房间 ----------------
 routerAdd("POST", "/api/openph/connect4/rooms", (e) => {
   const lib = require(`${__hooks}/lib.js`)
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
+  const body = e.requestInfo().body || {}
+  const player = GA.resolvePlayer(e, body.name)
 
   const today = $app.countRecords(
     "connect4_rooms",
-    $dbx.exp("red = {:u} AND created >= {:t}", { u: auth.id, t: lib.shanghaiDayStartUTC() })
+    $dbx.exp("red_key = {:k} AND created >= {:t}", { k: player.key, t: lib.shanghaiDayStartUTC() })
   )
   if (today >= C.MAX_ROOMS_PER_DAY) {
     throw new TooManyRequestsError("今天创建的房间太多了，请复用已有房间或明天再来。")
@@ -28,9 +30,11 @@ routerAdd("POST", "/api/openph/connect4/rooms", (e) => {
   const rec = new Record($app.findCollectionByNameOrId("connect4_rooms"))
   rec.set("code", code)
   rec.set("status", "waiting")
-  rec.set("red", auth.id)
+  rec.set("red", player.userId)
   rec.set("yellow", "")
-  rec.set("red_name", C.displayName(auth))
+  rec.set("red_key", player.key)
+  rec.set("yellow_key", "")
+  rec.set("red_name", player.name)
   rec.set("yellow_name", "")
   rec.set("turn", "red")
   rec.set("moves", "[]")
@@ -46,48 +50,50 @@ routerAdd("POST", "/api/openph/connect4/rooms", (e) => {
   rec.set("chat", "[]")
   $app.save(rec)
 
-  return e.json(200, C.serialize(rec, auth.id))
+  return e.json(200, C.serialize(rec, player.key))
 })
 
 // ---------------- 获取房间状态 ----------------
 routerAdd("GET", "/api/openph/connect4/rooms/{code}", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const room = C.findRoom($app, e.request.pathValue("code"))
-  return e.json(200, C.serialize(room, auth.id))
+  return e.json(200, C.serialize(room, player.key))
 })
 
 // ---------------- 加入房间（空黄位入座，满员自动观战） ----------------
 routerAdd("POST", "/api/openph/connect4/rooms/{code}/join", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
+  const body = e.requestInfo().body || {}
+  const player = GA.resolvePlayer(e, body.name)
   const rawCode = e.request.pathValue("code")
 
   let out = null
   $app.runInTransaction((txApp) => {
     const room = C.findRoom(txApp, rawCode)
-    const redId = room.getString("red")
-    const yellowId = room.getString("yellow")
+    const rk = C.redKeyOf(room)
+    const yk = C.yellowKeyOf(room)
 
-    if (redId === auth.id) {
-      const name = C.displayName(auth)
-      if (room.getString("red_name") !== name) {
-        room.set("red_name", name)
+    if (rk === player.key) {
+      if ((body.name || !player.isGuest) && room.getString("red_name") !== player.name) {
+        room.set("red_name", player.name)
         txApp.save(room)
       }
-    } else if (yellowId === auth.id) {
-      const name = C.displayName(auth)
-      if (room.getString("yellow_name") !== name) {
-        room.set("yellow_name", name)
+    } else if (yk === player.key) {
+      if ((body.name || !player.isGuest) && room.getString("yellow_name") !== player.name) {
+        room.set("yellow_name", player.name)
         txApp.save(room)
       }
-    } else if (!yellowId && room.getString("status") === "waiting") {
-      room.set("yellow", auth.id)
-      room.set("yellow_name", C.displayName(auth))
+    } else if (!yk && room.getString("status") === "waiting") {
+      room.set("yellow", player.userId)
+      room.set("yellow_key", player.key)
+      room.set("yellow_name", player.name)
       room.set("status", "playing")
       txApp.save(room)
     }
-    out = C.serialize(room, auth.id)
+    out = C.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -95,8 +101,9 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/join", (e) => {
 
 // ---------------- 投子（按列下落） ----------------
 routerAdd("POST", "/api/openph/connect4/rooms/{code}/move", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
   const body = e.requestInfo().body || {}
   const col = Number(body.col)
@@ -108,7 +115,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/move", (e) => {
   let out = null
   $app.runInTransaction((txApp) => {
     const room = C.findRoom(txApp, rawCode)
-    const role = C.roleOf(room, auth.id)
+    const role = C.roleOf(room, player.key)
     if (role !== "red" && role !== "yellow") {
       throw new ForbiddenError("你当前处于观战模式，不能落子。")
     }
@@ -146,7 +153,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/move", (e) => {
     }
 
     txApp.save(room)
-    out = C.serialize(room, auth.id)
+    out = C.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -154,8 +161,9 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/move", (e) => {
 
 // ---------------- 悔棋 ----------------
 routerAdd("POST", "/api/openph/connect4/rooms/{code}/undo", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
   const body = e.requestInfo().body || {}
   const action = String(body.action || "")
@@ -166,7 +174,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/undo", (e) => {
   let out = null
   $app.runInTransaction((txApp) => {
     const room = C.findRoom(txApp, rawCode)
-    const role = C.roleOf(room, auth.id)
+    const role = C.roleOf(room, player.key)
     if (role !== "red" && role !== "yellow") {
       throw new ForbiddenError("观战者不能操作悔棋。")
     }
@@ -182,7 +190,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/undo", (e) => {
       const minMoves = role === "red" ? 1 : 2
       if (moves.length < minMoves) throw new BadRequestError("你还没有落子，无法悔棋。")
       if (curUndo === role) {
-        out = C.serialize(room, auth.id)
+        out = C.serialize(room, player.key)
         return
       }
       if (curUndo === opp) throw new BadRequestError("对方正在请求悔棋，请先回应。")
@@ -204,7 +212,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/undo", (e) => {
     }
 
     txApp.save(room)
-    out = C.serialize(room, auth.id)
+    out = C.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -212,14 +220,15 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/undo", (e) => {
 
 // ---------------- 认输 ----------------
 routerAdd("POST", "/api/openph/connect4/rooms/{code}/resign", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
 
   let out = null
   $app.runInTransaction((txApp) => {
     const room = C.findRoom(txApp, rawCode)
-    const role = C.roleOf(room, auth.id)
+    const role = C.roleOf(room, player.key)
     if (role !== "red" && role !== "yellow") {
       throw new ForbiddenError("观战者不能认输。")
     }
@@ -237,7 +246,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/resign", (e) => {
     else room.set("yellow_wins", (room.getInt("yellow_wins") || 0) + 1)
 
     txApp.save(room)
-    out = C.serialize(room, auth.id)
+    out = C.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -245,14 +254,15 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/resign", (e) => {
 
 // ---------------- 再来一局（自动交换先手） ----------------
 routerAdd("POST", "/api/openph/connect4/rooms/{code}/rematch", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
+  const player = GA.resolvePlayer(e)
   const rawCode = e.request.pathValue("code")
 
   let out = null
   $app.runInTransaction((txApp) => {
     const room = C.findRoom(txApp, rawCode)
-    const role = C.roleOf(room, auth.id)
+    const role = C.roleOf(room, player.key)
     if (role !== "red" && role !== "yellow") {
       throw new ForbiddenError("观战者不能发起再来一局。")
     }
@@ -266,6 +276,8 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/rematch", (e) => {
     if (room.getBool("rematch_red") && room.getBool("rematch_yellow")) {
       const oldRed = room.getString("red")
       const oldYellow = room.getString("yellow")
+      const oldRedKey = C.redKeyOf(room)
+      const oldYellowKey = C.yellowKeyOf(room)
       const oldRedName = room.getString("red_name")
       const oldYellowName = room.getString("yellow_name")
       const oldRedWins = room.getInt("red_wins") || 0
@@ -273,6 +285,8 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/rematch", (e) => {
 
       room.set("red", oldYellow)
       room.set("yellow", oldRed)
+      room.set("red_key", oldYellowKey)
+      room.set("yellow_key", oldRedKey)
       room.set("red_name", oldYellowName)
       room.set("yellow_name", oldRedName)
       room.set("red_wins", oldYellowWins)
@@ -290,7 +304,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/rematch", (e) => {
     }
 
     txApp.save(room)
-    out = C.serialize(room, auth.id)
+    out = C.serialize(room, player.key)
   })
 
   return e.json(200, out)
@@ -298,10 +312,11 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/rematch", (e) => {
 
 // ---------------- 双方聊天（仅对局双方可发，最多保留最近 60 条） ----------------
 routerAdd("POST", "/api/openph/connect4/rooms/{code}/chat", (e) => {
+  const GA = require(`${__hooks}/game_auth.js`)
   const C = require(`${__hooks}/connect4.js`)
-  const auth = C.requireUser(e)
-  const rawCode = e.request.pathValue("code")
   const body = e.requestInfo().body || {}
+  const player = GA.resolvePlayer(e, body.name)
+  const rawCode = e.request.pathValue("code")
   const text = String(body.text || "").replace(/\s+/g, " ").trim()
 
   if (!text) throw new BadRequestError("请输入消息内容。")
@@ -312,7 +327,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/chat", (e) => {
   let out = null
   $app.runInTransaction((txApp) => {
     const room = C.findRoom(txApp, rawCode)
-    const role = C.roleOf(room, auth.id)
+    const role = C.roleOf(room, player.key)
     if (role !== "red" && role !== "yellow") {
       throw new ForbiddenError("观战模式暂不支持发言。")
     }
@@ -320,7 +335,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/chat", (e) => {
     const chat = C.readJsonArray(room, "chat")
     const now = Date.now()
     for (let i = chat.length - 1; i >= 0; i--) {
-      if (chat[i] && chat[i].uid === auth.id) {
+      if (chat[i] && chat[i].uid === player.key) {
         if (now - Number(chat[i].at || 0) < C.CHAT_COOLDOWN_MS) {
           throw new TooManyRequestsError("发得太快啦，慢一点。")
         }
@@ -328,11 +343,12 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/chat", (e) => {
       }
     }
 
+    const senderName = role === "red" ? (room.getString("red_name") || player.name) : (room.getString("yellow_name") || player.name)
     chat.push({
       id: $security.randomString(8),
-      uid: auth.id,
+      uid: player.key,
       role: role,
-      name: C.displayName(auth),
+      name: senderName,
       text: text,
       at: now,
     })
@@ -341,7 +357,7 @@ routerAdd("POST", "/api/openph/connect4/rooms/{code}/chat", (e) => {
     }
     room.set("chat", JSON.stringify(chat))
     txApp.save(room)
-    out = C.serialize(room, auth.id)
+    out = C.serialize(room, player.key)
   })
 
   return e.json(200, out)

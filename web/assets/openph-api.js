@@ -235,48 +235,105 @@
   const wishMyVotes = (anon) => jsonFetch(`/api/openph/wishes-votes?anon=${encodeURIComponent(anon || "")}`).then((j) => (j && Array.isArray(j.ids) ? j.ids : []));
   const wishClaim = (anon) => jsonFetch("/api/openph/wishes/claim", { method: "POST", body: JSON.stringify({ anon: anon || "" }) });
 
-  /* ---------- Gomoku (room-code multiplayer; no lobby) ---------- */
-  const gomokuCreate = () => jsonFetch("/api/openph/gomoku/rooms", { method: "POST" });
-  const gomokuGet = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}`);
-  const gomokuJoin = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/join`, { method: "POST" });
-  const gomokuMove = (code, row, col) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/move`, {
+  /* ---------- Break Room guest identity (no sign-in required) ---------- */
+  let memGuestId = "";
+  function gameGuestId() {
+    if (memGuestId) return memGuestId;
+    try {
+      let id = localStorage.getItem("openph_game_guest");
+      if (!/^[A-Za-z0-9_-]{16,48}$/.test(id || "")) {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        id = "g_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem("openph_game_guest", id);
+      }
+      memGuestId = id;
+      return id;
+    } catch {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      memGuestId = "g_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return memGuestId;
+    }
+  }
+  function getGuestNick() {
+    try { return (localStorage.getItem("openph_game_nick") || "").trim().slice(0, 20); } catch { return ""; }
+  }
+  function setGuestNick(nick) {
+    try { localStorage.setItem("openph_game_nick", String(nick || "").replace(/\s+/g, " ").trim().slice(0, 20)); } catch {}
+  }
+  function gameFetch(path, opts) {
+    const headers = Object.assign({ "X-OpenPH-Guest": gameGuestId() }, (opts && opts.headers) || {});
+    return jsonFetch(path, Object.assign({}, opts, { headers }));
+  }
+
+  /* ---------- Gomoku (room-code multiplayer; no lobby; guest-friendly) ---------- */
+  const gomokuCreate = (name) => gameFetch("/api/openph/gomoku/rooms", { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const gomokuGet = (code) => gameFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}`);
+  const gomokuJoin = (code, name) => gameFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/join`, { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const gomokuMove = (code, row, col) => gameFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/move`, {
     method: "POST",
     body: JSON.stringify({ row, col })
   });
-  const gomokuUndo = (code, action) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/undo`, {
+  const gomokuUndo = (code, action) => gameFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/undo`, {
     method: "POST",
     body: JSON.stringify({ action })
   });
-  const gomokuResign = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
-  const gomokuRematch = (code) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
-  const gomokuChat = (code, text) => jsonFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/chat`, {
+  const gomokuResign = (code) => gameFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
+  const gomokuRematch = (code) => gameFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const gomokuChat = (code, text) => gameFetch(`/api/openph/gomoku/rooms/${encodeURIComponent(code)}/chat`, {
     method: "POST",
-    body: JSON.stringify({ text })
+    body: JSON.stringify({ text, name: getGuestNick() })
   });
-  const gomokuStats = () => jsonFetch("/api/openph/gomoku/stats");
+  const gomokuStats = () => gameFetch("/api/openph/gomoku/stats");
   const gomokuSubscribe = (roomId, cb) => pb.collection("gomoku_rooms").subscribe(roomId, cb);
   const gomokuUnsubscribe = (roomId) => pb.collection("gomoku_rooms").unsubscribe(roomId);
 
-  /* ---------- Connect Four (room-code multiplayer; no lobby) ---------- */
-  const connect4Create = () => jsonFetch("/api/openph/connect4/rooms", { method: "POST" });
-  const connect4Get = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}`);
-  const connect4Join = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/join`, { method: "POST" });
-  const connect4Move = (code, col) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/move`, {
+  /* ---------- Connect Four (room-code multiplayer; no lobby; guest-friendly) ---------- */
+  const connect4Create = (name) => gameFetch("/api/openph/connect4/rooms", { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const connect4Get = (code) => gameFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}`);
+  const connect4Join = (code, name) => gameFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/join`, { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const connect4Move = (code, col) => gameFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/move`, {
     method: "POST",
     body: JSON.stringify({ col })
   });
-  const connect4Undo = (code, action) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/undo`, {
+  const connect4Undo = (code, action) => gameFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/undo`, {
     method: "POST",
     body: JSON.stringify({ action })
   });
-  const connect4Resign = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
-  const connect4Rematch = (code) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
-  const connect4Chat = (code, text) => jsonFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/chat`, {
+  const connect4Resign = (code) => gameFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
+  const connect4Rematch = (code) => gameFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const connect4Chat = (code, text) => gameFetch(`/api/openph/connect4/rooms/${encodeURIComponent(code)}/chat`, {
     method: "POST",
-    body: JSON.stringify({ text })
+    body: JSON.stringify({ text, name: getGuestNick() })
   });
   const connect4Subscribe = (roomId, cb) => pb.collection("connect4_rooms").subscribe(roomId, cb);
   const connect4Unsubscribe = (roomId) => pb.collection("connect4_rooms").unsubscribe(roomId);
+
+  /* ---------- Chess (room-code multiplayer; no lobby; guest-friendly) ---------- */
+  const chessCreate = (name) => gameFetch("/api/openph/chess/rooms", { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const chessGet = (code) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}`);
+  const chessJoin = (code, name) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}/join`, { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const chessMove = (code, from, to, promo) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}/move`, {
+    method: "POST",
+    body: JSON.stringify({ from, to, promo: promo || "" })
+  });
+  const chessUndo = (code, action) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}/undo`, {
+    method: "POST",
+    body: JSON.stringify({ action })
+  });
+  const chessDraw = (code, action) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}/draw`, {
+    method: "POST",
+    body: JSON.stringify({ action })
+  });
+  const chessResign = (code) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
+  const chessRematch = (code) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const chessChat = (code, text) => gameFetch(`/api/openph/chess/rooms/${encodeURIComponent(code)}/chat`, {
+    method: "POST",
+    body: JSON.stringify({ text, name: getGuestNick() })
+  });
+  const chessSubscribe = (roomId, cb) => pb.collection("chess_rooms").subscribe(roomId, cb);
+  const chessUnsubscribe = (roomId) => pb.collection("chess_rooms").unsubscribe(roomId);
 
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
@@ -411,6 +468,9 @@
     wishVote,
     wishMyVotes,
     wishClaim,
+    gameGuestId,
+    getGuestNick,
+    setGuestNick,
     gomokuCreate,
     gomokuGet,
     gomokuJoin,
@@ -432,6 +492,17 @@
     connect4Chat,
     connect4Subscribe,
     connect4Unsubscribe,
+    chessCreate,
+    chessGet,
+    chessJoin,
+    chessMove,
+    chessUndo,
+    chessDraw,
+    chessResign,
+    chessRematch,
+    chessChat,
+    chessSubscribe,
+    chessUnsubscribe,
     isModerator,
     listPending,
     pendingCount,

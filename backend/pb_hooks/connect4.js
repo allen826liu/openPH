@@ -50,20 +50,36 @@ module.exports = {
     return Array.isArray(v) ? v : []
   },
 
-  roleOf(room, userId) {
-    if (!userId) return "spectator"
-    if (room.getString("red") === userId) return "red"
-    if (room.getString("yellow") === userId) return "yellow"
+  redKeyOf(rec) {
+    const k = rec.getString("red_key")
+    if (k) return k
+    const id = rec.getString("red")
+    return id ? "u:" + id : ""
+  },
+
+  yellowKeyOf(rec) {
+    const k = rec.getString("yellow_key")
+    if (k) return k
+    const id = rec.getString("yellow")
+    return id ? "u:" + id : ""
+  },
+
+  roleOf(room, playerKey) {
+    if (!playerKey) return "spectator"
+    if (this.redKeyOf(room) === playerKey) return "red"
+    if (this.yellowKeyOf(room) === playerKey) return "yellow"
     return "spectator"
   },
 
-  serialize(room, userId) {
+  serialize(room, playerKey) {
     return {
       id: room.id,
       code: room.getString("code"),
       status: room.getString("status"),
       red: room.getString("red"),
       yellow: room.getString("yellow"),
+      red_joined: !!this.redKeyOf(room),
+      yellow_joined: !!this.yellowKeyOf(room),
       red_name: room.getString("red_name"),
       yellow_name: room.getString("yellow_name"),
       turn: room.getString("turn"),
@@ -78,7 +94,8 @@ module.exports = {
       red_wins: room.getInt("red_wins") || 0,
       yellow_wins: room.getInt("yellow_wins") || 0,
       chat: this.readJsonArray(room, "chat"),
-      role: this.roleOf(room, userId),
+      role: this.roleOf(room, playerKey),
+      me_key: playerKey || "",
       updated: room.getString("updated"),
     }
   },
