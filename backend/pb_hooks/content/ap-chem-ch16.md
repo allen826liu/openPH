@@ -1,5 +1,5 @@
 ---
-title: AP Chemistry Unit 8 · Ch16 酸碱平衡 复习笔记
+title: 【复习笔记】AP Chemistry Unit 8 · Ch16 酸碱平衡
 summary: pH 对数速算、水自偶电离 Kw、强弱酸碱与电离率、ICE 求解与 5% 近似、碱性盐水解 Kb 及 Brønsted-Lowry 质子传递：30 秒速览 + 知识点 + 例题与自测。
 curriculum: AP
 subject: Chemistry
