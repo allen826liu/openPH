@@ -160,8 +160,8 @@ function sync() {
         rec.set("status", "approved")
         rec.set("views", 0)
         rec.set("source", slug)
-      } else if (!rec.getString("source_hash")) {
-        rec.set("status", "approved") // 之前因为文件被删而下架，现在文件回来了
+      } else if (rec.getString("status") === "removed") {
+        rec.set("status", "approved") // 文件改动（或删后加回）时恢复上架；未改动在上方已跳过，不会恢复手动下架
       }
       rec.set("kind", kind)
       rec.set("title", m.title)
