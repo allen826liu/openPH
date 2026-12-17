@@ -1,0 +1,545 @@
+<!--
+---
+title: Ch19 熵、热力学定律与吉布斯自由能
+summary: AP Chemistry Ch19 课堂讲解：熵的微观定义与定性 5 规则、两套熵变计算、热力学二/三定律、ΔG = ΔH − TΔS 直线法。
+curriculum: AP
+subject: Chemistry
+course: ap-chem
+unit: 9
+tags: 课堂讲解
+---
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch19 熵、热力学定律与吉布斯自由能</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+/* 视觉风格参考 Claude 官方文档：暖白纸色底、衬线标题、无衬线正文、三栏布局、圆角提示框 */
+:root{
+  --page:#faf9f5; --surface:#ffffff; --sidebar:#f5f4ee;
+  --ink:#141413; --ink-2:#3d3d3a; --muted:#73726c; --faint:#a3a29b;
+  --line:#e8e6dc; --line-2:#dedcd1;
+  --hover:rgba(20,20,19,.05); --active:rgba(20,20,19,.08);
+  --link:#2b65c4; --clay:#c96442; --clay-soft:#f6ece6; --clay-line:#ebcfc2;
+  --note:#2b65c4; --note-soft:#edf2fb; --note-line:#cfdcf2;
+  --warn:#a15c07; --warn-soft:#fbf3e4; --warn-line:#f0dcb4;
+  --ok:#2f7d4f; --ok-soft:#ebf5ee; --ok-line:#c6e3cf;
+  --bad:#b3372b; --bad-soft:#fbeceb; --bad-line:#f1cbc7;
+  --code-bg:#f0eee6;
+  --serif:"Source Serif 4", Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sans:Inter, system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+    --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+    --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+    --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+    --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+    --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+    --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+    --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+    --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+    --code-bg:#262624;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+  --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+  --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+  --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+  --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+  --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+  --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+  --code-bg:#262624;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--page);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--sans);color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none;opacity:.8}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--clay)}
+.brand .sep{color:var(--faint);font-weight:400}
+.brand .subj{font-weight:500;color:var(--ink-2)}
+.topbar .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:transparent;color:var(--ink-2);font:500 13px var(--sans);cursor:pointer}
+.icon-btn:hover{background:var(--hover)}
+.menu-btn{display:none}
+
+/* 三栏 */
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:20px 12px 24px 16px;border-right:1px solid var(--line);background:var(--sidebar)}
+.side-group{margin:0 0 18px}
+.side-label{padding:0 10px 6px;font:600 13px var(--sans);color:var(--ink)}
+.side-list{list-style:none;margin:0;padding:0}
+.side-list a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink-2);font-size:14px;line-height:1.45}
+.side-list a:hover{background:var(--hover);text-decoration:none}
+.side-list a.active{background:var(--active);color:var(--ink);font-weight:500}
+.progress{margin:6px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--clay);width:0;transition:width .3s}
+
+main{min-width:0;padding:36px 48px 120px}
+.article{max-width:740px;margin:0 auto}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumbs .chev{color:var(--faint)}
+h1.title{font:600 34px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+.lede{font-size:17px;color:var(--muted);margin:0 0 28px}
+.article h2{font:600 24px/1.3 var(--serif);margin:48px 0 14px;padding-top:4px;color:var(--ink)}
+.article h3{font:600 18px/1.4 var(--sans);margin:28px 0 10px}
+.article p{margin:0 0 16px;color:var(--ink-2)}
+.article li{color:var(--ink-2);margin:4px 0}
+.article strong{color:var(--ink);font-weight:600}
+.article hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.article code{font:0.88em var(--mono);background:var(--code-bg);padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+.article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.6 var(--mono)}
+.article pre code{background:none;border:0;padding:0}
+.article table{width:max-content;max-width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 20px;font-size:15px;display:block;overflow-x:auto}
+.article th{text-align:left;font-weight:600;color:var(--ink);background:var(--hover)}
+.article th,.article td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.article tr:last-child td{border-bottom:0}
+.article blockquote{margin:0 0 16px;padding:12px 16px;border:1px solid var(--note-line);background:var(--note-soft);border-radius:12px;color:var(--ink-2)}
+.article blockquote p:last-child{margin:0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+
+/* 提示框（文档里的 Note / Tip / Warning） */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);margin:0 0 20px}
+.callout .ic{flex:none;width:20px;height:20px;margin-top:2px}
+.callout .bd{min-width:0;flex:1}
+.callout .hd{font-weight:600;color:var(--ink);margin-bottom:4px}
+.callout ul{margin:0;padding-left:18px}
+.callout li{margin:3px 0}
+.callout.tip{background:var(--clay-soft);border-color:var(--clay-line)} .callout.tip .ic{color:var(--clay)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn-line)} .callout.warn .ic{color:var(--warn)}
+.callout.note{background:var(--note-soft);border-color:var(--note-line)} .callout.note .ic{color:var(--note)}
+.tag{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.02em;padding:4px 7px;border-radius:6px;background:var(--clay-soft);color:var(--clay);border:1px solid var(--clay-line);margin-right:6px;vertical-align:2px}
+.tag.doubt{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+
+.viz{margin:4px 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.viz input[type=range]{accent-color:var(--clay)}
+
+/* 自测卡片 */
+.quiz{margin:8px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.quiz-hd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.q{padding:16px;border-bottom:1px solid var(--line);transition:background .2s}
+.q:last-child{border-bottom:0}
+.q .stem{color:var(--ink);margin-bottom:10px}
+.q .stem p{margin:0;color:var(--ink)}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink-2)}
+.q label:hover{background:var(--hover)}
+.q label input{margin-top:5px;accent-color:var(--clay)}
+.q input[type=text]{font:15px var(--sans);padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);min-width:220px;max-width:100%}
+.q input[type=text]:focus{outline:2px solid var(--clay-line);border-color:var(--clay)}
+.q .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{height:32px;padding:0 14px;border-radius:8px;font:500 13px var(--sans);cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--page)}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+.btn:hover{opacity:.88}
+.q.correct{background:var(--ok-soft)} .q.wrong{background:var(--bad-soft)}
+.q .verdict{display:none;font:600 13px var(--sans);margin-top:10px}
+.q.correct .verdict{display:block;color:var(--ok)} .q.wrong .verdict{display:block;color:var(--bad)}
+.q .explain{display:none;margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.q .explain p:last-child{margin-bottom:0}
+.q.revealed .explain{display:block}
+
+/* 自查清单（适合 Seminar / 写作 / 项目实操类课程） */
+.chk{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.chk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.chk-hd .l{display:flex;align-items:center;gap:8px}
+.chk-hd .cnt{font:500 12px var(--mono);color:var(--muted)}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink-2);transition:background .15s}
+.chk label:last-child{border-bottom:0}
+.chk label:hover{background:var(--hover)}
+.chk label input{margin-top:4px;accent-color:var(--clay);flex:none}
+.chk label.done{background:var(--ok-soft);color:var(--muted)}
+.chk label.done span{text-decoration:line-through;text-decoration-color:var(--faint)}
+
+@media (max-width: 860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:56px;left:0;bottom:0;width:min(300px,85vw);height:auto;z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:none}
+  .sidebar.open{transform:none;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .menu-btn{display:inline-flex}
+  .brand .subj,.brand .sep{display:none}
+  main{padding:24px 16px 100px}
+  h1.title{font-size:28px}
+  .article h2{font-size:21px;margin-top:40px}
+  .icon-btn .txt{display:none}
+}
+</style>
+</head>
+<body>
+<!--
+  class-sum 模板。只需替换下面 lesson-data 里的 JSON（以及 <title>）。字段：
+  subject, title, date, lang("en"|"zh"), summary?(一句话导语，可选)
+  key_points: [md]                         老师强调的考点（顶部提示框）
+  sections: [{ id, title, body_md, viz_html?, checklist_title?, checklist?: [md], quiz?: [
+      {type:"choice", q, options:[md], answer: 下标(0起) 或 [下标...], explain}
+      {type:"fill",   q, answer: "标准答案" 或 ["可接受答案"...], explain}
+  ]}]                                       大纲 = sections 标题；核心概念/例题写在 body_md；checklist 为可勾选自查清单（可选）
+  pitfalls: [md]   易错点；以 "?" 开头的条目会标成“存疑（录音没讲清）”
+  homework: [md]   作业/通知/下节预告
+  body_md 里可用 Markdown、$行内$ / $$块级$$ 公式；"[老师]" 会渲染成老师强调的标签；
+  "> " 引用块会渲染成蓝色 Note 提示框。viz_html 是可选的小可视化（HTML + <script>），原样插入并执行。
+-->
+<script id="lesson-data" type="application/json">
+{
+ "subject": "AP Chemistry",
+ "title": "Ch19 熵、热力学定律与吉布斯自由能",
+ "date": "2026-12-08",
+ "lang": "zh",
+ "summary": "熵的微观定义与定性 5 规则、两套熵变计算、热力学二/三定律、ΔG = ΔH − TΔS 直线法。",
+ "key_points": [
+  "**熵与定性排序**：$S = k\\ln W$（单位 $\\text{J/K}$）；状态 > $\\Delta n_{\\text{gas}}$ > 原子数（$\\text{H}_2>\\text{He}$）> 分子量 > 对称性",
+  "**两套熵变公式**：相变/环境用 $\\Delta S = q/T$；反应查表右减左（**单质 $S^\\circ \\neq 0$**）",
+  "**自由能直线法**：$\\Delta G = (-\\Delta S)T + \\Delta H$；**$\\Delta H$ (kJ) 与 $\\Delta S$ (J/K) 联立必统一单位！**"
+ ],
+ "sections": [
+  {
+   "id": "entropy-concept",
+   "title": "1 · 熵（Entropy）的定义与定性 5 规则",
+   "body_md": "> **核心**：$S = k\\ln W$ 度量系统混乱度（位置 + 动能：平动/振动/转动），单位 **$\\text{J/K}$**。\n\n### 定性比较 $S$ / 判 $\\Delta S$ 的 5 级优先级\n1. **物理状态**：`g > l > s`（$S$–$T$ 图沸点竖直跳变远大于熔点）。\n2. **气体摩尔数 $\\Delta n_{\\text{gas}}$**：气体增多 $\\implies \\Delta S > 0$；减少 $\\implies \\Delta S < 0$。\n3. **原子数 / 自由度**：越复杂越大（**$\\text{H}_2 > \\text{He}$**——单原子无化学键、无振动！）。\n4. **分子量**：同类分子越重熵越大。\n5. **对称性**：同分异构体越对称，熵越低。\n\n- [老师] **STP**（$1\\text{ atm},\\ \\mathbf{0^\\circ\\text{C}/273\\text{ K}}$，仅用于 $PV=nRT$） vs **Standard Conditions**（$1\\text{ atm},\\ \\mathbf{25^\\circ\\text{C}/298\\text{ K}}$，用于热力学）。\n\n👇 **打开阀门，观察气体扩散如何让微观状态数 $W$ 暴涨（书第 47 题）**：",
+   "viz_html": "\n<div id=\"dif-box\" style=\"font-family:var(--sans)\">\n  <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px\">\n    <div style=\"font-weight:600;font-size:14px;color:var(--ink)\">交互实验（书上第 47 题）：两球气体自由扩散与微观状态数 W<\/div>\n    <div style=\"display:flex;gap:6px;flex-wrap:wrap\">\n      <button type=\"button\" class=\"btn\" id=\"dif-open\" style=\"height:28px;padding:0 12px;font-size:12px\">打开阀门 (Open Stopcock)<\/button>\n      <button type=\"button\" class=\"btn ghost\" id=\"dif-rst\" style=\"height:28px;padding:0 10px;font-size:12px\">重置分开状态<\/button>\n    <\/div>\n  <\/div>\n  <svg id=\"dif-svg\" viewBox=\"0 0 600 185\" style=\"width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page)\"><\/svg>\n  <div id=\"dif-info\" style=\"margin-top:8px;font-size:13px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:14px;align-items:center\"><\/div>\n<\/div>\n<script>(function(){\n  var svg = document.getElementById('dif-svg'), info = document.getElementById('dif-info');\n  var btnOpen = document.getElementById('dif-open'), btnRst = document.getElementById('dif-rst');\n  var open = false, timer = null, pts = [];\n  function comb(n, k){\n    if(k < 0 || k > n) return 0;\n    var r = 1;\n    for(var i = 1; i <= k; i++) r = r * (n - i + 1) / i;\n    return Math.round(r);\n  }\n  function init(){\n    open = false;\n    btnOpen.textContent = '打开阀门 (Open Stopcock)';\n    pts = [];\n    for(var i = 0; i < 10; i++){\n      pts.push({c:'red', x: 70 + Math.random()*140, y: 45 + Math.random()*95, vx:(Math.random()-0.5)*3.4, vy:(Math.random()-0.5)*3.4});\n      pts.push({c:'blue', x: 390 + Math.random()*140, y: 45 + Math.random()*95, vx:(Math.random()-0.5)*3.4, vy:(Math.random()-0.5)*3.4});\n    }\n    draw();\n  }\n  function step(){\n    pts.forEach(function(p){\n      p.x += p.vx; p.y += p.vy;\n      // Left bulb: x in [52, 232], y in [30, 155]; Neck: x in [232, 368], y in [80, 105]; Right bulb: x in [368, 548], y in [30, 155]\n      if(p.x < 56){ p.x = 56; p.vx = Math.abs(p.vx); }\n      if(p.x > 544){ p.x = 544; p.vx = -Math.abs(p.vx); }\n      if(!open){\n        if(p.x > 228 && p.x < 300){ p.x = 228; p.vx = -Math.abs(p.vx); }\n        if(p.x < 372 && p.x >= 300){ p.x = 372; p.vx = Math.abs(p.vx); }\n      }\n      var inNeck = (p.x > 232 && p.x < 368);\n      if(inNeck){\n        if(p.y < 83){ p.y = 83; p.vy = Math.abs(p.vy); }\n        if(p.y > 102){ p.y = 102; p.vy = -Math.abs(p.vy); }\n      } else {\n        if(p.y < 34){ p.y = 34; p.vy = Math.abs(p.vy); }\n        if(p.y > 151){ p.y = 151; p.vy = -Math.abs(p.vy); }\n        // Bounce off bulb shoulder if hitting x=232 or x=368 outside neck y\n        if((p.y < 80 || p.y > 105)){\n          if(p.x > 228 && p.x < 240){ p.x = 228; p.vx = -Math.abs(p.vx); }\n          if(p.x < 372 && p.x > 360){ p.x = 372; p.vx = Math.abs(p.vx); }\n        }\n      }\n    });\n    draw();\n  }\n  function draw(){\n    var rL = 0, bL = 0, rR = 0, bR = 0;\n    pts.forEach(function(p){\n      if(p.x < 300){ if(p.c==='red') rL++; else bL++; }\n      else { if(p.c==='red') rR++; else bR++; }\n    });\n    var W = open ? (comb(10, rL) * comb(10, bL)) : 1;\n    var h = '';\n    // Bulbs & connecting tube\n    h += '<rect x=\"46\" y=\"24\" width=\"190\" height=\"137\" rx=\"46\" fill=\"var(--surface)\" stroke=\"var(--ink-2)\" stroke-width=\"2\"/>';\n    h += '<rect x=\"364\" y=\"24\" width=\"190\" height=\"137\" rx=\"46\" fill=\"var(--surface)\" stroke=\"var(--ink-2)\" stroke-width=\"2\"/>';\n    h += '<rect x=\"230\" y=\"77\" width=\"140\" height=\"31\" fill=\"var(--surface)\" stroke=\"none\"/>';\n    h += '<line x1=\"234\" y1=\"77\" x2=\"366\" y2=\"77\" stroke=\"var(--ink-2)\" stroke-width=\"2\"/>';\n    h += '<line x1=\"234\" y1=\"108\" x2=\"366\" y2=\"108\" stroke=\"var(--ink-2)\" stroke-width=\"2\"/>';\n    // Stopcock\n    if(!open){\n      h += '<line x1=\"300\" y1=\"74\" x2=\"300\" y2=\"111\" stroke=\"var(--bad)\" stroke-width=\"5\"/>';\n      h += '<text x=\"300\" y=\"65\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"var(--bad)\">阀门关闭<\/text>';\n    } else {\n      h += '<line x1=\"286\" y1=\"92\" x2=\"314\" y2=\"92\" stroke=\"var(--ok)\" stroke-width=\"3\" stroke-dasharray=\"3 2\"/>';\n      h += '<text x=\"300\" y=\"65\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"var(--ok)\">阀门打开 · 自由扩散<\/text>';\n    }\n    pts.forEach(function(p){\n      h += '<circle cx=\"'+p.x.toFixed(1)+'\" cy=\"'+p.y.toFixed(1)+'\" r=\"5.5\" fill=\"'+(p.c==='red'?'var(--clay)':'var(--link)')+'\"/>';\n    });\n    h += '<text x=\"141\" y=\"176\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--muted)\">左球：'+rL+' 红 + '+bL+' 蓝<\/text>';\n    h += '<text x=\"459\" y=\"176\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--muted)\">右球：'+rR+' 红 + '+bR+' 蓝<\/text>';\n    svg.innerHTML = h;\n    var pct = open ? ((W / 1048576) * 100).toFixed(2) + '%' : '锁定在唯一分隔分布 (W = 1)';\n    info.innerHTML =\n      '<span><strong>当前左右分布微观组合数 W：<\/strong><code style=\"color:var(--clay)\">' + W.toLocaleString() + '<\/code>' + (open ? '（占全部 1,048,576 种分配的 ' + pct + '）' : '（5 红 5 蓝均分时 W 高达 63,504！）') + '<\/span>' +\n      '<span><strong>结论：<\/strong>ΔH = 0，ΔS<sub>sys<\/sub> &gt; 0，ΔS<sub>surr<\/sub> = 0，<strong>不可逆（Irreversible）<\/strong><\/span>';\n  }\n  btnOpen.addEventListener('click', function(){\n    open = !open;\n    btnOpen.textContent = open ? '暂停 / 关闭阀门' : '打开阀门 (Open Stopcock)';\n    draw();\n  });\n  btnRst.addEventListener('click', init);\n  init();\n  timer = setInterval(step, 55);\n})();<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "STP 下比较 $1\\text{ mol He}(g)$、$\\text{H}_2(g)$、$\\text{SO}_2(g)$ 的标准熵，正确排序是？",
+     "options": [
+      "$\\text{H}_2 < \\text{He} < \\text{SO}_2$",
+      "$\\text{He} < \\text{H}_2 < \\text{SO}_2$",
+      "$\\text{SO}_2 < \\text{H}_2 < \\text{He}$",
+      "三者相等"
+     ],
+     "answer": 1,
+     "explain": "He 为单原子气体无振动自由度，故虽比 $\\text{H}_2$ 重但熵更低。"
+    },
+    {
+     "type": "choice",
+     "q": "两球红蓝理想气体打开阀门自由混合（第 47 题），正确判断是？",
+     "options": [
+      "$\\Delta H>0,\\ \\Delta S_{\\text{sys}}>0,\\ \\Delta S_{\\text{surr}}<0$，可逆",
+      "$\\Delta H=0,\\ \\Delta S_{\\text{sys}}>0,\\ \\Delta S_{\\text{surr}}=0$，不可逆",
+      "$\\Delta H=0,\\ \\Delta S_{\\text{sys}}<0,\\ \\Delta S_{\\text{surr}}=0$，不可逆",
+      "$\\Delta H<0,\\ \\Delta S_{\\text{sys}}>0,\\ \\Delta S_{\\text{surr}}>0$，可逆"
+     ],
+     "answer": 1,
+     "explain": "自由扩散等温无吸放热（$\\Delta H=0 \\implies \\Delta S_{\\text{surr}}=0$），空间加倍使 $\\Delta S_{\\text{sys}}>0$，不可逆。"
+    }
+   ]
+  },
+  {
+   "id": "entropy-calc",
+   "title": "2 · 熵变两套公式与热力学二、三定律",
+   "body_md": "> **核心**：恒温相变与环境用定义式 $\\Delta S = q/T$（$T$ 必用 K）；化学反应查表右减左，**单质 $S^\\circ \\neq 0$**！\n\n| 方法 | 公式与适用 | 经典例题速解 |\n|---|---|---|\n| **① 定义式** | $\\Delta S_{\\text{sys}} = \\dfrac{\\Delta H_{\\text{sys}}}{T_{\\text{sys}}},\\quad \\Delta S_{\\text{surr}} = \\dfrac{-\\Delta H_{\\text{sys}}}{T_{\\text{surr}}}$ | **例 19.2 水银凝固**（$50.0\\text{ g},\\ M=200.59,\\ -38.9^\\circ\\text{C}=234.25\\text{ K}$）：$q=-570.8\\text{ J} \\implies \\Delta S_{\\text{sys}}=\\mathbf{-2.44\\text{ J/K}}$；**例 49 升华**：$\\Delta S_{\\text{sys}}>0,\\ \\Delta S_{\\text{surr}}<0$ |\n| **② 查表法** | $\\Delta S^\\circ = \\sum nS^\\circ(\\text{右}) - \\sum mS^\\circ(\\text{左})$ | **例 5 合成氨**（$\\text{N}_2+3\\text{H}_2\\to 2\\text{NH}_3$）：$2(192.5)-[191.5+3(130.6)] = \\mathbf{-198.3\\text{ J/K}}$ |\n\n- **第三定律**：$0\\text{ K}$ 不可达 $\\implies$ 任何真实物质 $W>1,\\ S>0$（故单质 $S^\\circ \\neq 0$，区别于 $\\Delta H_f^\\circ$）。\n- **第二定律**：真实自发过程皆不可逆，必满足宇宙总熵增 $\\Delta S_{\\text{univ}} = \\Delta S_{\\text{sys}} + \\Delta S_{\\text{surr}} > 0$。",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "固体恒温升华（固 $\\to$ 气）时，系统与环境的熵变分别是？",
+     "options": [
+      "$\\Delta S_{\\text{sys}}>0,\\ \\Delta S_{\\text{surr}}>0$",
+      "$\\Delta S_{\\text{sys}}>0,\\ \\Delta S_{\\text{surr}}<0$",
+      "$\\Delta S_{\\text{sys}}<0,\\ \\Delta S_{\\text{surr}}>0$",
+      "$\\Delta S_{\\text{sys}}>0,\\ \\Delta S_{\\text{surr}}=0$"
+     ],
+     "answer": 1,
+     "explain": "固变气混乱度增（$\\Delta S_{\\text{sys}}>0$）；升华吸热致环境失热（$\\Delta S_{\\text{surr}}=-\\Delta H_{\\text{sys}}/T<0$）。"
+    },
+    {
+     "type": "fill",
+     "q": "$1.00\\text{ mol}$ 冰在 $273\\text{ K}$ 融化（$\\Delta H_{\\text{fus}}=6.01\\text{ kJ/mol}$），$\\Delta S_{\\text{sys}} \\approx$ ____ $\\text{J/K}$（保留一位小数）。",
+     "answer": [
+      "22.0",
+      "22",
+      "+22.0",
+      "+22"
+     ],
+     "explain": "先换 J：$6010 / 273 \\approx +22.0\\text{ J/K}$。"
+    }
+   ]
+  },
+  {
+   "id": "gibbs-curves",
+   "title": "3 · 吉布斯自由能与四象限直线法",
+   "body_md": "> **核心**：恒温下 $\\Delta G \\equiv -T\\Delta S_{\\text{univ}} = \\Delta H - T\\Delta S$；四大自发等价判据：$\\Delta S_{\\text{univ}}>0 \\iff \\Delta G<0 \\iff E^\\circ_{\\text{cell}}>0 \\iff K>1$。\n\n$$\\Delta G = (-\\Delta S)\\cdot T + \\Delta H \\qquad\\Big(\\text{斜率 } k = -\\Delta S,\\quad \\text{截距 } b = \\Delta H,\\quad T_{\\text{crit}} = \\frac{\\Delta H}{\\Delta S}\\Big)$$\n\n（仅画第一、四象限，$T=0\\text{ K}$ 处空心；算 $T_{\\text{crit}}$ 必先统一 kJ 与 J！）\n\n| 符号 $(\\Delta H,\\ \\Delta S)$ | 象限与自发性 | 驱动力 |\n|---|---|---|\n| **$(-,\\ +)$ 放热熵增** | 全在第四象限 → **全温度自发** | 焓、熵共同驱动 |\n| **$(+,\\ -)$ 吸热熵减** | 全在第一象限 → **全温度不自发** | 均拖后腿（如 $\\text{O}_2\\to\\text{O}_3$） |\n| **$(-,\\ -)$ 放热熵减** | **低温自发**（$T < T_{\\text{crit}}$） | **焓驱动**（$\\Delta S$ 拖后腿） |\n| **$(+,\\ +)$ 吸热熵增** | **高温自发**（$T > T_{\\text{crit}}$） | **熵驱动**（$\\Delta H$ 拖后腿） |\n\n👇 **拖动 $\\Delta H, \\Delta S, T$ 观察直线穿越象限与临界温度**：",
+   "viz_html": "\n<div id=\"gb-box\" style=\"font-family:var(--sans)\">\n  <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px\">\n    <div style=\"font-weight:600;font-size:14px;color:var(--ink)\">交互曲线：ΔG = (−ΔS)·T + ΔH 四种自发性组合（y = kx + b）<\/div>\n    <div style=\"display:flex;gap:6px;flex-wrap:wrap\">\n      <button type=\"button\" class=\"btn ghost\" data-c=\"1\" style=\"height:28px;padding:0 9px;font-size:12px\">① 放热熵增 (−,+)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-c=\"2\" style=\"height:28px;padding:0 9px;font-size:12px\">② 吸热熵减 (+,−)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-c=\"3\" style=\"height:28px;padding:0 9px;font-size:12px\">③ 放热熵减 (−,−)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-c=\"4\" style=\"height:28px;padding:0 9px;font-size:12px\">④ 吸热熵增 (+,+)<\/button>\n    <\/div>\n  <\/div>\n  <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:10px;font-size:13px;color:var(--ink-2)\">\n    <label style=\"display:flex;flex-direction:column;gap:4px\">\n      焓变 ΔH（纵截距 b）：<strong id=\"gb-hv\" style=\"color:var(--clay)\">+80 kJ/mol<\/strong>\n      <input id=\"gb-h\" type=\"range\" min=\"-180\" max=\"180\" step=\"10\" value=\"80\">\n    <\/label>\n    <label style=\"display:flex;flex-direction:column;gap:4px\">\n      熵变 ΔS（斜率 k = −ΔS）：<strong id=\"gb-sv\" style=\"color:var(--link)\">+200 J/(mol·K)<\/strong>\n      <input id=\"gb-s\" type=\"range\" min=\"-300\" max=\"300\" step=\"20\" value=\"200\">\n    <\/label>\n    <label style=\"display:flex;flex-direction:column;gap:4px\">\n      当前温度 T：<strong id=\"gb-tv\" style=\"color:var(--ink)\">500 K<\/strong>\n      <input id=\"gb-t\" type=\"range\" min=\"50\" max=\"1000\" step=\"10\" value=\"500\">\n    <\/label>\n  <\/div>\n  <svg id=\"gb-svg\" viewBox=\"0 0 600 255\" style=\"width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page)\"><\/svg>\n  <div id=\"gb-info\" style=\"margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:13.5px;color:var(--ink-2);line-height:1.65\"><\/div>\n<\/div>\n<script>(function(){\n  var hEl = document.getElementById('gb-h'), sEl = document.getElementById('gb-s'), tEl = document.getElementById('gb-t');\n  var hv = document.getElementById('gb-hv'), sv = document.getElementById('gb-sv'), tv = document.getElementById('gb-tv');\n  var svg = document.getElementById('gb-svg'), info = document.getElementById('gb-info');\n  function render(){\n    var dH = +hEl.value;        // kJ/mol\n    var dS_J = +sEl.value;      // J/(mol*K)\n    var dS = dS_J / 1000;       // kJ/(mol*K)\n    var T = +tEl.value;         // K\n    hv.textContent = (dH>=0?'+':'') + dH + ' kJ/mol';\n    sv.textContent = (dS_J>=0?'+':'') + dS_J + ' J/(mol·K) = ' + (dS>=0?'+':'') + dS.toFixed(2) + ' kJ/(mol·K)';\n    tv.textContent = T + ' K (' + (T - 273) + ' °C)';\n\n    var dG = dH - T * dS;\n    var Tcrit = (dS !== 0 && (dH / dS) > 0) ? (dH / dS) : null;\n\n    var W=600, H=255, padL=56, padR=24, padT=18, padB=32;\n    var pw = W - padL - padR, ph = H - padT - padB;\n    var maxT = 1000, maxY = 260;\n    var sx = function(t){ return padL + (t / maxT) * pw; };\n    var sy = function(g){ var clamped = Math.max(-maxY, Math.min(maxY, g)); return padT + ph/2 - (clamped / maxY) * (ph/2); };\n    var y0 = sy(0);\n\n    var h = '';\n    // Shaded Quadrants I (non-spontaneous) & IV (spontaneous)\n    h += '<rect x=\"'+padL+'\" y=\"'+padT+'\" width=\"'+pw+'\" height=\"'+(y0-padT)+'\" fill=\"var(--bad-soft)\" opacity=\"0.45\"/>';\n    h += '<rect x=\"'+padL+'\" y=\"'+y0+'\" width=\"'+pw+'\" height=\"'+(padT+ph-y0)+'\" fill=\"var(--ok-soft)\" opacity=\"0.5\"/>';\n    h += '<text x=\"'+(W-padR-6)+'\" y=\"'+(padT+16)+'\" text-anchor=\"end\" font-size=\"11.5\" font-weight=\"600\" fill=\"var(--bad)\">第一象限：ΔG &gt; 0（非自发 Non-spontaneous）<\/text>';\n    h += '<text x=\"'+(W-padR-6)+'\" y=\"'+(padT+ph-8)+'\" text-anchor=\"end\" font-size=\"11.5\" font-weight=\"600\" fill=\"var(--ok)\">第四象限：ΔG &lt; 0（自发 Spontaneous）<\/text>';\n\n    // Grid & axes\n    [-200,-100,0,100,200].forEach(function(v){\n      var y = sy(v).toFixed(1);\n      h += '<line x1=\"'+padL+'\" y1=\"'+y+'\" x2=\"'+(W-padR)+'\" y2=\"'+y+'\" stroke=\"'+(v===0?'var(--ink-2)':'var(--line)')+'\" stroke-width=\"'+(v===0?'1.6':'1')+'\" '+(v===0?'':'stroke-dasharray=\"3 3\"')+'/>';\n      h += '<text x=\"'+(padL-8)+'\" y=\"'+(+y+4)+'\" text-anchor=\"end\" font-size=\"11\" fill=\"var(--muted)\">'+v+'<\/text>';\n    });\n    [0,200,400,600,800,1000].forEach(function(t){\n      var x = sx(t).toFixed(1);\n      h += '<text x=\"'+x+'\" y=\"'+(H-10)+'\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">'+t+' K<\/text>';\n    });\n    h += '<line x1=\"'+padL+'\" y1=\"'+padT+'\" x2=\"'+padL+'\" y2=\"'+(padT+ph)+'\" stroke=\"var(--ink-2)\" stroke-width=\"1.6\"/>';\n    h += '<text x=\"14\" y=\"'+(padT+12)+'\" font-size=\"11\" font-weight=\"600\" fill=\"var(--muted)\">ΔG (kJ)<\/text>';\n\n    // Line segment for ΔG(T) = dH - dS * T clipped to [0, 1000]\n    var path = '';\n    for(var i = 0; i <= 100; i++){\n      var ti = i * 10;\n      var gi = dH - dS * ti;\n      if(gi >= -maxY && gi <= maxY){\n        path += (path === '' ? 'M' : 'L') + sx(ti).toFixed(1) + ',' + sy(gi).toFixed(1);\n      }\n    }\n    if(path) h += '<path d=\"'+path+'\" fill=\"none\" stroke=\"var(--clay)\" stroke-width=\"2.8\"/>';\n    // Hollow circle at T = 0 K (3rd law)\n    if(Math.abs(dH) <= maxY){\n      h += '<circle cx=\"'+sx(0).toFixed(1)+'\" cy=\"'+sy(dH).toFixed(1)+'\" r=\"4.5\" fill=\"var(--page)\" stroke=\"var(--clay)\" stroke-width=\"2\"/>';\n    }\n    // Critical T marker\n    if(Tcrit && Tcrit <= maxT){\n      var cx = sx(Tcrit).toFixed(1);\n      h += '<line x1=\"'+cx+'\" y1=\"'+padT+'\" x2=\"'+cx+'\" y2=\"'+(padT+ph)+'\" stroke=\"var(--warn)\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/>';\n      h += '<circle cx=\"'+cx+'\" cy=\"'+y0.toFixed(1)+'\" r=\"5\" fill=\"var(--warn)\"/>';\n      h += '<text x=\"'+(+cx+6)+'\" y=\"'+(y0-8).toFixed(1)+'\" font-size=\"11.5\" font-weight=\"600\" fill=\"var(--warn)\">T_crit = '+Tcrit.toFixed(0)+' K<\/text>';\n    }\n    // Current T point\n    var px = sx(T).toFixed(1), py = sy(dG).toFixed(1);\n    var pCol = dG < 0 ? 'var(--ok)' : (dG > 0 ? 'var(--bad)' : 'var(--warn)');\n    h += '<circle cx=\"'+px+'\" cy=\"'+py+'\" r=\"6\" fill=\"'+pCol+'\" stroke=\"var(--surface)\" stroke-width=\"2\"/>';\n\n    svg.innerHTML = h;\n\n    var caseTxt = '', driveTxt = '';\n    if(dH <= 0 && dS >= 0){\n      caseTxt = '① 放热熵增：任何温度下 ΔG 恒 < 0（全温度自发）';\n      driveTxt = '“两条腿都出力”：ΔH < 0 和 −TΔS < 0 共同促成自发！';\n    } else if(dH >= 0 && dS <= 0){\n      caseTxt = '② 吸热熵减：任何温度下 ΔG 恒 > 0（全温度不自发）';\n      driveTxt = '两条腿都在拖后腿：ΔH > 0 且 −TΔS > 0。';\n    } else if(dH < 0 && dS < 0){\n      caseTxt = '③ 放热熵减：低温自发（T < ' + Tcrit.toFixed(0) + ' K），高温不自发';\n      driveTxt = '由 <strong>ΔH < 0（焓驱动）<\/strong> 促成自发，ΔS < 0 在拖后腿（温度越高拖后腿越严重）。';\n    } else {\n      caseTxt = '④ 吸热熵增：高温自发（T > ' + Tcrit.toFixed(0) + ' K），低温不自发';\n      driveTxt = '由 <strong>ΔS > 0（熵驱动）<\/strong> 促成自发，ΔH > 0 在拖后腿（需要足够高的 T 压过 ΔH）。';\n    }\n    info.innerHTML =\n      '<div><strong>当前计算（注意单位换算 ÷1000）：<\/strong><code>ΔG = ' + dH + ' − (' + T + ') × (' + dS.toFixed(2) + ') = ' + dG.toFixed(1) + ' kJ/mol<\/code> → <strong style=\"color:' + pCol + '\">' + (dG < -0.05 ? '自发 (ΔG < 0)' : (dG > 0.05 ? '非自发 (ΔG > 0)' : '平衡临界点 (ΔG = 0)')) + '<\/strong><\/div>' +\n      '<div><strong>类型：<\/strong>' + caseTxt + '<\/div>' +\n      '<div><strong>驱动力：<\/strong>' + driveTxt + '<\/div>';\n  }\n  document.querySelectorAll('#gb-box button[data-c]').forEach(function(b){\n    b.addEventListener('click', function(){\n      var c = b.getAttribute('data-c');\n      if(c==='1'){ hEl.value=-90; sEl.value=160; tEl.value=300; }\n      else if(c==='2'){ hEl.value=90; sEl.value=-160; tEl.value=300; }\n      else if(c==='3'){ hEl.value=-100; sEl.value=-200; tEl.value=300; }\n      else { hEl.value=80; sEl.value=200; tEl.value=500; }\n      render();\n    });\n  });\n  [hEl, sEl, tEl].forEach(function(el){ el.addEventListener('input', render); });\n  render();\n})();<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "某反应 $\\Delta H>0$ 且 $\\Delta S>0$，其自发性与驱动力是？",
+     "options": [
+      "全温度自发，共同驱动",
+      "低温自发，焓驱动",
+      "高温自发，由 $\\Delta S>0$（熵）驱动",
+      "全温度不自发"
+     ],
+     "answer": 2,
+     "explain": "需高温让 $-T\\Delta S$ 压过正的 $\\Delta H$ 才使 $\\Delta G<0$，属熵驱动。"
+    },
+    {
+     "type": "fill",
+     "q": "$\\Delta H = +60.0\\text{ kJ/mol}$，$\\Delta S = +150\\text{ J/(mol}\\cdot\\text{K)}$，临界温度 $T_{\\text{crit}} =$ ____ K。",
+     "answer": [
+      "400",
+      "400K",
+      "400 K",
+      "400.0"
+     ],
+     "explain": "统一单位：$60000 / 150 = 400\\text{ K}$（忘换单位会错算成 0.4 K）。"
+    }
+   ]
+  }
+ ],
+ "pitfalls": [
+  "**1000 倍单位陷阱**：$\\Delta H$ 常为 $\\text{kJ}$、$\\Delta S$ 常为 $\\text{J/K}$，代入 $\\Delta G=\\Delta H-T\\Delta S$ 或 $T=\\Delta H/\\Delta S$ 必先统一单位",
+  "**单质 $S^\\circ \\neq 0$**：切勿把 $\\Delta H_f^\\circ(\\text{单质})=0$ 套用到熵变查表",
+  "**STP ($0^\\circ\\text{C}$) vs 标准态 ($25^\\circ\\text{C}$)** 切勿混淆；所有公式中的 $T$ 必用开尔文 K",
+  "**例 19.2 核实**：Hg 摩尔质量为 **$200.59\\text{ g/mol}$**（非原子序数 80）；室温 $25^\\circ\\text{C}$ 下 $\\Delta S_{\\text{univ}}<0$ 不自发结冰"
+ ],
+ "homework": [
+  "重做 Ch19 例 19.2、第 47/49/50 题、例 5、例 8 并核对课本答案",
+  "刷套题 1（Thermodynamics：Ch05/19/20）；下节继续 $\\Delta G$ 定量计算"
+ ]
+}
+</script>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="目录">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+  </button>
+  <a class="brand" href="../index.html" title="返回全部课程目录"><span class="dot"></span><span id="brand-name"></span><span class="sep">/</span><span class="subj" id="brand-subj"></span></a>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="reset-btn" type="button">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg><span class="txt" id="reset-txt"></span>
+  </button>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="切换深浅色">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main><article class="article" id="article"></article></main>
+</div>
+
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('lesson-data').textContent);
+  const zh = D.lang !== 'en';
+  const T = zh ? {brand:'课堂笔记', kp:'本节考点', pit:'易错点与存疑', hw:'作业 · 通知 · 下节预告', quiz:'自测', chk:'自查清单', check:'提交', show:'看答案', right:'✓ 回答正确', wrong:'✗ 再想想', ans:'答案：', score:(a,b)=>`自测 ${a}/${b} 答对`, chkScore:(a,b)=>`清单 ${a}/${b} 完成`, doubt:'存疑', teacher:'老师强调', placeholder:'输入答案', reset:'重置进度', toc:'本页内容', g1:'本节内容', g2:'复习'}
+               : {brand:'Class notes', kp:'Key points', pit:'Pitfalls & open questions', hw:'Homework · Notices · Next class', quiz:'Self-check', chk:'Checklist', check:'Check', show:'Show answer', right:'✓ Correct', wrong:'✗ Not quite', ans:'Answer: ', score:(a,b)=>`Self-check ${a}/${b} correct`, chkScore:(a,b)=>`Checklist ${a}/${b} done`, doubt:'unclear', teacher:'teacher', placeholder:'your answer', reset:'Reset progress', toc:'On this page', g1:'This lesson', g2:'Review'};
+  const KEY = 'class-sum:' + (D.subject||'') + ':' + (D.date||'') + ':' + (D.title||'');
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  try{ const th = localStorage.getItem('class-sum:theme'); if(th) document.documentElement.dataset.theme = th; }catch(e){}
+
+  const ICON = {
+    tip:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>',
+    warn:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3l7.5 13h-15z"/><path d="M10 8.5v3.5M10 14.3v.2"/></svg>',
+    note:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.2"/></svg>',
+    check:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg>'
+  };
+
+  function md(src){
+    src = String(src||'');
+    const math = [];
+    src = src.replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\$\n]+?\$/g, m => { math.push(m); return '\u0000M' + (math.length-1) + '\u0000'; });
+    let html = window.marked ? marked.parse(src) : src.replace(/</g,'&lt;').replace(/\n/g,'<br>');
+    html = html.replace(/\u0000M(\d+)\u0000/g, (_,i) => math[+i].replace(/&/g,'&amp;').replace(/</g,'&lt;'));
+    return html.replace(/\[老师\]|\[Teacher\]/g, '<span class="tag">' + T.teacher + '</span>');
+  }
+  function mdInline(src){ const h = md(src).trim(); return h.startsWith('<p>') && h.endsWith('</p>') && h.indexOf('<p>',1)<0 ? h.slice(3,-4) : h; }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; };
+  const plain = s => { const d = el('div', null, mdInline(s)); return d.textContent; };
+  function callout(kind, title, innerHtml){ return el('div', 'callout ' + kind, ICON[kind] + '<div class="bd">' + (title ? '<div class="hd">' + title + '</div>' : '') + innerHtml + '</div>'); }
+
+  function buildQuiz(sec, si){
+    const wrap = el('div','quiz');
+    wrap.appendChild(el('div','quiz-hd', ICON.check + T.quiz));
+    sec.quiz.forEach((q, qi) => {
+      const qid = si + '.' + qi, box = el('div','q'); box.dataset.qid = qid;
+      box.appendChild(el('div','stem', md(q.q)));
+      const ans = Array.isArray(q.answer) ? q.answer : [q.answer];
+      let getVal;
+      if(q.type === 'choice'){
+        const multi = Array.isArray(q.answer) && q.answer.length > 1;
+        q.options.forEach((o, oi) => {
+          const lab = el('label'); const inp = document.createElement('input');
+          inp.type = multi ? 'checkbox' : 'radio'; inp.name = 'q'+qid; inp.value = oi;
+          lab.appendChild(inp); lab.appendChild(el('span', null, '<strong>' + String.fromCharCode(65+oi) + '.</strong> ' + mdInline(o))); box.appendChild(lab);
+        });
+        getVal = () => [...box.querySelectorAll('input:checked')].map(i => +i.value);
+        box._check = v => v.length === ans.length && ans.every(a => v.includes(+a));
+        box._fill = v => box.querySelectorAll('input').forEach(i => i.checked = v.includes(+i.value));
+      } else {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = T.placeholder; box.appendChild(inp);
+        const norm = s => String(s).toLowerCase().replace(/[\s，,。.;；]/g,'');
+        getVal = () => inp.value;
+        box._check = v => ans.some(a => norm(a) === norm(v));
+        box._fill = v => inp.value = v;
+        inp.addEventListener('keydown', e => { if(e.key === 'Enter') check(); });
+      }
+      const row = el('div','row');
+      const b1 = el('button', 'btn', T.check); b1.type = 'button';
+      const b2 = el('button', 'btn ghost', T.show); b2.type = 'button';
+      row.append(b1, b2); box.appendChild(row);
+      const verdict = el('div','verdict'); box.appendChild(verdict);
+      const ansText = q.type === 'choice' ? ans.map(a => String.fromCharCode(65 + +a)).join(', ') : ans[0];
+      box.appendChild(el('div','explain', '<p><strong>' + T.ans + '</strong>' + mdInline(String(ansText)) + '</p>' + (q.explain ? md(q.explain) : '')));
+      function apply(state){
+        box.classList.toggle('correct', state.ok === true);
+        box.classList.toggle('wrong', state.ok === false);
+        box.classList.toggle('revealed', !!state.revealed || state.ok !== undefined);
+        verdict.textContent = state.ok === true ? T.right : state.ok === false ? T.wrong : '';
+      }
+      function check(){
+        const v = getVal(); const ok = box._check(v);
+        const st = store.get(); st[qid] = {v, ok, revealed:true}; store.set(st); apply(st[qid]); score(); renderMath(box);
+      }
+      b1.addEventListener('click', check);
+      b2.addEventListener('click', () => { const st = store.get(); st[qid] = Object.assign(st[qid]||{}, {revealed:true}); store.set(st); apply(st[qid]); renderMath(box); });
+      const saved = store.get()[qid]; if(saved){ if(saved.v !== undefined) box._fill(saved.v); apply(saved); }
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
+  function buildChecklist(sec, si){
+    const wrap = el('div','chk');
+    const hd = el('div','chk-hd', '<span class="l">' + ICON.check + (sec.checklist_title || T.chk) + '</span><span class="cnt"></span>');
+    wrap.appendChild(hd);
+    const cnt = hd.querySelector('.cnt');
+    const total = sec.checklist.length;
+    function updCnt(){
+      const done = wrap.querySelectorAll('input:checked').length;
+      cnt.textContent = done + '/' + total;
+    }
+    sec.checklist.forEach((item, ci) => {
+      const cid = 'chk:' + si + '.' + ci;
+      const lab = el('label');
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      const saved = !!store.get()[cid];
+      inp.checked = saved;
+      lab.classList.toggle('done', saved);
+      lab.appendChild(inp);
+      lab.appendChild(el('span', null, mdInline(item)));
+      inp.addEventListener('change', () => {
+        const st = store.get(); st[cid] = inp.checked; store.set(st);
+        lab.classList.toggle('done', inp.checked);
+        updCnt(); score();
+      });
+      wrap.appendChild(lab);
+    });
+    updCnt();
+    return wrap;
+  }
+
+  function score(){
+    const qAll = document.querySelectorAll('.q').length;
+    const cAll = document.querySelectorAll('.chk input[type=checkbox]').length;
+    const p = document.getElementById('progress'); if(!p) return;
+    if(!qAll && !cAll){ p.style.display = 'none'; return; }
+    const st = store.get();
+    const qOk = Object.entries(st).filter(([k,v]) => !k.startsWith('chk:') && v && v.ok).length;
+    const cOk = Object.entries(st).filter(([k,v]) => k.startsWith('chk:') && v === true).length;
+    const parts = [];
+    if(qAll) parts.push(T.score(qOk, qAll));
+    if(cAll) parts.push(T.chkScore(cOk, cAll));
+    p.querySelector('.txt').textContent = parts.join(' · ');
+    const pct = (qOk + cOk) / (qAll + cAll);
+    p.querySelector('.bar>span').style.width = (100 * pct) + '%';
+  }
+  function renderMath(root){
+    if(window.renderMathInElement) renderMathInElement(root, {delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+      {left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}], throwOnError:false});
+  }
+  function runScripts(node){
+    node.querySelectorAll('script').forEach(old => { const s = document.createElement('script'); [...old.attributes].forEach(a => s.setAttribute(a.name, a.value)); s.textContent = old.textContent; old.replaceWith(s); });
+  }
+
+  function render(){
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.title = plain(D.title || '') || document.title;
+    document.getElementById('brand-name').textContent = T.brand;
+    document.getElementById('brand-subj').textContent = D.subject || '';
+    document.getElementById('reset-txt').textContent = T.reset;
+
+    const art = document.getElementById('article');
+    art.appendChild(el('div','crumbs', [D.subject, D.date].filter(Boolean).map(x => '<span>' + x + '</span>').join('<span class="chev">›</span>')));
+    art.appendChild(el('h1','title', mdInline(D.title || '')));
+    if(D.summary) art.appendChild(el('p','lede', mdInline(D.summary)));
+    if(D.key_points && D.key_points.length){
+      art.appendChild(callout('tip', T.kp, '<ul>' + D.key_points.map(k => '<li>' + mdInline(k) + '</li>').join('') + '</ul>'));
+    }
+
+    const lessonNav = [], reviewNav = [];
+    (D.sections||[]).forEach((sec, si) => {
+      const id = sec.id || ('s' + (si+1));
+      const h = el('h2', null, mdInline(sec.title)); h.id = id; art.appendChild(h);
+      const body = el('div', 'body', md(sec.body_md));
+      body.querySelectorAll('blockquote').forEach(bq => { const c = callout('note', '', bq.innerHTML); bq.replaceWith(c); });
+      art.appendChild(body);
+      if(sec.viz_html) art.appendChild(el('div','viz', sec.viz_html));
+      if(sec.checklist && sec.checklist.length) art.appendChild(buildChecklist(sec, si));
+      if(sec.quiz && sec.quiz.length) art.appendChild(buildQuiz(sec, si));
+      lessonNav.push([id, sec.title]);
+    });
+    if((D.pitfalls && D.pitfalls.length) || (D.homework && D.homework.length)) art.appendChild(el('hr'));
+    if(D.pitfalls && D.pitfalls.length){
+      const h = el('h2', null, T.pit); h.id = 'pitfalls'; art.appendChild(h);
+      const items = D.pitfalls.map(p => { const doubt = /^\s*[?？]/.test(p); return '<li>' + (doubt ? '<span class="tag doubt">' + T.doubt + '</span>' : '') + mdInline(p.replace(/^\s*[?？]\s*/, '')) + '</li>'; }).join('');
+      art.appendChild(callout('warn', '', '<ul>' + items + '</ul>'));
+      reviewNav.push(['pitfalls', T.pit]);
+    }
+    if(D.homework && D.homework.length){
+      const h = el('h2', null, T.hw); h.id = 'homework'; art.appendChild(h);
+      art.appendChild(el('ul', null, D.homework.map(x => '<li>' + mdInline(x) + '</li>').join('')));
+      reviewNav.push(['homework', T.hw]);
+    }
+
+    const sb = document.getElementById('sidebar');
+    const group = (label, items) => items.length ? '<div class="side-group"><div class="side-label">' + label + '</div><ul class="side-list">' + items.map(([id,t]) => '<li><a href="#' + id + '">' + mdInline(t) + '</a></li>').join('') + '</ul></div>' : '';
+    sb.innerHTML = group(T.g1, lessonNav) + group(T.g2, reviewNav) + '<div class="progress" id="progress"><span class="txt"></span><div class="bar"><span></span></div></div>';
+
+    runScripts(art); renderMath(document.body); score();
+
+    const links = [...document.querySelectorAll('.side-list a')];
+    const heads = [...art.querySelectorAll('h2[id]')];
+    function spy(){
+      let cur = heads[0] && heads[0].id;
+      for(const h of heads){ if(h.getBoundingClientRect().top < 120) cur = h.id; }
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    }
+    addEventListener('scroll', spy, {passive:true}); spy();
+    document.querySelectorAll('.side-list a').forEach(a => a.addEventListener('click', () => sb.classList.remove('open')));
+  }
+
+  document.getElementById('menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next;
+    try{ localStorage.setItem('class-sum:theme', next); }catch(e){}
+  });
+  document.getElementById('reset-btn').addEventListener('click', () => { store.set({}); location.reload(); });
+  window.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>
