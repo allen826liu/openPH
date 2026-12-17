@@ -1345,7 +1345,8 @@
     [/hist|历史/i, "历史", "Hist", "#8A5A3B"],
     [/gov|polit|政治/i, "政治", "Gov", "#27466B"],
     [/geo|地理/i, "地理", "Geo", "#2E7F8F"],
-    [/chinese|spanish|french|german|japanese|latin|中文|语言/i, "语言", "Lang", "#9C3535"],
+    [/chinese|语文|中文/i, "语文", "Chinese", "#9C3535"],
+    [/spanish|french|german|japanese|latin|语言/i, "语言", "Lang", "#9C3535"],
     [/\bart\b|drawing|design|music|艺术|美术|音乐/i, "艺术", "Arts", "#C9702A"]
   ];
 
