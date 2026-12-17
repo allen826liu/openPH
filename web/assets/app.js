@@ -1503,7 +1503,9 @@
     const u = parseUnitTag(tag);
     if (!u) return tag;
     const c = ((window.OPENPH_STUDY || {}).courses || []).find((x) => x.id === u.course);
-    return `${c ? c.name : u.course} · Unit ${u.unit}`;
+    const unitObj = c && (c.units || []).find((x) => Number(x.n) === u.unit);
+    const ch = unitObj && unitObj.chapters ? ` (${unitObj.chapters})` : "";
+    return `${c ? c.name : u.course} · Unit ${u.unit}${ch}`;
   }
 
   window.OpenPH = {

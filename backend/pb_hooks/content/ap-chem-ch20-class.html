@@ -1,0 +1,658 @@
+<!--
+---
+title: AP Chemistry Unit 9 · Ch20 氧化还原配平、原电池与电解池
+summary: AP Chemistry Ch20 课堂讲解：电化学全景：酸/碱性氧化还原配平、原电池与盐桥、E°cell 与电势表、电解池与法拉第定量计算。
+curriculum: AP
+subject: Chemistry
+course: ap-chem
+unit: 9
+tags: Ch20, 课堂讲解
+---
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch20 氧化还原配平、原电池与电解池</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+/* 视觉风格参考 Claude 官方文档：暖白纸色底、衬线标题、无衬线正文、三栏布局、圆角提示框 */
+:root{
+  --page:#faf9f5; --surface:#ffffff; --sidebar:#f5f4ee;
+  --ink:#141413; --ink-2:#3d3d3a; --muted:#73726c; --faint:#a3a29b;
+  --line:#e8e6dc; --line-2:#dedcd1;
+  --hover:rgba(20,20,19,.05); --active:rgba(20,20,19,.08);
+  --link:#2b65c4; --clay:#c96442; --clay-soft:#f6ece6; --clay-line:#ebcfc2;
+  --note:#2b65c4; --note-soft:#edf2fb; --note-line:#cfdcf2;
+  --warn:#a15c07; --warn-soft:#fbf3e4; --warn-line:#f0dcb4;
+  --ok:#2f7d4f; --ok-soft:#ebf5ee; --ok-line:#c6e3cf;
+  --bad:#b3372b; --bad-soft:#fbeceb; --bad-line:#f1cbc7;
+  --code-bg:#f0eee6;
+  --serif:"Source Serif 4", Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sans:Inter, system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+    --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+    --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+    --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+    --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+    --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+    --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+    --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+    --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+    --code-bg:#262624;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+  --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+  --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+  --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+  --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+  --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+  --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+  --code-bg:#262624;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--page);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--sans);color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none;opacity:.8}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--clay)}
+.brand .sep{color:var(--faint);font-weight:400}
+.brand .subj{font-weight:500;color:var(--ink-2)}
+.topbar .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:transparent;color:var(--ink-2);font:500 13px var(--sans);cursor:pointer}
+.icon-btn:hover{background:var(--hover)}
+.menu-btn{display:none}
+
+/* 三栏 */
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:20px 12px 24px 16px;border-right:1px solid var(--line);background:var(--sidebar)}
+.side-group{margin:0 0 18px}
+.side-label{padding:0 10px 6px;font:600 13px var(--sans);color:var(--ink)}
+.side-list{list-style:none;margin:0;padding:0}
+.side-list a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink-2);font-size:14px;line-height:1.45}
+.side-list a:hover{background:var(--hover);text-decoration:none}
+.side-list a.active{background:var(--active);color:var(--ink);font-weight:500}
+.progress{margin:6px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--clay);width:0;transition:width .3s}
+
+main{min-width:0;padding:36px 48px 120px}
+.article{max-width:740px;margin:0 auto}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumbs .chev{color:var(--faint)}
+h1.title{font:600 34px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+.lede{font-size:17px;color:var(--muted);margin:0 0 28px}
+.article h2{font:600 24px/1.3 var(--serif);margin:48px 0 14px;padding-top:4px;color:var(--ink)}
+.article h3{font:600 18px/1.4 var(--sans);margin:28px 0 10px}
+.article p{margin:0 0 16px;color:var(--ink-2)}
+.article li{color:var(--ink-2);margin:4px 0}
+.article strong{color:var(--ink);font-weight:600}
+.article hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.article code{font:0.88em var(--mono);background:var(--code-bg);padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+.article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.6 var(--mono)}
+.article pre code{background:none;border:0;padding:0}
+.article table{width:max-content;max-width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 20px;font-size:15px;display:block;overflow-x:auto}
+.article th{text-align:left;font-weight:600;color:var(--ink);background:var(--hover)}
+.article th,.article td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.article tr:last-child td{border-bottom:0}
+.article blockquote{margin:0 0 16px;padding:12px 16px;border:1px solid var(--note-line);background:var(--note-soft);border-radius:12px;color:var(--ink-2)}
+.article blockquote p:last-child{margin:0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+
+/* 提示框（文档里的 Note / Tip / Warning） */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);margin:0 0 20px}
+.callout .ic{flex:none;width:20px;height:20px;margin-top:2px}
+.callout .bd{min-width:0;flex:1}
+.callout .hd{font-weight:600;color:var(--ink);margin-bottom:4px}
+.callout ul{margin:0;padding-left:18px}
+.callout li{margin:3px 0}
+.callout.tip{background:var(--clay-soft);border-color:var(--clay-line)} .callout.tip .ic{color:var(--clay)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn-line)} .callout.warn .ic{color:var(--warn)}
+.callout.note{background:var(--note-soft);border-color:var(--note-line)} .callout.note .ic{color:var(--note)}
+.tag{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.02em;padding:4px 7px;border-radius:6px;background:var(--clay-soft);color:var(--clay);border:1px solid var(--clay-line);margin-right:6px;vertical-align:2px}
+.tag.doubt{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+
+.viz{margin:4px 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.viz input[type=range]{accent-color:var(--clay)}
+
+/* 自测卡片 */
+.quiz{margin:8px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.quiz-hd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.q{padding:16px;border-bottom:1px solid var(--line);transition:background .2s}
+.q:last-child{border-bottom:0}
+.q .stem{color:var(--ink);margin-bottom:10px}
+.q .stem p{margin:0;color:var(--ink)}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink-2)}
+.q label:hover{background:var(--hover)}
+.q label input{margin-top:5px;accent-color:var(--clay)}
+.q input[type=text]{font:15px var(--sans);padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);min-width:220px;max-width:100%}
+.q input[type=text]:focus{outline:2px solid var(--clay-line);border-color:var(--clay)}
+.q .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{height:32px;padding:0 14px;border-radius:8px;font:500 13px var(--sans);cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--page)}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+.btn:hover{opacity:.88}
+.q.correct{background:var(--ok-soft)} .q.wrong{background:var(--bad-soft)}
+.q .verdict{display:none;font:600 13px var(--sans);margin-top:10px}
+.q.correct .verdict{display:block;color:var(--ok)} .q.wrong .verdict{display:block;color:var(--bad)}
+.q .explain{display:none;margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.q .explain p:last-child{margin-bottom:0}
+.q.revealed .explain{display:block}
+
+/* 自查清单（适合 Seminar / 写作 / 项目实操类课程） */
+.chk{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.chk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.chk-hd .l{display:flex;align-items:center;gap:8px}
+.chk-hd .cnt{font:500 12px var(--mono);color:var(--muted)}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink-2);transition:background .15s}
+.chk label:last-child{border-bottom:0}
+.chk label:hover{background:var(--hover)}
+.chk label input{margin-top:4px;accent-color:var(--clay);flex:none}
+.chk label.done{background:var(--ok-soft);color:var(--muted)}
+.chk label.done span{text-decoration:line-through;text-decoration-color:var(--faint)}
+
+@media (max-width: 860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:56px;left:0;bottom:0;width:min(300px,85vw);height:auto;z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:none}
+  .sidebar.open{transform:none;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .menu-btn{display:inline-flex}
+  .brand .subj,.brand .sep{display:none}
+  main{padding:24px 16px 100px}
+  h1.title{font-size:28px}
+  .article h2{font-size:21px;margin-top:40px}
+  .icon-btn .txt{display:none}
+}
+</style>
+</head>
+<body>
+<!--
+  class-sum 模板。只需替换下面 lesson-data 里的 JSON（以及 <title>）。字段：
+  subject, title, date, lang("en"|"zh"), summary?(一句话导语，可选)
+  key_points: [md]                         老师强调的考点（顶部提示框）
+  sections: [{ id, title, body_md, viz_html?, checklist_title?, checklist?: [md], quiz?: [
+      {type:"choice", q, options:[md], answer: 下标(0起) 或 [下标...], explain}
+      {type:"fill",   q, answer: "标准答案" 或 ["可接受答案"...], explain}
+  ]}]                                       大纲 = sections 标题；核心概念/例题写在 body_md；checklist 为可勾选自查清单（可选）
+  pitfalls: [md]   易错点；以 "?" 开头的条目会标成“存疑（录音没讲清）”
+  homework: [md]   作业/通知/下节预告
+  body_md 里可用 Markdown、$行内$ / $$块级$$ 公式；"[老师]" 会渲染成老师强调的标签；
+  "> " 引用块会渲染成蓝色 Note 提示框。viz_html 是可选的小可视化（HTML + <script>），原样插入并执行。
+-->
+<script id="lesson-data" type="application/json">
+{
+ "subject": "AP Chemistry",
+ "title": "Ch20 氧化还原配平、原电池与电解池",
+ "date": "2026-12-08",
+ "lang": "zh",
+ "summary": "电化学全景：酸/碱性氧化还原配平、原电池与盐桥、E°cell 与电势表、电解池与法拉第定量计算。",
+ "key_points": [
+  "**配平两道关**：标价 → 一配原子 → 二配电子（转移数“得 = 失”，勿相加）→ 酸性加 $\\text{H}^+/\\text{H}_2\\text{O}$，碱性两边加 $\\text{OH}^-$ 约水",
+  "**万能定极法**：**得电子（还原）= Cathode，失电子（氧化）= Anode**（原电池活泼金属做负极 anode；电解池连电源负极是 cathode）",
+  "**导电双路**：电子走导线（anode → cathode），离子走盐桥（阴离子 → anode，阳离子 → cathode）",
+  "**电压与电势表**：$E^\\circ_{\\text{cell}} = E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}$（不乘系数）；表左越高氧化性越强，右越低还原性越强",
+  "**法拉第计算**：$Q=It$（$t$ 必换秒）→ $n(e^-)=Q/F$（$96485\\text{ C/mol}$）→ 按电子比求质量或时间"
+ ],
+ "sections": [
+  {
+   "id": "redox-flow",
+   "title": "1 · 氧化还原识别与配平通用流程",
+   "body_md": "> **核心**：**升失氧还、降得还氧**；配平必须过两关——① 原子个数守恒 ② 得失电子守恒！\n\n| 化合价 | 电子 | 过程 | 角色 | 半反应示例（禁写减号） |\n|---|---|---|---|---|\n| **上升** | 失 $e^-$ | 氧化（oxidation） | 还原剂 | $\\mathrm{Zn \\to Zn^{2+} + 2e^-}$ |\n| **下降** | 得 $e^-$ | 还原（reduction） | 氧化剂 | $\\mathrm{2H^+ + 2e^- \\to H_2}$ |\n\n### 配平 6 步通用流程\n1. **标化合价**：先定 O=−2、H=+1（氢化物如 NaH 为 −1）、1A=+1、2A=+2；酸根中心最后推（$\\text{NO}_3^-$ 中 N=+5）；原子团可整体标（$\\text{CN}^-(-1)\\to\\text{CNO}^-(+1)$）。\n2. **找四主角**（升/降各一对）→ **3. 一配原子数**（如 $2\\text{Cl}^-\\to\\text{Cl}_2$）→ **4. 算得失电子** → **5. 二配电子最小公倍数** → **6. 配 O/H 并核对电荷**。",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "对半反应 $\\mathrm{Zn \\to Zn^{2+} + 2e^-}$ 的描述正确的是？",
+     "options": [
+      "得电子、被还原",
+      "失电子、被氧化、作还原剂",
+      "失电子、作氧化剂",
+      "化合价下降"
+     ],
+     "answer": 1,
+     "explain": "失电子 → 化合价上升 → oxidation → 本身是还原剂。"
+    },
+    {
+     "type": "fill",
+     "q": "$\\mathrm{Cr_2O_7^{2-}}$ 中 Cr 的化合价为 ____（带符号）。",
+     "answer": [
+      "+6",
+      "6",
+      "＋6"
+     ],
+     "explain": "$2x + 7(-2) = -2 \\implies x = +6$。"
+    }
+   ]
+  },
+  {
+   "id": "acidic",
+   "title": "2 · 酸性溶液配平（H⁺ 凑水法）",
+   "body_md": "> **核心**：哪边 O 净多 $n$ 个，就在该侧加 **$2n$ 个 $\\text{H}^+$**，另一侧生成 **$n$ 个 $\\text{H}_2\\text{O}$**！\n\n- **例 1（Cr +6→+3 得 6 $e^-$；Cl −1→0 乘 3 失 6 $e^-$；左多 7 O）**：\n  $$\\mathrm{Cr_2O_7^{2-} + 6Cl^- + 14H^+ \\to 2Cr^{3+} + 3Cl_2 + 7H_2O}$$\n  [老师] 每摩尔反应转移 **6 mol $e^-$**（得 = 失，绝不相加成 12！）。\n- **例 2（Co 0→+2；N +5→+4 乘 2；左净多 2 O）**：\n  $$\\mathrm{Co + 2NO_3^- + 4H^+ \\to Co^{2+} + 2NO_2 + 2H_2O}$$\n- **规范**：必写 **$\\text{H}^+$ 离子**（非 H 原子），只允许 $\\text{H}^+$ 与多余 O 凑水。\n\n👇 **调系数演练酸性配平（原子 + 电荷同时守恒）**：",
+   "viz_html": "\n<style>\n.tn{font-size:15px}\n.tn-top{margin-bottom:8px}\n.tn-top select{font:14px var(--sans);padding:6px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);max-width:100%}\n.tn-hint{font-size:14px;color:var(--muted);margin:6px 0}\n.tn-eq{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0 14px}\n.tn-sp{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink)}\n.tn-sp b{min-width:1.3em;text-align:center;font-family:var(--mono)}\n.tn-sp button{width:22px;height:22px;border:1px solid var(--line-2);border-radius:6px;background:transparent;color:var(--ink-2);cursor:pointer;font:600 14px/1 var(--sans);padding:0}\n.tn-sp button:hover{background:var(--hover)}\n.tn-op{color:var(--muted);font-size:17px}\n.tn table.tn-t{border-collapse:collapse;font-size:14px;margin:0 0 8px;display:table;border:0;width:auto;overflow:visible}\n.tn table.tn-t th,.tn table.tn-t td{padding:4px 16px;border-bottom:1px solid var(--line);text-align:center;background:transparent}\n.tn td.ok{color:var(--ok);font-weight:600}.tn td.bad{color:var(--bad);font-weight:600}\n.tn-msg{margin:8px 0;font-weight:600}.tn-msg.ok{color:var(--ok)}.tn-msg.bad{color:var(--bad)}\n.tn .tn-btns button{margin-right:6px}\n<\/style>\n\n<div id=\"tn1\"><\/div>\n<script>\n(function(){\n  const ROOT = document.getElementById('tn1');\n  const EQS = [{\"name\": \"例 1（酸性）Cr₂O₇²⁻ + Cl⁻ → Cr³⁺ + Cl₂\", \"hint\": \"Cr：+6 → +3，每个 Cr 得 3 e⁻；Cl：−1 → 0，每个 Cl 失 1 e⁻。酸性：O 用 H⁺ 凑成 H₂O。\", \"sp\": [{\"f\": \"Cr<sub>2<\/sub>O<sub>7<\/sub><sup>2−<\/sup>\", \"side\": \"L\", \"el\": {\"Cr\": 2, \"O\": 7}, \"ch\": -2}, {\"f\": \"Cl<sup>−<\/sup>\", \"side\": \"L\", \"el\": {\"Cl\": 1}, \"ch\": -1}, {\"f\": \"H<sup>+<\/sup>\", \"side\": \"L\", \"el\": {\"H\": 1}, \"ch\": 1}, {\"f\": \"Cr<sup>3+<\/sup>\", \"side\": \"R\", \"el\": {\"Cr\": 1}, \"ch\": 3}, {\"f\": \"Cl<sub>2<\/sub>\", \"side\": \"R\", \"el\": {\"Cl\": 2}, \"ch\": 0}, {\"f\": \"H<sub>2<\/sub>O\", \"side\": \"R\", \"el\": {\"H\": 2, \"O\": 1}, \"ch\": 0}], \"ans\": [1, 6, 14, 2, 3, 7]}, {\"name\": \"例 2（酸性）Co + NO₃⁻ → Co²⁺ + NO₂\", \"hint\": \"Co：0 → +2，失 2 e⁻；N：+5 → +4，得 1 e⁻。左边净多 2 个 O → 4 个 H⁺ 配 2 个 H₂O。\", \"sp\": [{\"f\": \"Co\", \"side\": \"L\", \"el\": {\"Co\": 1}, \"ch\": 0}, {\"f\": \"NO<sub>3<\/sub><sup>−<\/sup>\", \"side\": \"L\", \"el\": {\"N\": 1, \"O\": 3}, \"ch\": -1}, {\"f\": \"H<sup>+<\/sup>\", \"side\": \"L\", \"el\": {\"H\": 1}, \"ch\": 1}, {\"f\": \"Co<sup>2+<\/sup>\", \"side\": \"R\", \"el\": {\"Co\": 1}, \"ch\": 2}, {\"f\": \"NO<sub>2<\/sub>\", \"side\": \"R\", \"el\": {\"N\": 1, \"O\": 2}, \"ch\": 0}, {\"f\": \"H<sub>2<\/sub>O\", \"side\": \"R\", \"el\": {\"H\": 2, \"O\": 1}, \"ch\": 0}], \"ans\": [1, 2, 4, 1, 2, 2]}];\n  let cur = 0, co = [];\n  const reset = () => { co = EQS[cur].sp.map(() => 1); };\n  const gcd = (a, b) => b ? gcd(b, a % b) : a;\n  function calc(){\n    const E = EQS[cur], L = {}, R = {}; let cl = 0, cr = 0;\n    E.sp.forEach((s, i) => {\n      const T = s.side === 'L' ? L : R;\n      for(const k in s.el) T[k] = (T[k] || 0) + s.el[k] * co[i];\n      if(s.side === 'L') cl += s.ch * co[i]; else cr += s.ch * co[i];\n    });\n    return {L, R, cl, cr};\n  }\n  function draw(){\n    const E = EQS[cur], c = calc();\n    const els = []; E.sp.forEach(s => { for(const k in s.el) if(!els.includes(k)) els.push(k); });\n    let ok = (c.cl === c.cr);\n    const rows = els.map(k => {\n      const a = c.L[k] || 0, b = c.R[k] || 0; if(a !== b) ok = false;\n      return '<tr><td>' + k + '<\/td><td>' + a + '<\/td><td>' + b + '<\/td><td class=\"' + (a === b ? 'ok' : 'bad') + '\">' + (a === b ? '✓' : '✗') + '<\/td><\/tr>';\n    });\n    rows.push('<tr><td>电荷<\/td><td>' + c.cl + '<\/td><td>' + c.cr + '<\/td><td class=\"' + (c.cl === c.cr ? 'ok' : 'bad') + '\">' + (c.cl === c.cr ? '✓' : '✗') + '<\/td><\/tr>');\n    const chip = (s, i) => '<span class=\"tn-sp\"><button type=\"button\" data-i=\"' + i + '\" data-d=\"-1\" aria-label=\"减少系数\">−<\/button><b>' + co[i] + '<\/b><button type=\"button\" data-i=\"' + i + '\" data-d=\"1\" aria-label=\"增加系数\">+<\/button>' + s.f + '<\/span>';\n    const side = sd => E.sp.map((s, i) => s.side === sd ? chip(s, i) : '').filter(Boolean).join('<span class=\"tn-op\">+<\/span>');\n    const g = co.reduce((a, b) => gcd(a, b));\n    let msg = '<div class=\"tn-msg bad\">还没平：看看哪一行是 ✗<\/div>';\n    if(ok) msg = g > 1 ? '<div class=\"tn-msg ok\">原子和电荷都守恒了，但系数还能约成最简整数比<\/div>' : '<div class=\"tn-msg ok\">✓ 配平了：原子与电荷都守恒<\/div>';\n    ROOT.innerHTML = '<div class=\"tn\">'\n      + '<div class=\"tn-top\"><label>选一道题：<select>' + EQS.map((e, i) => '<option value=\"' + i + '\"' + (i === cur ? ' selected' : '') + '>' + e.name + '<\/option>').join('') + '<\/select><\/label><\/div>'\n      + '<div class=\"tn-hint\">' + E.hint + '<\/div>'\n      + '<div class=\"tn-eq\">' + side('L') + '<span class=\"tn-op\">→<\/span>' + side('R') + '<\/div>'\n      + '<table class=\"tn-t\"><tr><th>元素<\/th><th>左边<\/th><th>右边<\/th><th><\/th><\/tr>' + rows.join('') + '<\/table>'\n      + msg\n      + '<div class=\"tn-btns\"><button type=\"button\" class=\"btn ghost\" data-act=\"ans\">显示答案<\/button><button type=\"button\" class=\"btn ghost\" data-act=\"rst\">重置为 1<\/button><\/div>'\n      + '<\/div>';\n  }\n  ROOT.addEventListener('click', e => {\n    const b = e.target.closest('button'); if(!b) return;\n    if(b.dataset.act === 'ans'){ co = EQS[cur].ans.slice(); }\n    else if(b.dataset.act === 'rst'){ reset(); }\n    else if(b.dataset.i !== undefined){ const i = +b.dataset.i; co[i] = Math.min(30, Math.max(1, co[i] + (+b.dataset.d))); }\n    else return;\n    draw();\n  });\n  ROOT.addEventListener('change', e => { if(e.target.tagName === 'SELECT'){ cur = +e.target.value; reset(); draw(); } });\n  reset(); draw();\n})();\n<\/script>\n",
+   "quiz": [
+    {
+     "type": "fill",
+     "q": "$\\mathrm{Cr_2O_7^{2-} + 6Cl^- + 14H^+ \\to 2Cr^{3+} + 3Cl_2 + 7H_2O}$ 每摩尔转移 ____ mol 电子。",
+     "answer": [
+      "6"
+     ],
+     "explain": "得 = 失 = 6 mol $e^-$，绝不能相加成 12。"
+    }
+   ]
+  },
+  {
+   "id": "basic",
+   "title": "3 · 碱性溶液配平（两边加 OH⁻ 约水）",
+   "body_md": "> **核心**：碱性禁出现 $\\text{H}^+$——先按酸性配平 → 加了几个 $\\text{H}^+$ 就在**两边同时**加几个 $\\text{OH}^-$ → 合并 $\\text{H}^++\\text{OH}^-\\to\\text{H}_2\\text{O}$ 并约水！\n\n- **例 3（CN −1→+1 失 2 $e^-$，Mn +7→+4 得 3 $e^-$；酸性左加 2 $\\text{H}^+$ → 两边加 2 $\\text{OH}^-$ 约 1 水）**：\n  $$\\mathrm{3CN^- + 2MnO_4^- + H_2O \\to 3CNO^- + 2MnO_2 + 2OH^-}$$\n- **例 4（N +3→−3 得 6 $e^-$，Al 0→+3 乘 2；右净多 6 O 但已带 11 H，仅需右加 1 $\\text{H}^+$、左 6 $\\text{H}_2\\text{O}$ → 两边加 1 $\\text{OH}^-$ 约 1 水）**：\n  $$\\mathrm{OH^- + 5H_2O + NO_2^- + 2Al \\to NH_3 + 2[Al(OH)_4]^-}$$\n\n👇 **调系数演练碱性配平**：",
+   "viz_html": "\n<style>\n.tn{font-size:15px}\n.tn-top{margin-bottom:8px}\n.tn-top select{font:14px var(--sans);padding:6px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);max-width:100%}\n.tn-hint{font-size:14px;color:var(--muted);margin:6px 0}\n.tn-eq{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0 14px}\n.tn-sp{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink)}\n.tn-sp b{min-width:1.3em;text-align:center;font-family:var(--mono)}\n.tn-sp button{width:22px;height:22px;border:1px solid var(--line-2);border-radius:6px;background:transparent;color:var(--ink-2);cursor:pointer;font:600 14px/1 var(--sans);padding:0}\n.tn-sp button:hover{background:var(--hover)}\n.tn-op{color:var(--muted);font-size:17px}\n.tn table.tn-t{border-collapse:collapse;font-size:14px;margin:0 0 8px;display:table;border:0;width:auto;overflow:visible}\n.tn table.tn-t th,.tn table.tn-t td{padding:4px 16px;border-bottom:1px solid var(--line);text-align:center;background:transparent}\n.tn td.ok{color:var(--ok);font-weight:600}.tn td.bad{color:var(--bad);font-weight:600}\n.tn-msg{margin:8px 0;font-weight:600}.tn-msg.ok{color:var(--ok)}.tn-msg.bad{color:var(--bad)}\n.tn .tn-btns button{margin-right:6px}\n<\/style>\n\n<div id=\"tn2\"><\/div>\n<script>\n(function(){\n  const ROOT = document.getElementById('tn2');\n  const EQS = [{\"name\": \"例 3（碱性）CN⁻ + MnO₄⁻ + H₂O → CNO⁻ + MnO₂ + OH⁻\", \"hint\": \"CN 整体：−1 → +1，失 2 e⁻；Mn：+7 → +4，得 3 e⁻。先按酸性配，再两边加 OH⁻、约水后得到这个结果。\", \"sp\": [{\"f\": \"CN<sup>−<\/sup>\", \"side\": \"L\", \"el\": {\"C\": 1, \"N\": 1}, \"ch\": -1}, {\"f\": \"MnO<sub>4<\/sub><sup>−<\/sup>\", \"side\": \"L\", \"el\": {\"Mn\": 1, \"O\": 4}, \"ch\": -1}, {\"f\": \"H<sub>2<\/sub>O\", \"side\": \"L\", \"el\": {\"H\": 2, \"O\": 1}, \"ch\": 0}, {\"f\": \"CNO<sup>−<\/sup>\", \"side\": \"R\", \"el\": {\"C\": 1, \"N\": 1, \"O\": 1}, \"ch\": -1}, {\"f\": \"MnO<sub>2<\/sub>\", \"side\": \"R\", \"el\": {\"Mn\": 1, \"O\": 2}, \"ch\": 0}, {\"f\": \"OH<sup>−<\/sup>\", \"side\": \"R\", \"el\": {\"O\": 1, \"H\": 1}, \"ch\": -1}], \"ans\": [3, 2, 1, 3, 2, 2]}, {\"name\": \"例 4（碱性）NO₂⁻ + Al + H₂O + OH⁻ → NH₃ + [Al(OH)₄]⁻\", \"hint\": \"N：+3 → −3，得 6 e⁻；Al：0 → +3，失 3 e⁻（Al 乘 2）。最后水是 5 个、OH⁻ 是 1 个。\", \"sp\": [{\"f\": \"NO<sub>2<\/sub><sup>−<\/sup>\", \"side\": \"L\", \"el\": {\"N\": 1, \"O\": 2}, \"ch\": -1}, {\"f\": \"Al\", \"side\": \"L\", \"el\": {\"Al\": 1}, \"ch\": 0}, {\"f\": \"H<sub>2<\/sub>O\", \"side\": \"L\", \"el\": {\"H\": 2, \"O\": 1}, \"ch\": 0}, {\"f\": \"OH<sup>−<\/sup>\", \"side\": \"L\", \"el\": {\"O\": 1, \"H\": 1}, \"ch\": -1}, {\"f\": \"NH<sub>3<\/sub>\", \"side\": \"R\", \"el\": {\"N\": 1, \"H\": 3}, \"ch\": 0}, {\"f\": \"[Al(OH)<sub>4<\/sub>]<sup>−<\/sup>\", \"side\": \"R\", \"el\": {\"Al\": 1, \"O\": 4, \"H\": 4}, \"ch\": -1}], \"ans\": [1, 2, 5, 1, 1, 2]}];\n  let cur = 0, co = [];\n  const reset = () => { co = EQS[cur].sp.map(() => 1); };\n  const gcd = (a, b) => b ? gcd(b, a % b) : a;\n  function calc(){\n    const E = EQS[cur], L = {}, R = {}; let cl = 0, cr = 0;\n    E.sp.forEach((s, i) => {\n      const T = s.side === 'L' ? L : R;\n      for(const k in s.el) T[k] = (T[k] || 0) + s.el[k] * co[i];\n      if(s.side === 'L') cl += s.ch * co[i]; else cr += s.ch * co[i];\n    });\n    return {L, R, cl, cr};\n  }\n  function draw(){\n    const E = EQS[cur], c = calc();\n    const els = []; E.sp.forEach(s => { for(const k in s.el) if(!els.includes(k)) els.push(k); });\n    let ok = (c.cl === c.cr);\n    const rows = els.map(k => {\n      const a = c.L[k] || 0, b = c.R[k] || 0; if(a !== b) ok = false;\n      return '<tr><td>' + k + '<\/td><td>' + a + '<\/td><td>' + b + '<\/td><td class=\"' + (a === b ? 'ok' : 'bad') + '\">' + (a === b ? '✓' : '✗') + '<\/td><\/tr>';\n    });\n    rows.push('<tr><td>电荷<\/td><td>' + c.cl + '<\/td><td>' + c.cr + '<\/td><td class=\"' + (c.cl === c.cr ? 'ok' : 'bad') + '\">' + (c.cl === c.cr ? '✓' : '✗') + '<\/td><\/tr>');\n    const chip = (s, i) => '<span class=\"tn-sp\"><button type=\"button\" data-i=\"' + i + '\" data-d=\"-1\" aria-label=\"减少系数\">−<\/button><b>' + co[i] + '<\/b><button type=\"button\" data-i=\"' + i + '\" data-d=\"1\" aria-label=\"增加系数\">+<\/button>' + s.f + '<\/span>';\n    const side = sd => E.sp.map((s, i) => s.side === sd ? chip(s, i) : '').filter(Boolean).join('<span class=\"tn-op\">+<\/span>');\n    const g = co.reduce((a, b) => gcd(a, b));\n    let msg = '<div class=\"tn-msg bad\">还没平：看看哪一行是 ✗<\/div>';\n    if(ok) msg = g > 1 ? '<div class=\"tn-msg ok\">原子和电荷都守恒了，但系数还能约成最简整数比<\/div>' : '<div class=\"tn-msg ok\">✓ 配平了：原子与电荷都守恒<\/div>';\n    ROOT.innerHTML = '<div class=\"tn\">'\n      + '<div class=\"tn-top\"><label>选一道题：<select>' + EQS.map((e, i) => '<option value=\"' + i + '\"' + (i === cur ? ' selected' : '') + '>' + e.name + '<\/option>').join('') + '<\/select><\/label><\/div>'\n      + '<div class=\"tn-hint\">' + E.hint + '<\/div>'\n      + '<div class=\"tn-eq\">' + side('L') + '<span class=\"tn-op\">→<\/span>' + side('R') + '<\/div>'\n      + '<table class=\"tn-t\"><tr><th>元素<\/th><th>左边<\/th><th>右边<\/th><th><\/th><\/tr>' + rows.join('') + '<\/table>'\n      + msg\n      + '<div class=\"tn-btns\"><button type=\"button\" class=\"btn ghost\" data-act=\"ans\">显示答案<\/button><button type=\"button\" class=\"btn ghost\" data-act=\"rst\">重置为 1<\/button><\/div>'\n      + '<\/div>';\n  }\n  ROOT.addEventListener('click', e => {\n    const b = e.target.closest('button'); if(!b) return;\n    if(b.dataset.act === 'ans'){ co = EQS[cur].ans.slice(); }\n    else if(b.dataset.act === 'rst'){ reset(); }\n    else if(b.dataset.i !== undefined){ const i = +b.dataset.i; co[i] = Math.min(30, Math.max(1, co[i] + (+b.dataset.d))); }\n    else return;\n    draw();\n  });\n  ROOT.addEventListener('change', e => { if(e.target.tagName === 'SELECT'){ cur = +e.target.value; reset(); draw(); } });\n  reset(); draw();\n})();\n<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "碱性配平按酸性步加了 2 个 $\\text{H}^+$ 后，下一步应？",
+     "options": [
+      "只在有 $\\text{H}^+$ 一边加 2 $\\text{OH}^-$",
+      "两边同时各加 2 $\\text{OH}^-$，合并成水并约水",
+      "直接把 $\\text{H}^+$ 改成 $\\text{OH}^-$",
+      "直接删掉 $\\text{H}^+$"
+     ],
+     "answer": 1,
+     "explain": "必须两边同时加等量 $\\text{OH}^-$ 保持守恒，再约去两边多余的水。"
+    }
+   ]
+  },
+  {
+   "id": "salt-bridge",
+   "title": "4 · 原电池结构、盐桥与电极变化",
+   "body_md": "> **核心**：**活泼金属做负极（Anode）**；电子走外电路导线（anode → cathode），离子走盐桥（阴 → anode，阳 → cathode）！\n\n- **金属活动性**：钾钙钠镁铝锌铁锡铅氢铜汞银铂金（拆两杯防短路；电流与电子方向相反）。\n\n| 极名（原电池） | 反应 | Zn–Cu 电池实例 | 电极质量与溶液变化 | 盐桥离子流向（$\\text{NaNO}_3$） |\n|---|---|---|---|---|\n| **Anode（负极 −）** | 氧化（失 $e^-$） | $\\mathrm{Zn \\to Zn^{2+}+2e^-}$ | Zn 棒**减重**；溶液无色 | 缺阴离子 → **$\\text{NO}_3^-$ 流来** |\n| **Cathode（正极 +）** | 还原（得 $e^-$） | $\\mathrm{Cu^{2+}+2e^- \\to Cu}$ | Cu 镀表面**增重**；蓝色变浅 | 缺阳离子 → **$\\text{Na}^+$ 流来**（每 1 $\\text{Cu}^{2+}$ 补 2 $\\text{Na}^+$） |\n\n- **高频细节**：Cu 电极棒只负责导电（不参与反应），惰性 Pt 棒用于全离子反应（如 $\\text{ClO}_3^-\\to\\text{Cl}^-$）时**质量不变**；微观图中阳离子半径小于原原子（有效核电荷更强）。\n\n👇 **拖动反应进度，观察电子/盐桥流向、电极质量与蓝色深浅**：",
+   "viz_html": "\n<style>\n.cv svg{width:100%;height:auto;display:block;max-width:640px;margin:0 auto}\n.cv .lbl{font:13px var(--sans);fill:var(--ink-2)}\n.cv .lbl-s{font:12px var(--sans);fill:var(--muted)}\n.cv .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}\n.cv .ctl input[type=range]{flex:1;min-width:180px}\n.cv table.cvt{border-collapse:collapse;font-size:14px;display:table;border:0;width:100%;overflow:visible;margin:4px 0 0}\n.cv table.cvt td{padding:5px 8px;border-bottom:1px solid var(--line);background:transparent}\n.cv table.cvt td:last-child{text-align:right;font-family:var(--mono);color:var(--ink)}\n<\/style>\n<div class=\"cv\">\n<svg viewBox=\"0 0 640 300\" role=\"img\" aria-label=\"Zn–Cu 原电池示意图\">\n  <path d=\"M150 62 V28 H490 V62\" fill=\"none\" stroke=\"var(--ink-2)\" stroke-width=\"2.5\"/>\n  <circle cx=\"320\" cy=\"28\" r=\"12\" fill=\"var(--surface)\" stroke=\"var(--ink-2)\" stroke-width=\"2\"/>\n  <text class=\"lbl-s\" x=\"320\" y=\"55\" text-anchor=\"middle\">灯泡<\/text>\n  <text class=\"lbl\" x=\"215\" y=\"20\" text-anchor=\"middle\">e⁻ →<\/text>\n  <text class=\"lbl\" x=\"425\" y=\"20\" text-anchor=\"middle\">e⁻ →<\/text>\n  <path d=\"M60 120 V270 H240 V120\" fill=\"none\" stroke=\"var(--ink-2)\" stroke-width=\"2.5\"/>\n  <rect x=\"62\" y=\"150\" width=\"176\" height=\"118\" fill=\"var(--hover)\"/>\n  <rect id=\"cv-zn\" x=\"135\" y=\"62\" width=\"26\" height=\"150\" fill=\"#9aa0a6\"/>\n  <path d=\"M400 120 V270 H580 V120\" fill=\"none\" stroke=\"var(--ink-2)\" stroke-width=\"2.5\"/>\n  <rect id=\"cv-sol\" x=\"402\" y=\"150\" width=\"176\" height=\"118\" fill=\"#2b65c4\" opacity=\"0.6\"/>\n  <rect id=\"cv-cu\" x=\"477\" y=\"62\" width=\"26\" height=\"150\" fill=\"#b87333\"/>\n  <rect id=\"cv-plate\" x=\"477\" y=\"150\" width=\"26\" height=\"62\" fill=\"#d98a4a\" opacity=\"0.9\"/>\n  <path d=\"M200 150 V104 H440 V150\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"14\" stroke-linejoin=\"round\"/>\n  <text class=\"lbl-s\" x=\"320\" y=\"100\" text-anchor=\"middle\">盐桥（NaNO₃）<\/text>\n  <text class=\"lbl\" x=\"395\" y=\"128\" text-anchor=\"middle\">Na⁺ →<\/text>\n  <text class=\"lbl\" x=\"245\" y=\"128\" text-anchor=\"middle\">← NO₃⁻<\/text>\n  <text class=\"lbl\" x=\"150\" y=\"290\" text-anchor=\"middle\">Zn 棒 · anode（−）· Zn²⁺ 无色<\/text>\n  <text class=\"lbl\" x=\"490\" y=\"290\" text-anchor=\"middle\">Cu 棒 · cathode（+）· Cu²⁺ 蓝色<\/text>\n<\/svg>\n<div class=\"ctl\"><label for=\"cv-s\">转移电子 n(e⁻) = <b id=\"cv-n\">1.0<\/b> mol<\/label><input id=\"cv-s\" type=\"range\" min=\"0\" max=\"4\" step=\"0.1\" value=\"1\"><\/div>\n<table class=\"cvt\">\n  <tr><td>Zn 棒质量变化（−65 g / mol 反应）<\/td><td id=\"cv-m1\"><\/td><\/tr>\n  <tr><td>Cu 棒质量变化（+64 g / mol 反应）<\/td><td id=\"cv-m2\"><\/td><\/tr>\n  <tr><td>Zn²⁺ 生成 / Cu²⁺ 消耗<\/td><td id=\"cv-r\"><\/td><\/tr>\n  <tr><td>盐桥：Na⁺ 进入正极杯 / NO₃⁻ 进入负极杯<\/td><td id=\"cv-i\"><\/td><\/tr>\n  <tr><td>正极杯里蓝色 Cu²⁺ 剩余（假设起始 2 mol）<\/td><td id=\"cv-c\"><\/td><\/tr>\n<\/table>\n<\/div>\n<script>\n(function(){\n  const s = document.getElementById('cv-s');\n  const g = id => document.getElementById(id);\n  function upd(){\n    const n = +s.value, xi = n / 2, left = Math.max(0, 1 - xi / 2);\n    g('cv-n').textContent = n.toFixed(1);\n    g('cv-m1').textContent = '−' + (65 * xi).toFixed(1) + ' g';\n    g('cv-m2').textContent = '+' + (64 * xi).toFixed(1) + ' g';\n    g('cv-r').textContent = xi.toFixed(2) + ' mol / ' + xi.toFixed(2) + ' mol';\n    g('cv-i').textContent = n.toFixed(1) + ' mol / ' + n.toFixed(1) + ' mol';\n    g('cv-c').textContent = (2 * left).toFixed(2) + ' mol（' + Math.round(left * 100) + '%）';\n    g('cv-sol').setAttribute('opacity', (0.06 + 0.54 * left).toFixed(2));\n    const w = 26 - xi * 5, x = 135 + (26 - w) / 2;\n    g('cv-zn').setAttribute('width', w.toFixed(1)); g('cv-zn').setAttribute('x', x.toFixed(1));\n    const d = xi * 6;\n    g('cv-plate').setAttribute('x', (477 - d).toFixed(1)); g('cv-plate').setAttribute('width', (26 + 2 * d).toFixed(1));\n  }\n  s.addEventListener('input', upd); upd();\n})();\n<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "Zn–Cu 原电池（盐桥 $\\text{NaNO}_3$）工作时，下列哪些正确？（多选）",
+     "options": [
+      "Zn 棒减重",
+      "Cu 棒增重",
+      "Zn 杯变蓝",
+      "Cu 杯蓝色变浅，$\\text{Na}^+$ 流向 cathode 杯"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "explain": "Zn 溶解减重（$\\text{Zn}^{2+}$ 无色）；$\\text{Cu}^{2+}$ 镀在 Cu 棒上增重、蓝色变浅，$\\text{Na}^+$ 补入 cathode 杯。"
+    },
+    {
+     "type": "choice",
+     "q": "$\\text{Zn} \\mid \\text{ClO}_3^-$（Pt 电极）原电池工作后，Pt 电极质量如何变化？",
+     "options": [
+      "增重",
+      "减重",
+      "不变",
+      "先增后减"
+     ],
+     "answer": 2,
+     "explain": "$\\text{ClO}_3^-\\to\\text{Cl}^-$ 为全离子反应无固体析出，Pt 只导电不参与反应。"
+    }
+   ]
+  },
+  {
+   "id": "emf",
+   "title": "5 · 电池电压 E°cell 计算",
+   "body_md": "> **核心**：统一查标准还原电势表（Appendix E）；负极逆转添负号；**电压是强度量，绝不乘系数（不遵循 Hess）**！\n\n$$E^\\circ_{\\text{cell}} = E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}} \\qquad\\text{（1 atm、25°C，对齐小数点后两位）}$$\n\n- **例 1（Zn–Cu）**：$0.34 - (-0.76) = \\mathbf{1.10\\text{ V}}$。\n- **例 2（$\\mathrm{Ni + 2Ag^+ \\to Ni^{2+} + 2Ag}$）**：$0.80 - (-0.28) = \\mathbf{1.08\\text{ V}}$（$\\text{Ag}^+$ 系数 2 **不乘**！）。\n- **官方符号**：$E^\\circ_{\\text{red}}(\\text{氧化态}\\mid\\text{还原态})$，如 $E^\\circ_{\\text{red}}(\\text{I}_2\\mid\\text{I}^-) - E^\\circ_{\\text{red}}(\\text{Al}^{3+}\\mid\\text{Al})$（查负极须先转成还原写法）。\n\n👇 **任选两半电池算 $E^\\circ_{\\text{cell}}$，验证倍乘系数 $k$ 电压不变**：",
+   "viz_html": "\n<style>\n.ec select,.ec input[type=number]{font:14px var(--sans);padding:6px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);max-width:100%}\n.ec .ec-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}\n.ec .ec-out{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--page);font-size:15px;line-height:1.75}\n.ec .ec-big{font:600 20px var(--serif);color:var(--ink)}\n.ec .pos{color:var(--ok);font-weight:600}.ec .neg{color:var(--bad);font-weight:600}\n<\/style>\n<div class=\"ec\" id=\"ec1\"><\/div>\n<script>\n(function(){\n  const H = [\n    {n:'F₂ | F⁻', E:2.87, e:2, red:'F₂ + 2e⁻ → 2F⁻', ox:'2F⁻ → F₂ + 2e⁻'},\n    {n:'Ag⁺ | Ag', E:0.80, e:1, red:'Ag⁺ + e⁻ → Ag', ox:'Ag → Ag⁺ + e⁻'},\n    {n:'Cu²⁺ | Cu', E:0.34, e:2, red:'Cu²⁺ + 2e⁻ → Cu', ox:'Cu → Cu²⁺ + 2e⁻'},\n    {n:'H⁺ | H₂（SHE，规定为 0）', E:0.00, e:2, red:'2H⁺ + 2e⁻ → H₂', ox:'H₂ → 2H⁺ + 2e⁻'},\n    {n:'Ni²⁺ | Ni', E:-0.28, e:2, red:'Ni²⁺ + 2e⁻ → Ni', ox:'Ni → Ni²⁺ + 2e⁻'},\n    {n:'Fe²⁺ | Fe（补充）', E:-0.44, e:2, red:'Fe²⁺ + 2e⁻ → Fe', ox:'Fe → Fe²⁺ + 2e⁻'},\n    {n:'Zn²⁺ | Zn', E:-0.76, e:2, red:'Zn²⁺ + 2e⁻ → Zn', ox:'Zn → Zn²⁺ + 2e⁻'}\n  ];\n  const root = document.getElementById('ec1');\n  let a = 2, b = 6, k = 1;\n  const f = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);\n  const gcd = (x, y) => y ? gcd(y, x % y) : x;\n  function draw(){\n    const opts = i => H.map((h, j) => '<option value=\"' + j + '\"' + (j === i ? ' selected' : '') + '>' + h.n + '<\/option>').join('');\n    let out;\n    if(a === b){ out = '请选两个不同的半电池。'; }\n    else {\n      const A = H[a], B = H[b], C = A.E > B.E ? A : B, An = A.E > B.E ? B : A;\n      const E = C.E - An.E, lcm = C.e * An.e / gcd(C.e, An.e), ne = lcm * k;\n      out = '<div><b>正极 cathode（E° 高的一方，发生还原）<\/b>：' + C.red + '　<span class=\"lbl-s\">E°red = ' + f(C.E) + ' V<\/span><\/div>'\n          + '<div><b>负极 anode（E° 低的一方，发生氧化）<\/b>：' + An.ox + '　<span class=\"lbl-s\">表里的数据是它的逆反应：E°red = ' + f(An.E) + ' V<\/span><\/div>'\n          + '<div>E°<sub>cell<\/sub> = E°<sub>cathode<\/sub> − E°<sub>anode<\/sub> = (' + f(C.E) + ') − (' + f(An.E) + ') = <span class=\"ec-big\">' + E.toFixed(2) + ' V<\/span>　<span class=\"pos\">（> 0，这个方向可以做原电池）<\/span><\/div>'\n          + '<div>把整个反应乘以 k = ' + k + '：转移电子 = ' + ne + ' mol，E°<sub>cell<\/sub> 仍是 <b>' + E.toFixed(2) + ' V<\/b>（不乘系数）。<\/div>';\n    }\n    root.innerHTML = '<div class=\"ec-row\"><label>半电池 1 <select data-w=\"a\">' + opts(a) + '<\/select><\/label><label>半电池 2 <select data-w=\"b\">' + opts(b) + '<\/select><\/label>'\n      + '<label>整个反应乘以 k = <input type=\"number\" min=\"1\" max=\"6\" value=\"' + k + '\" style=\"width:64px\"><\/label><\/div><div class=\"ec-out\">' + out + '<\/div>';\n  }\n  root.addEventListener('change', e => {\n    if(e.target.tagName === 'SELECT'){ if(e.target.dataset.w === 'a') a = +e.target.value; else b = +e.target.value; }\n    else if(e.target.type === 'number'){ k = Math.min(6, Math.max(1, Math.round(+e.target.value) || 1)); }\n    draw();\n  });\n  draw();\n})();\n<\/script>\n",
+   "quiz": [
+    {
+     "type": "fill",
+     "q": "$\\mathrm{Ni + 2Ag^+ \\to Ni^{2+} + 2Ag}$ 的 $E^\\circ_{\\text{cell}} =$ ____ V（$\\text{Ag}^+/\\text{Ag}=0.80$，$\\text{Ni}^{2+}/\\text{Ni}=-0.28$）。",
+     "answer": [
+      "1.08"
+     ],
+     "explain": "$0.80 - (-0.28) = 1.08\\text{ V}$，不乘系数 2。"
+    },
+    {
+     "type": "choice",
+     "q": "将 Zn–Cu 电池方程式系数全部乘以 2，$E^\\circ_{\\text{cell}}$ 变为？",
+     "options": [
+      "2.20 V",
+      "0.55 V",
+      "1.10 V（不变）",
+      "4.40 V"
+     ],
+     "answer": 2,
+     "explain": "电压是强度量，与物质的量无关。"
+    }
+   ]
+  },
+  {
+   "id": "table",
+   "title": "6 · 标准还原电势表与氧化/还原性强弱",
+   "body_md": "> **核心**：SHE 规定为 **$0\\text{ V}$**；表**左侧越高氧化性越强**，**右侧越低还原性越强**，“左上氧化右下”即 $E^\\circ_{\\text{cell}}>0$！\n\n- **SHE（标准氢电极）**：$\\mathrm{2H^+(1\\ M) + 2e^- \\to H_2(1\\ atm)},\\ E^\\circ = 0\\text{ V}$。$E^\\circ < 0$ 的金属比氢活泼（与 SHE 搭电池做 anode，如 Zn：$0 - x = 0.76 \\implies -0.76\\text{ V}$）。\n\n| 看哪侧 | 选值 | 结论 |\n|---|---|---|\n| **左侧（反应物）** | $E^\\circ$ **越高** | 越易得 $e^-$ → **最强氧化剂**（Top 1：$\\text{F}_2$，还有 $\\text{MnO}_4^-, \\text{Cl}_2, \\text{O}_2, \\text{NO}_3^-$） |\n| **右侧（生成物）** | $E^\\circ$ **越低** | 越易失 $e^-$ → **最强还原剂**（倒读金属即活动性顺序，最底为 $\\text{Li}$） |\n\n- **综合判断**：让 Fe 做 anode $\\implies$ 必须搭比 Fe 更不活泼的金属（如 Cu、Ni，不能搭 Zn）。\n\n👇 **点击表左任意氧化剂，高亮它能氧化的所有右侧物质**：",
+   "viz_html": "\n<style>\n.ld .ld-hd,.ld .ld-row{display:grid;grid-template-columns:64px 1.1fr 1.1fr 1.8fr;gap:6px 10px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}\n.ld .ld-hd{font-weight:600;color:var(--muted);font-size:13px}\n.ld .ld-row button{font:500 14px var(--sans);text-align:left;padding:4px 8px;border:1px solid var(--line-2);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}\n.ld .ld-row button:hover{background:var(--hover)}\n.ld .ld-row.sel{background:var(--clay-soft)}\n.ld .ld-row .e{font-family:var(--mono);color:var(--ink-2)}\n.ld .ok{color:var(--ok);font-weight:600}.ld .no{color:var(--faint)}\n.ld .arrow{font-size:12px;color:var(--muted);margin:8px 0 2px}\n.ld-wrap{overflow-x:auto}.ld-wrap .ld-in{min-width:520px}\n<\/style>\n<div class=\"ld\" id=\"ld1\"><\/div>\n<script>\n(function(){\n  const R = [[2.87,'F₂','F⁻'],[0.80,'Ag⁺','Ag'],[0.34,'Cu²⁺','Cu'],[0.00,'H⁺','H₂'],[-0.28,'Ni²⁺','Ni'],[-0.44,'Fe²⁺（补充）','Fe'],[-0.76,'Zn²⁺','Zn'],[-3.04,'Li⁺（补充）','Li']];\n  const root = document.getElementById('ld1');\n  let sel = -1;\n  const f = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);\n  function draw(){\n    let h = '<div class=\"arrow\">点任意一行左边的氧化剂，看它能氧化下面哪些行右边的物质（E°cell = 正极 − 负极 > 0 才能）。<\/div><div class=\"ld-wrap\"><div class=\"ld-in\"><div class=\"ld-hd\"><span>E°red (V)<\/span><span>氧化剂（看左边）↑ 越高越强<\/span><span>还原剂（看右边）↓ 越低越强<\/span><span>结果<\/span><\/div>';\n    R.forEach((r, j) => {\n      let st = '';\n      if(sel >= 0){\n        if(j === sel) st = '← 所选氧化剂';\n        else if(j > sel) st = '<span class=\"ok\">✓ 被氧化（E°cell = ' + (R[sel][0] - r[0]).toFixed(2) + ' V）<\/span>';\n        else st = '<span class=\"no\">✗ 不能（E°cell < 0）<\/span>';\n      }\n      h += '<div class=\"ld-row' + (j === sel ? ' sel' : '') + '\"><span class=\"e\">' + f(r[0]) + '<\/span><button type=\"button\" data-j=\"' + j + '\">' + r[1] + '<\/button><span>' + r[2] + '<\/span><span>' + st + '<\/span><\/div>';\n    });\n    root.innerHTML = h + '<\/div><\/div>';\n  }\n  root.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const j = +b.dataset.j; sel = (sel === j ? -1 : j); draw(); });\n  draw();\n})();\n<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "在标准还原电势表中，最强的**还原剂**位于？",
+     "options": [
+      "左侧最高",
+      "左侧最低",
+      "右侧最高",
+      "右侧最低"
+     ],
+     "answer": 3,
+     "explain": "还原剂失电子看右侧生成物，$E^\\circ_{\\text{red}}$ 越低逆反应越易发生。"
+    },
+    {
+     "type": "choice",
+     "q": "Fe 分别与 Cu、Ni、Zn 搭原电池，哪些情况 Fe 做 **anode**？（多选）",
+     "options": [
+      "Fe–Cu",
+      "Fe–Ni",
+      "Fe–Zn"
+     ],
+     "answer": [
+      0,
+      1
+     ],
+     "explain": "Fe 要做更活泼的一方：Cu、Ni 比 Fe 不活泼，故 Fe 做 anode。"
+    }
+   ]
+  },
+  {
+   "id": "electrolysis-cell",
+   "title": "7 · 电解池与熔融盐电解",
+   "body_md": "> **核心**：别死背正负阴阳！永远只认：**得电子（还原）= Cathode，失电子（氧化）= Anode**；熔融盐不含水全标 **`(l)`**！\n\n| 维度 | 原电池（Voltaic） | 电解池（Electrolytic） |\n|---|---|---|\n| **装置与能量** | 双烧杯 + 盐桥（化 $\\to$ 电，自发） | **单槽 + 外接电源**（电 $\\to$ 化，非自发） |\n| **Cathode（得 $e^-$）** | 正极 (+) | 连外接电源**负极 (−)**，称阴极 |\n| **Anode（失 $e^-$）** | 负极 (−) | 连外接电源**正极 (+)**，称阳极 |\n\n- **熔融盐实例（$\\text{MgCl}_2(l)$，严禁写 `(aq)`！）**：\n  - **Cathode（连电源负极）**：$\\text{Mg}^{2+}(l) + 2e^- \\to \\text{Mg}(l)$\n  - **Anode（连电源正极）**：$2\\text{Cl}^-(l) \\to \\text{Cl}_2(g)\\text{（黄绿色气泡）} + 2e^-$\n- **（拓展）水溶液竞争**：阴极比还原电势（$\\text{H}^+\\ 0.00 > \\text{H}_2\\text{O}\\ -0.83$，产 $\\text{H}_2$）；阳极比氧化电势（$\\text{OH}^-\\ -0.40 > \\text{H}_2\\text{O}\\ -1.23$，产 $\\text{O}_2$）。\n\n👇 **切换熔融盐或反转电源正负极，观察两极与离子翻转**：",
+   "viz_html": "\n<div id=\"elec-box\" style=\"font-family:var(--sans)\">\n  <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px\">\n    <div style=\"font-weight:600;font-size:14px;color:var(--ink)\">交互装置：熔融盐电解池（单槽 + 外接电源）<\/div>\n    <div style=\"display:flex;gap:6px;flex-wrap:wrap\">\n      <button type=\"button\" class=\"btn ghost\" data-salt=\"nacl\" style=\"height:28px;padding:0 10px;font-size:12px\">熔融 NaCl<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-salt=\"mgcl2\" style=\"height:28px;padding:0 10px;font-size:12px\">熔融 MgCl₂ (书上练习)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-salt=\"alcl3\" style=\"height:28px;padding:0 10px;font-size:12px\">熔融 AlCl₃ (例 20.14)<\/button>\n      <button type=\"button\" class=\"btn\" id=\"elec-flip\" style=\"height:28px;padding:0 10px;font-size:12px\">⇄ 反转外接电源正负极<\/button>\n    <\/div>\n  <\/div>\n  <svg id=\"elec-svg\" viewBox=\"0 0 640 285\" style=\"width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page)\"><\/svg>\n  <div id=\"elec-eqs\" style=\"margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:13.5px;color:var(--ink-2);line-height:1.65\"><\/div>\n<\/div>\n<script>(function(){\n  var SALTS = {\n    nacl: {\n      name: 'Molten NaCl (l)', cat: 'Na⁺', an: 'Cl⁻',\n      cathodeMat: 'Inert / Carbon', anodeMat: 'Inert / Carbon',\n      cathodeProd: '液态 Na(l) 附着在电极表面', anodeProd: '黄绿色 Cl₂(g) 气泡',\n      redEq: 'Na⁺(l) + e⁻ → Na(l)', oxEq: '2Cl⁻(l) → Cl₂(g) + 2e⁻',\n      allEq: '2NaCl(l) → 2Na(l) + Cl₂(g)'\n    },\n    mgcl2: {\n      name: 'Molten MgCl₂ (l)', cat: 'Mg²⁺', an: 'Cl⁻',\n      cathodeMat: 'Steel electrode (钢铁)', anodeMat: 'Carbon electrode (碳)',\n      cathodeProd: '液态 Mg(l) 收集', anodeProd: '黄绿色 Cl₂(g) 排出',\n      redEq: 'Mg²⁺(l) + 2e⁻ → Mg(l)', oxEq: '2Cl⁻(l) → Cl₂(g) + 2e⁻',\n      allEq: 'MgCl₂(l) → Mg(l) + Cl₂(g)'\n    },\n    alcl3: {\n      name: 'Molten AlCl₃ (l)', cat: 'Al³⁺', an: 'Cl⁻',\n      cathodeMat: 'Inert / Carbon', anodeMat: 'Inert / Carbon',\n      cathodeProd: '液态 Al(l) 析出 (3e⁻ : 1 Al)', anodeProd: '黄绿色 Cl₂(g) 气泡',\n      redEq: 'Al³⁺(l) + 3e⁻ → Al(l)', oxEq: '2Cl⁻(l) → Cl₂(g) + 2e⁻',\n      allEq: '2AlCl₃(l) → 2Al(l) + 3Cl₂(g)'\n    }\n  };\n  var cur = 'mgcl2', leftIsNeg = true;\n  var svg = document.getElementById('elec-svg'), eqs = document.getElementById('elec-eqs');\n  function render(){\n    var s = SALTS[cur];\n    var leftRole = leftIsNeg ? 'CATHODE' : 'ANODE';\n    var rightRole = leftIsNeg ? 'ANODE' : 'CATHODE';\n    var leftZh = leftIsNeg ? '阴极（还原 · 得 e⁻）' : '阳极（氧化 · 失 e⁻）';\n    var rightZh = leftIsNeg ? '阳极（氧化 · 失 e⁻）' : '阴极（还原 · 得 e⁻）';\n    var leftMat = leftIsNeg ? s.cathodeMat : s.anodeMat;\n    var rightMat = leftIsNeg ? s.anodeMat : s.cathodeMat;\n    var leftCol = leftIsNeg ? 'var(--link)' : 'var(--clay)';\n    var rightCol = leftIsNeg ? 'var(--clay)' : 'var(--link)';\n    var catX = leftIsNeg ? 175 : 465;\n    var anX = leftIsNeg ? 465 : 175;\n\n    var h = '';\n    // Wire & battery\n    h += '<path d=\"M175,112 L175,44 L278,44 M362,44 L465,44 L465,112\" fill=\"none\" stroke=\"var(--ink-2)\" stroke-width=\"2.2\"/>';\n    h += '<rect x=\"278\" y=\"24\" width=\"84\" height=\"40\" rx=\"8\" fill=\"var(--surface)\" stroke=\"var(--ink-2)\" stroke-width=\"1.6\"/>';\n    h += '<text x=\"320\" y=\"42\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"var(--ink)\">外接电源<\/text>';\n    h += '<text x=\"320\" y=\"56\" text-anchor=\"middle\" font-size=\"10\" fill=\"var(--muted)\">Voltage Source<\/text>';\n    // Battery polarity symbols\n    h += '<circle cx=\"266\" cy=\"44\" r=\"10\" fill=\"' + (leftIsNeg ? 'var(--link)' : 'var(--clay)') + '\"/>';\n    h += '<text x=\"266\" y=\"48\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fff\">' + (leftIsNeg ? '−' : '+') + '<\/text>';\n    h += '<circle cx=\"374\" cy=\"44\" r=\"10\" fill=\"' + (leftIsNeg ? 'var(--clay)' : 'var(--link)') + '\"/>';\n    h += '<text x=\"374\" y=\"48\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fff\">' + (leftIsNeg ? '+' : '−') + '<\/text>';\n\n    // Electron flow arrows (always from - terminal into cathode, out of anode to + terminal)\n    if(leftIsNeg){\n      h += '<text x=\"218\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--link)\">← e⁻ 流入阴极<\/text>';\n      h += '<text x=\"422\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--clay)\">← e⁻ 流出阳极<\/text>';\n      h += '<text x=\"320\" y=\"80\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">电流 I 方向与电子相反（+ → 阳极 → 槽内 → 阴极 → −）<\/text>';\n    } else {\n      h += '<text x=\"218\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--clay)\">e⁻ 流出阳极 →<\/text>';\n      h += '<text x=\"422\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--link)\">e⁻ 流入阴极 →<\/text>';\n      h += '<text x=\"320\" y=\"80\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">电流 I 方向与电子相反（+ → 阳极 → 槽内 → 阴极 → −）<\/text>';\n    }\n\n    // Single electrolytic tank\n    h += '<rect x=\"85\" y=\"102\" width=\"470\" height=\"162\" rx=\"12\" fill=\"var(--note-soft)\" stroke=\"var(--ink-2)\" stroke-width=\"2\"/>';\n    h += '<rect x=\"87\" y=\"132\" width=\"466\" height=\"130\" rx=\"10\" fill=\"var(--warn-soft)\" opacity=\"0.55\"/>';\n    h += '<text x=\"320\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--muted)\">单槽熔融电解质（无水，纯净物）：' + s.name + '<\/text>';\n\n    // Electrodes\n    h += '<rect x=\"159\" y=\"112\" width=\"32\" height=\"106\" rx=\"4\" fill=\"' + leftCol + '\" opacity=\"0.88\"/>';\n    h += '<rect x=\"449\" y=\"112\" width=\"32\" height=\"106\" rx=\"4\" fill=\"' + rightCol + '\" opacity=\"0.88\"/>';\n\n    // Labels for electrodes\n    h += '<text x=\"175\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"' + leftCol + '\">' + leftRole + '<\/text>';\n    h += '<text x=\"465\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"' + rightCol + '\">' + rightRole + '<\/text>';\n    h += '<text x=\"175\" y=\"232\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"' + leftCol + '\">' + leftZh + '<\/text>';\n    h += '<text x=\"465\" y=\"232\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"' + rightCol + '\">' + rightZh + '<\/text>';\n    h += '<text x=\"175\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">' + leftMat + '<\/text>';\n    h += '<text x=\"465\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">' + rightMat + '<\/text>';\n\n    // Bubbles on Anode (Cl2 yellow-green bubbles)\n    [[anX-24,148,5],[anX+24,162,6],[anX-20,178,4.5],[anX+22,138,5.5],[anX,124,5]].forEach(function(b){\n      h += '<circle cx=\"'+b[0]+'\" cy=\"'+b[1]+'\" r=\"'+b[2]+'\" fill=\"#84b838\" opacity=\"0.85\" stroke=\"#4d6e1d\" stroke-width=\"1\"/>';\n    });\n    h += '<text x=\"'+anX+'\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#4d6e1d\">Cl₂(g) ↑<\/text>';\n\n    // Molten metal coat on Cathode\n    h += '<rect x=\"'+(catX-21)+'\" y=\"152\" width=\"42\" height=\"60\" rx=\"6\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"2.5\" stroke-dasharray=\"4 2\"/>';\n\n    // Ion migration arrows in center\n    var catDir = leftIsNeg ? '← ' : ' →';\n    var anDir = leftIsNeg ? ' →' : '← ';\n    h += '<rect x=\"246\" y=\"148\" width=\"148\" height=\"26\" rx=\"13\" fill=\"var(--surface)\" stroke=\"var(--link)\" stroke-width=\"1.3\"/>';\n    h += '<text x=\"320\" y=\"165\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--link)\">' + (leftIsNeg ? '← 阳离子 ' + s.cat + ' 移向阴极' : '阳离子 ' + s.cat + ' 移向阴极 →') + '<\/text>';\n    h += '<rect x=\"246\" y=\"186\" width=\"148\" height=\"26\" rx=\"13\" fill=\"var(--surface)\" stroke=\"var(--clay)\" stroke-width=\"1.3\"/>';\n    h += '<text x=\"320\" y=\"203\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--clay)\">' + (leftIsNeg ? '阴离子 ' + s.an + ' 移向阳极 →' : '← 阴离子 ' + s.an + ' 移向阳极') + '<\/text>';\n\n    svg.innerHTML = h;\n    eqs.innerHTML =\n      '<div><strong style=\"color:var(--link)\">Cathode（阴极 · 还原极 · 得电子）：<\/strong><code>' + s.redEq + '<\/code> &nbsp;｜&nbsp; 现象：' + s.cathodeProd + '<\/div>' +\n      '<div><strong style=\"color:var(--clay)\">Anode（阳极 · 氧化极 · 失电子）：<\/strong><code>' + s.oxEq + '<\/code> &nbsp;｜&nbsp; 现象：' + s.anodeProd + '<\/div>' +\n      '<div style=\"margin-top:4px;border-top:1px dashed var(--line-2);padding-top:4px\"><strong>Overall Cell Reaction：<\/strong><code>' + s.allEq + '<\/code><\/div>';\n\n    document.querySelectorAll('#elec-box button[data-salt]').forEach(function(b){\n      var active = b.getAttribute('data-salt') === cur;\n      b.style.borderColor = active ? 'var(--clay)' : 'var(--line-2)';\n      b.style.color = active ? 'var(--clay)' : 'var(--ink-2)';\n    });\n  }\n  document.querySelectorAll('#elec-box button[data-salt]').forEach(function(b){\n    b.addEventListener('click', function(){ cur = b.getAttribute('data-salt'); render(); });\n  });\n  document.getElementById('elec-flip').addEventListener('click', function(){ leftIsNeg = !leftIsNeg; render(); });\n  render();\n})();<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "电解池外接电源**左正 (+)、右负 (−)**，电解熔融 $\\text{MgCl}_2$，正确写法是？",
+     "options": [
+      "左端为 cathode，生成 $\\text{Mg}(l)$",
+      "右端为 cathode，$\\text{Mg}^{2+}(l)+2e^-\\to\\text{Mg}(l)$",
+      "右端为 cathode，$\\text{Mg}^{2+}(aq)+2e^-\\to\\text{Mg}(s)$",
+      "左端为 anode，生成 $\\text{Mg}(l)$"
+     ],
+     "answer": 1,
+     "explain": "电源负极输电子 → 右端强制得电子为 cathode；熔融态不含水必标 `(l)`。"
+    }
+   ]
+  },
+  {
+   "id": "faraday-calc",
+   "title": "8 · 法拉第电解定量计算",
+   "body_md": "> **核心**：产量完全由**转移的电子摩尔数 $n(e^-)$** 决定；时间 $t$ 必须先换算成**秒 (s)**！\n\n$$I,\\ t(\\text{s}) \\xrightarrow{Q = It} Q(\\text{C}) \\xrightarrow{\\div F} n(e^-) \\xrightarrow{\\text{半反应电子比}} n(\\text{物质}) \\xrightarrow{\\times M} m(\\text{g})$$\n（$F = 96485\\text{ C/mol } e^-$，以当年参数表为准）\n\n- **例 20.14（$10.0\\text{ A},\\ 1\\text{ h}=3600\\text{ s}$ 电解熔融 $\\text{AlCl}_3$）**：$Q = 36000\\text{ C} \\to n(e^-) = 0.3731 \\xrightarrow{\\div 3} n(\\text{Al}) = 0.1244 \\to \\mathbf{3.36\\text{ g}}$。\n- **Practice 1（$1.5\\text{ A}$ 从 $\\text{Cr}^{3+}(aq)$ 电镀 $1.0\\text{ g Cr}(s)$）**：$t = \\dfrac{(1.0/52.0)\\times 3\\times 96485}{1.5} \\approx \\mathbf{3711\\text{ s}}$。\n\n👇 **法拉第交互计算器（正向算质量 / 反向算时间，对比 $F=96485$ vs $96500$）**：",
+   "viz_html": "\n<div id=\"far-box\" style=\"font-family:var(--sans)\">\n  <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px\">\n    <div style=\"font-weight:600;font-size:14px;color:var(--ink)\">交互计算器：法拉第电解定量换算链（Q = I·t → n(e⁻) → 产物质量）<\/div>\n    <div style=\"display:flex;gap:6px;flex-wrap:wrap\">\n      <button type=\"button\" class=\"btn ghost\" data-pre=\"al\" style=\"height:28px;padding:0 10px;font-size:12px\">例 20.14：AlCl₃ (10A, 1h)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-pre=\"cr\" style=\"height:28px;padding:0 10px;font-size:12px\">Practice 1：Cr³⁺ (1.5A, 61.9m)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-pre=\"zn\" style=\"height:28px;padding:0 10px;font-size:12px\">Zn–Cu 电池续航 (65g Zn)<\/button>\n    <\/div>\n  <\/div>\n  <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;font-size:13px;color:var(--ink-2)\">\n    <label style=\"display:flex;flex-direction:column;gap:4px\">\n      电极半反应物种\n      <select id=\"far-sp\" style=\"font:13px var(--sans);padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink)\">\n        <option value=\"al\">Al³⁺ + 3e⁻ → Al (M = 26.98, z = 3)<\/option>\n        <option value=\"cr\">Cr³⁺ + 3e⁻ → Cr (M = 52.00, z = 3)<\/option>\n        <option value=\"na\">Na⁺ + e⁻ → Na (M = 22.99, z = 1)<\/option>\n        <option value=\"mg\">Mg²⁺ + 2e⁻ → Mg (M = 24.31, z = 2)<\/option>\n        <option value=\"zn\">Zn → Zn²⁺ + 2e⁻ (M = 65.38, z = 2)<\/option>\n      <\/select>\n    <\/label>\n    <label style=\"display:flex;flex-direction:column;gap:4px\">\n      电流 I：<strong id=\"far-iv\" style=\"color:var(--clay)\">10.0 A<\/strong>\n      <input id=\"far-i\" type=\"range\" min=\"0.5\" max=\"20\" step=\"0.5\" value=\"10\">\n    <\/label>\n    <label style=\"display:flex;flex-direction:column;gap:4px\">\n      通电时间 t：<strong id=\"far-tv\" style=\"color:var(--link)\">60.0 min (3600 s)<\/strong>\n      <input id=\"far-t\" type=\"range\" min=\"5\" max=\"300\" step=\"1\" value=\"60\">\n    <\/label>\n    <label style=\"display:flex;flex-direction:column;gap:4px\">\n      法拉第常数 F\n      <select id=\"far-f\" style=\"font:13px var(--sans);padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink)\">\n        <option value=\"96485\">96485 C/mol (AP 标准)<\/option>\n        <option value=\"96500\">96500 C/mol (简化值)<\/option>\n      <\/select>\n    <\/label>\n  <\/div>\n  <div id=\"far-chain\" style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px\"><\/div>\n  <div id=\"far-note\" style=\"font-size:13px;color:var(--muted)\"><\/div>\n<\/div>\n<script>(function(){\n  var SP = {\n    al: {sym:'Al', M:26.98, z:3},\n    cr: {sym:'Cr', M:52.00, z:3},\n    na: {sym:'Na', M:22.99, z:1},\n    mg: {sym:'Mg', M:24.31, z:2},\n    zn: {sym:'Zn', M:65.38, z:2}\n  };\n  var spEl = document.getElementById('far-sp'), iEl = document.getElementById('far-i'), tEl = document.getElementById('far-t'), fEl = document.getElementById('far-f');\n  var iv = document.getElementById('far-iv'), tv = document.getElementById('far-tv'), chain = document.getElementById('far-chain'), note = document.getElementById('far-note');\n  function card(step, label, val, sub, col){\n    return '<div style=\"padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--page)\">'\n      + '<div style=\"font-size:11px;font-weight:600;color:var(--muted)\">' + step + '<\/div>'\n      + '<div style=\"font-size:12px;color:var(--ink-2);margin:2px 0\">' + label + '<\/div>'\n      + '<div style=\"font-size:16px;font-weight:700;font-family:var(--mono);color:' + col + '\">' + val + '<\/div>'\n      + '<div style=\"font-size:11px;color:var(--muted);margin-top:2px\">' + sub + '<\/div><\/div>';\n  }\n  function render(){\n    var s = SP[spEl.value], I = +iEl.value, tMin = +tEl.value, tSec = tMin * 60, F = +fEl.value;\n    iv.textContent = I.toFixed(1) + ' A';\n    tv.textContent = tMin.toFixed(1) + ' min (' + Math.round(tSec) + ' s)';\n    var Q = I * tSec;\n    var ne = Q / F;\n    var nM = ne / s.z;\n    var mass = nM * s.M;\n    chain.innerHTML =\n      card('① 电量 Q = I·t', '总电荷量', Q.toFixed(0) + ' C', I.toFixed(1) + ' A × ' + Math.round(tSec) + ' s', 'var(--ink)') +\n      card('② 电子 n(e⁻) = Q/F', '转移电子摩尔数', ne.toFixed(4) + ' mol', '÷ ' + F + ' C/mol', 'var(--link)') +\n      card('③ 摩尔比 ÷' + s.z, 'n(' + s.sym + ')', nM.toFixed(4) + ' mol', s.z + ' mol e⁻ : 1 mol ' + s.sym, 'var(--clay)') +\n      card('④ 乘摩尔质量', '产量 / 消耗质量', mass.toFixed(2) + ' g', '× ' + s.M + ' g/mol', 'var(--ok)');\n    note.innerHTML = '合并递等式：<code>m(' + s.sym + ') = (' + I.toFixed(1) + ' × ' + Math.round(tSec) + ') / (' + F + ' × ' + s.z + ') × ' + s.M + ' = ' + mass.toFixed(2) + ' g<\/code>';\n  }\n  document.querySelectorAll('#far-box button[data-pre]').forEach(function(b){\n    b.addEventListener('click', function(){\n      var p = b.getAttribute('data-pre');\n      if(p === 'al'){ spEl.value='al'; iEl.value=10; tEl.value=60; fEl.value='96485'; }\n      else if(p === 'cr'){ spEl.value='cr'; iEl.value=1.5; tEl.value=62; fEl.value='96485'; }\n      else { spEl.value='zn'; iEl.value=16; tEl.value=200; fEl.value='96485'; }\n      render();\n    });\n  });\n  [spEl, iEl, tEl, fEl].forEach(function(el){ el.addEventListener('input', render); el.addEventListener('change', render); });\n  render();\n})();<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "相同电量 $Q$ 串联通过熔融 $\\text{NaCl}$、$\\text{MgCl}_2$、$\\text{AlCl}_3$，析出金属摩尔比 $n(\\text{Na}):n(\\text{Mg}):n(\\text{Al})$ 为？",
+     "options": [
+      "1:2:3",
+      "3:2:1",
+      "6:3:2",
+      "1:1:1"
+     ],
+     "answer": 2,
+     "explain": "转移 $n(e^-)$ 相同，分别需 $1, 2, 3$ 个电子，故比为 $1 : 1/2 : 1/3 = 6:3:2$。"
+    }
+   ]
+  }
+ ],
+ "pitfalls": [
+  "转移电子数“得 = 失”勿相加；氧化还原须过原子 + 电子两关；碱性须**两边同时**加 $\\text{OH}^-$ 再约水",
+  "电子不进溶液（走导线），离子走盐桥（阴 → anode，阳 → cathode）；Cu 棒镀表面不沉淀，Pt 棒质量不变",
+  "电压 $E^\\circ_{\\text{cell}}$ 为强度量**不乘系数**；电势表氧化剂看左（越高越强）、还原剂看右（越低越强）",
+  "原电池 vs 电解池正负极名相反，永远用“得电子 = cathode、失电子 = anode”定极",
+  "熔融盐标 `(l)` 禁标 `(aq)`；法拉第计算 $t$ 必先换算为**秒 (s)**"
+ ],
+ "homework": [
+  "重做酸/碱配平、原电池电压、熔融 $\\text{MgCl}_2$、例 20.14（$\\text{AlCl}_3$）与电镀 Cr 练习",
+  "刷套题 1（Thermodynamics：Ch05/19/20）；下阶段学 $\\Delta G$、$E^\\circ_{\\text{cell}}$ 与 $K$ 的联系"
+ ]
+}
+</script>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="目录">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+  </button>
+  <a class="brand" href="../index.html" title="返回全部课程目录"><span class="dot"></span><span id="brand-name"></span><span class="sep">/</span><span class="subj" id="brand-subj"></span></a>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="reset-btn" type="button">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg><span class="txt" id="reset-txt"></span>
+  </button>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="切换深浅色">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main><article class="article" id="article"></article></main>
+</div>
+
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('lesson-data').textContent);
+  const zh = D.lang !== 'en';
+  const T = zh ? {brand:'课堂笔记', kp:'本节考点', pit:'易错点与存疑', hw:'作业 · 通知 · 下节预告', quiz:'自测', chk:'自查清单', check:'提交', show:'看答案', right:'✓ 回答正确', wrong:'✗ 再想想', ans:'答案：', score:(a,b)=>`自测 ${a}/${b} 答对`, chkScore:(a,b)=>`清单 ${a}/${b} 完成`, doubt:'存疑', teacher:'老师强调', placeholder:'输入答案', reset:'重置进度', toc:'本页内容', g1:'本节内容', g2:'复习'}
+               : {brand:'Class notes', kp:'Key points', pit:'Pitfalls & open questions', hw:'Homework · Notices · Next class', quiz:'Self-check', chk:'Checklist', check:'Check', show:'Show answer', right:'✓ Correct', wrong:'✗ Not quite', ans:'Answer: ', score:(a,b)=>`Self-check ${a}/${b} correct`, chkScore:(a,b)=>`Checklist ${a}/${b} done`, doubt:'unclear', teacher:'teacher', placeholder:'your answer', reset:'Reset progress', toc:'On this page', g1:'This lesson', g2:'Review'};
+  const KEY = 'class-sum:' + (D.subject||'') + ':' + (D.date||'') + ':' + (D.title||'');
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  try{ const th = localStorage.getItem('class-sum:theme'); if(th) document.documentElement.dataset.theme = th; }catch(e){}
+
+  const ICON = {
+    tip:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>',
+    warn:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3l7.5 13h-15z"/><path d="M10 8.5v3.5M10 14.3v.2"/></svg>',
+    note:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.2"/></svg>',
+    check:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg>'
+  };
+
+  function md(src){
+    src = String(src||'');
+    const math = [];
+    src = src.replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\$\n]+?\$/g, m => { math.push(m); return '\u0000M' + (math.length-1) + '\u0000'; });
+    let html = window.marked ? marked.parse(src) : src.replace(/</g,'&lt;').replace(/\n/g,'<br>');
+    html = html.replace(/\u0000M(\d+)\u0000/g, (_,i) => math[+i].replace(/&/g,'&amp;').replace(/</g,'&lt;'));
+    return html.replace(/\[老师\]|\[Teacher\]/g, '<span class="tag">' + T.teacher + '</span>');
+  }
+  function mdInline(src){ const h = md(src).trim(); return h.startsWith('<p>') && h.endsWith('</p>') && h.indexOf('<p>',1)<0 ? h.slice(3,-4) : h; }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; };
+  const plain = s => { const d = el('div', null, mdInline(s)); return d.textContent; };
+  function callout(kind, title, innerHtml){ return el('div', 'callout ' + kind, ICON[kind] + '<div class="bd">' + (title ? '<div class="hd">' + title + '</div>' : '') + innerHtml + '</div>'); }
+
+  function buildQuiz(sec, si){
+    const wrap = el('div','quiz');
+    wrap.appendChild(el('div','quiz-hd', ICON.check + T.quiz));
+    sec.quiz.forEach((q, qi) => {
+      const qid = si + '.' + qi, box = el('div','q'); box.dataset.qid = qid;
+      box.appendChild(el('div','stem', md(q.q)));
+      const ans = Array.isArray(q.answer) ? q.answer : [q.answer];
+      let getVal;
+      if(q.type === 'choice'){
+        const multi = Array.isArray(q.answer) && q.answer.length > 1;
+        q.options.forEach((o, oi) => {
+          const lab = el('label'); const inp = document.createElement('input');
+          inp.type = multi ? 'checkbox' : 'radio'; inp.name = 'q'+qid; inp.value = oi;
+          lab.appendChild(inp); lab.appendChild(el('span', null, '<strong>' + String.fromCharCode(65+oi) + '.</strong> ' + mdInline(o))); box.appendChild(lab);
+        });
+        getVal = () => [...box.querySelectorAll('input:checked')].map(i => +i.value);
+        box._check = v => v.length === ans.length && ans.every(a => v.includes(+a));
+        box._fill = v => box.querySelectorAll('input').forEach(i => i.checked = v.includes(+i.value));
+      } else {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = T.placeholder; box.appendChild(inp);
+        const norm = s => String(s).toLowerCase().replace(/[\s，,。.;；]/g,'');
+        getVal = () => inp.value;
+        box._check = v => ans.some(a => norm(a) === norm(v));
+        box._fill = v => inp.value = v;
+        inp.addEventListener('keydown', e => { if(e.key === 'Enter') check(); });
+      }
+      const row = el('div','row');
+      const b1 = el('button', 'btn', T.check); b1.type = 'button';
+      const b2 = el('button', 'btn ghost', T.show); b2.type = 'button';
+      row.append(b1, b2); box.appendChild(row);
+      const verdict = el('div','verdict'); box.appendChild(verdict);
+      const ansText = q.type === 'choice' ? ans.map(a => String.fromCharCode(65 + +a)).join(', ') : ans[0];
+      box.appendChild(el('div','explain', '<p><strong>' + T.ans + '</strong>' + mdInline(String(ansText)) + '</p>' + (q.explain ? md(q.explain) : '')));
+      function apply(state){
+        box.classList.toggle('correct', state.ok === true);
+        box.classList.toggle('wrong', state.ok === false);
+        box.classList.toggle('revealed', !!state.revealed || state.ok !== undefined);
+        verdict.textContent = state.ok === true ? T.right : state.ok === false ? T.wrong : '';
+      }
+      function check(){
+        const v = getVal(); const ok = box._check(v);
+        const st = store.get(); st[qid] = {v, ok, revealed:true}; store.set(st); apply(st[qid]); score(); renderMath(box);
+      }
+      b1.addEventListener('click', check);
+      b2.addEventListener('click', () => { const st = store.get(); st[qid] = Object.assign(st[qid]||{}, {revealed:true}); store.set(st); apply(st[qid]); renderMath(box); });
+      const saved = store.get()[qid]; if(saved){ if(saved.v !== undefined) box._fill(saved.v); apply(saved); }
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
+  function buildChecklist(sec, si){
+    const wrap = el('div','chk');
+    const hd = el('div','chk-hd', '<span class="l">' + ICON.check + (sec.checklist_title || T.chk) + '</span><span class="cnt"></span>');
+    wrap.appendChild(hd);
+    const cnt = hd.querySelector('.cnt');
+    const total = sec.checklist.length;
+    function updCnt(){
+      const done = wrap.querySelectorAll('input:checked').length;
+      cnt.textContent = done + '/' + total;
+    }
+    sec.checklist.forEach((item, ci) => {
+      const cid = 'chk:' + si + '.' + ci;
+      const lab = el('label');
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      const saved = !!store.get()[cid];
+      inp.checked = saved;
+      lab.classList.toggle('done', saved);
+      lab.appendChild(inp);
+      lab.appendChild(el('span', null, mdInline(item)));
+      inp.addEventListener('change', () => {
+        const st = store.get(); st[cid] = inp.checked; store.set(st);
+        lab.classList.toggle('done', inp.checked);
+        updCnt(); score();
+      });
+      wrap.appendChild(lab);
+    });
+    updCnt();
+    return wrap;
+  }
+
+  function score(){
+    const qAll = document.querySelectorAll('.q').length;
+    const cAll = document.querySelectorAll('.chk input[type=checkbox]').length;
+    const p = document.getElementById('progress'); if(!p) return;
+    if(!qAll && !cAll){ p.style.display = 'none'; return; }
+    const st = store.get();
+    const qOk = Object.entries(st).filter(([k,v]) => !k.startsWith('chk:') && v && v.ok).length;
+    const cOk = Object.entries(st).filter(([k,v]) => k.startsWith('chk:') && v === true).length;
+    const parts = [];
+    if(qAll) parts.push(T.score(qOk, qAll));
+    if(cAll) parts.push(T.chkScore(cOk, cAll));
+    p.querySelector('.txt').textContent = parts.join(' · ');
+    const pct = (qOk + cOk) / (qAll + cAll);
+    p.querySelector('.bar>span').style.width = (100 * pct) + '%';
+  }
+  function renderMath(root){
+    if(window.renderMathInElement) renderMathInElement(root, {delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+      {left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}], throwOnError:false});
+  }
+  function runScripts(node){
+    node.querySelectorAll('script').forEach(old => { const s = document.createElement('script'); [...old.attributes].forEach(a => s.setAttribute(a.name, a.value)); s.textContent = old.textContent; old.replaceWith(s); });
+  }
+
+  function render(){
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.title = plain(D.title || '') || document.title;
+    document.getElementById('brand-name').textContent = T.brand;
+    document.getElementById('brand-subj').textContent = D.subject || '';
+    document.getElementById('reset-txt').textContent = T.reset;
+
+    const art = document.getElementById('article');
+    art.appendChild(el('div','crumbs', [D.subject, D.date].filter(Boolean).map(x => '<span>' + x + '</span>').join('<span class="chev">›</span>')));
+    art.appendChild(el('h1','title', mdInline(D.title || '')));
+    if(D.summary) art.appendChild(el('p','lede', mdInline(D.summary)));
+    if(D.key_points && D.key_points.length){
+      art.appendChild(callout('tip', T.kp, '<ul>' + D.key_points.map(k => '<li>' + mdInline(k) + '</li>').join('') + '</ul>'));
+    }
+
+    const lessonNav = [], reviewNav = [];
+    (D.sections||[]).forEach((sec, si) => {
+      const id = sec.id || ('s' + (si+1));
+      const h = el('h2', null, mdInline(sec.title)); h.id = id; art.appendChild(h);
+      const body = el('div', 'body', md(sec.body_md));
+      body.querySelectorAll('blockquote').forEach(bq => { const c = callout('note', '', bq.innerHTML); bq.replaceWith(c); });
+      art.appendChild(body);
+      if(sec.viz_html) art.appendChild(el('div','viz', sec.viz_html));
+      if(sec.checklist && sec.checklist.length) art.appendChild(buildChecklist(sec, si));
+      if(sec.quiz && sec.quiz.length) art.appendChild(buildQuiz(sec, si));
+      lessonNav.push([id, sec.title]);
+    });
+    if((D.pitfalls && D.pitfalls.length) || (D.homework && D.homework.length)) art.appendChild(el('hr'));
+    if(D.pitfalls && D.pitfalls.length){
+      const h = el('h2', null, T.pit); h.id = 'pitfalls'; art.appendChild(h);
+      const items = D.pitfalls.map(p => { const doubt = /^\s*[?？]/.test(p); return '<li>' + (doubt ? '<span class="tag doubt">' + T.doubt + '</span>' : '') + mdInline(p.replace(/^\s*[?？]\s*/, '')) + '</li>'; }).join('');
+      art.appendChild(callout('warn', '', '<ul>' + items + '</ul>'));
+      reviewNav.push(['pitfalls', T.pit]);
+    }
+    if(D.homework && D.homework.length){
+      const h = el('h2', null, T.hw); h.id = 'homework'; art.appendChild(h);
+      art.appendChild(el('ul', null, D.homework.map(x => '<li>' + mdInline(x) + '</li>').join('')));
+      reviewNav.push(['homework', T.hw]);
+    }
+
+    const sb = document.getElementById('sidebar');
+    const group = (label, items) => items.length ? '<div class="side-group"><div class="side-label">' + label + '</div><ul class="side-list">' + items.map(([id,t]) => '<li><a href="#' + id + '">' + mdInline(t) + '</a></li>').join('') + '</ul></div>' : '';
+    sb.innerHTML = group(T.g1, lessonNav) + group(T.g2, reviewNav) + '<div class="progress" id="progress"><span class="txt"></span><div class="bar"><span></span></div></div>';
+
+    runScripts(art); renderMath(document.body); score();
+
+    const links = [...document.querySelectorAll('.side-list a')];
+    const heads = [...art.querySelectorAll('h2[id]')];
+    function spy(){
+      let cur = heads[0] && heads[0].id;
+      for(const h of heads){ if(h.getBoundingClientRect().top < 120) cur = h.id; }
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    }
+    addEventListener('scroll', spy, {passive:true}); spy();
+    document.querySelectorAll('.side-list a').forEach(a => a.addEventListener('click', () => sb.classList.remove('open')));
+  }
+
+  document.getElementById('menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next;
+    try{ localStorage.setItem('class-sum:theme', next); }catch(e){}
+  });
+  document.getElementById('reset-btn').addEventListener('click', () => { store.set({}); location.reload(); });
+  window.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

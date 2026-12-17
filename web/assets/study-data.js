@@ -433,11 +433,16 @@ window.OPENPH_STUDY = {
       name: "AP Chemistry",
       subject: "Chemistry",
       ced: "https://apcentral.collegeboard.org/courses/ap-chemistry",
+      textbook: {
+        zh: "校内教材：Chemistry: The Central Science (in SI Units, 15th ed.)，各 Unit 右侧已标注对应章节",
+        en: "School textbook: Chemistry: The Central Science (in SI Units, 15th ed.); matching chapters are shown next to each unit"
+      },
       unitNotesSource: { zh: "知识点、题型和课上重点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Topics, problem types and class emphasis compiled from PH homework, tests and class recordings; for reference only" },
       units: [
         {
         n: 1,
         title: "Atomic Structure and Properties",
+        chapters: "Ch 1–2, 6–7",
         term: "fall",
         topics: [
           { zh: "原子由原子核（质子、中子）与核外电子构成，质子数（atomic number）唯一决定元素种类，质子数相同而中子数不同的原子互为同位素（isotopes）。", en: "Atoms consist of protons, neutrons, and electrons; atomic number uniquely identifies an element, while isotopes share proton count but differ in neutron count.", type: "concept" },
@@ -465,6 +470,7 @@ window.OPENPH_STUDY = {
         {
         n: 2,
         title: "Compound Structure and Properties",
+        chapters: "Ch 8–9",
         term: "fall",
         topics: [
           { zh: "根据成键原子的电负性差值与元素类型（金属/非金属）区分离子键（ionic）、极性共价键（polar covalent）与非极性共价键（nonpolar covalent），电负性更大的原子带部分负电荷 δ⁻。", en: "Classify bonds as ionic, polar covalent, or nonpolar covalent using electronegativity differences and element types, with the more electronegative atom bearing δ⁻.", type: "concept" },
@@ -490,6 +496,7 @@ window.OPENPH_STUDY = {
         {
         n: 3,
         title: "Properties of Substances and Mixtures",
+        chapters: "Ch 4.5, 10–13",
         term: "spring",
         topics: [
           { zh: "【仅已学部分 3.7】摩尔浓度（molarity, M = n / V）表示每升溶液中溶质的物质的量，可用于在溶质质量、摩尔数与溶液体积之间换算。", en: "[Taught portion: 3.7] Molarity (M = n / V) expresses moles of solute per liter of solution and interconverts mass, moles, and solution volume.", type: "method" },
@@ -511,6 +518,7 @@ window.OPENPH_STUDY = {
         {
         n: 4,
         title: "Chemical Reactions",
+        chapters: "Ch 3–4, 20.1–20.2",
         term: "fall",
         topics: [
           { zh: "区分物理变化（如溶解、电离成离子而无新化学键形成）与化学变化（旧键断裂并生成新物质），并识别化合（combination）、分解（decomposition）与燃烧（combustion）反应。", en: "Distinguish physical changes (including ionic dissolution) from chemical changes, and classify combination, decomposition, and combustion reactions.", type: "concept" },
@@ -540,10 +548,11 @@ window.OPENPH_STUDY = {
           { zh: "氧化还原配平必须按“标化合价 → 先配变价原子数 → 再配得失电子数 → 酸性加 H⁺ 离子与 H₂O 抵消多余 O → 碱性两边同时加等量 OH⁻ 约水”执行，转移电子数是得等于失，切勿相加。", en: "Balance redox equations systematically: assign oxidation numbers, balance changing atoms first, balance electrons lost/gained, balance O with H⁺ and H₂O (adding equal OH⁻ to both sides in basic medium), and never sum lost and gained electrons." }
         ]
       },
-        { n: 5, title: "Kinetics", term: null },
+        { n: 5, title: "Kinetics", chapters: "Ch 14", term: null },
         {
         n: 6,
         title: "Thermochemistry",
+        chapters: "Ch 5",
         term: "fall",
         topics: [
           { zh: "区分系统（system）与环境（surroundings）：放热过程（exothermic, ΔH < 0）向环境释热使环境升温，吸热过程（endothermic, ΔH > 0）从环境吸热使环境降温。", en: "Distinguish system from surroundings: exothermic processes (ΔH < 0) release heat and warm the surroundings, whereas endothermic processes (ΔH > 0) absorb heat and cool them.", type: "concept" },
@@ -576,6 +585,7 @@ window.OPENPH_STUDY = {
         {
         n: 7,
         title: "Equilibrium",
+        chapters: "Ch 15, 17.4–17.6",
         term: "fall",
         topics: [
           { zh: "封闭系统中的可逆反应达到动态平衡（dynamic equilibrium）时，微观上正逆反应速率相等，宏观上各物质浓度不再变化（图像曲线同时 level out），反应并未停止且反应物不归零。", en: "At dynamic equilibrium in a closed system, forward and reverse reaction rates are equal while macroscopic concentrations stay constant (curves level out simultaneously); the reaction continues without reactants dropping to zero.", type: "concept" },
@@ -606,6 +616,7 @@ window.OPENPH_STUDY = {
         {
         n: 8,
         title: "Acids and Bases",
+        chapters: "Ch 16, 17.1–17.3",
         term: "fall",
         topics: [
           { zh: "【仅已学定性部分 8.1】水是两性物质，发生微弱自偶电离（H₂O(l) ⇌ H⁺(aq) + OH⁻(aq)），25 °C 时纯水中 [H⁺] = [OH⁻] = 10⁻⁷ mol/L，对应中性 pH = 7。", en: "[Taught qualitative portion: 8.1] Water is amphiprotic and undergoes autoionization (H₂O(l) ⇌ H⁺(aq) + OH⁻(aq)), with [H⁺] = [OH⁻] = 10⁻⁷ M and neutral pH = 7 at 25 °C.", type: "concept" },
@@ -632,6 +643,7 @@ window.OPENPH_STUDY = {
         {
         n: 9,
         title: "Thermodynamics and Electrochemistry",
+        chapters: "Ch 19–20",
         term: "spring",
         topics: [
           { zh: "熵（entropy, S，单位 J/K）衡量体系微观状态数（microstates）与混乱度；定性比较熵值按“物态（气 > 液 > 固）> 气体摩尔数变化 Δn_gas > 分子原子数/复杂度 > 摩尔质量 > 对称性”逐级判断。", en: "Entropy (S, in J/K) measures the number of microstates and dispersal of matter/energy; compare entropy qualitatively by phase (gas > liquid > solid), Δn_gas, molecular complexity, molar mass, and symmetry.", type: "concept" },
@@ -835,7 +847,7 @@ window.OPENPH_STUDY = {
       id: "chem-u1",
       course: "ap-chem",
       unit: 1,
-      title: { zh: "AP Chemistry · Unit 1 原子结构与性质", en: "AP Chemistry · Unit 1 Atomic Structure and Properties" },
+      title: { zh: "AP Chemistry · Unit 1（Ch 1–2, 6–7）原子结构与性质", en: "AP Chemistry · Unit 1 (Ch 1–2, 6–7) Atomic Structure and Properties" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "已知各同位素质量与相对丰度，如何计算平均原子质量？", en: "How is average atomic mass calculated from isotopic masses and abundances?" }, a: "Average atomic mass = Σ(isotope mass × fractional abundance)" },
@@ -856,7 +868,7 @@ window.OPENPH_STUDY = {
       id: "chem-u2",
       course: "ap-chem",
       unit: 2,
-      title: { zh: "AP Chemistry · Unit 2 化合物结构与性质", en: "AP Chemistry · Unit 2 Compound Structure and Properties" },
+      title: { zh: "AP Chemistry · Unit 2（Ch 8–9）化合物结构与性质", en: "AP Chemistry · Unit 2 (Ch 8–9) Compound Structure and Properties" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "原子的形式电荷（formal charge）如何计算？", en: "How is the formal charge of an atom in a Lewis structure calculated?" }, a: "FC = valence e⁻ − nonbonding e⁻ − (bonding e⁻ / 2)" },
@@ -876,7 +888,7 @@ window.OPENPH_STUDY = {
       id: "chem-u3",
       course: "ap-chem",
       unit: 3,
-      title: { zh: "AP Chemistry · Unit 3 物质与混合物的性质", en: "AP Chemistry · Unit 3 Properties of Substances and Mixtures" },
+      title: { zh: "AP Chemistry · Unit 3（Ch 4.5, 10–13）物质与混合物的性质", en: "AP Chemistry · Unit 3 (Ch 4.5, 10–13) Properties of Substances and Mixtures" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "摩尔浓度（molarity）的定义公式是什么？", en: "What is the formula for molarity?" }, a: "M = n / V (mol/L)" },
@@ -894,7 +906,7 @@ window.OPENPH_STUDY = {
       id: "chem-u4",
       course: "ap-chem",
       unit: 4,
-      title: { zh: "AP Chemistry · Unit 4 化学反应", en: "AP Chemistry · Unit 4 Chemical Reactions" },
+      title: { zh: "AP Chemistry · Unit 4（Ch 3–4）化学反应", en: "AP Chemistry · Unit 4 (Ch 3–4) Chemical Reactions" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "写净离子方程式（net ionic equation）时，哪些物质才能拆成离子？", en: "Which species should be split into ions when writing a net ionic equation?" }, a: { zh: "仅同时满足可溶（aq）且强电解质（可溶离子化合物或强酸）的物质才拆；固体、液体、气体、弱酸、弱碱一律不拆。", en: "Only substances that are both aqueous (aq) and strong electrolytes (soluble ionic compounds or strong acids); leave solids, liquids, gases, weak acids, and weak bases intact." } },
@@ -915,7 +927,7 @@ window.OPENPH_STUDY = {
       id: "chem-u6",
       course: "ap-chem",
       unit: 6,
-      title: { zh: "AP Chemistry · Unit 6 热化学", en: "AP Chemistry · Unit 6 Thermochemistry" },
+      title: { zh: "AP Chemistry · Unit 6（Ch 5）热化学", en: "AP Chemistry · Unit 6 (Ch 5) Thermochemistry" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "用标准生成焓（ΔH°f）计算标准反应焓变的公式是什么？", en: "What is the formula for ΔH°rxn using standard enthalpies of formation?" }, a: "ΔH°rxn = Σ n·ΔH°f(products) − Σ m·ΔH°f(reactants)" },
@@ -936,7 +948,7 @@ window.OPENPH_STUDY = {
       id: "chem-u7",
       course: "ap-chem",
       unit: 7,
-      title: { zh: "AP Chemistry · Unit 7 化学平衡", en: "AP Chemistry · Unit 7 Equilibrium" },
+      title: { zh: "AP Chemistry · Unit 7（Ch 15）化学平衡", en: "AP Chemistry · Unit 7 (Ch 15) Equilibrium" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "可逆反应 aA(g) + bB(g) ⇌ cC(g) + dD(g) 的 Kc 与 Kp 表达式是什么？哪些物态不写入？", en: "What are the Kc and Kp expressions for aA(g) + bB(g) ⇌ cC(g) + dD(g), and which phases are excluded?" }, a: "Kc = ([C]ᶜ·[D]ᵈ)/([A]ᵃ·[B]ᵇ); Kp = ((P_C)ᶜ·(P_D)ᵈ)/((P_A)ᵃ·(P_B)ᵇ); omit (s) and (l)" },
@@ -957,7 +969,7 @@ window.OPENPH_STUDY = {
       id: "chem-u8",
       course: "ap-chem",
       unit: 8,
-      title: { zh: "AP Chemistry · Unit 8 酸和碱", en: "AP Chemistry · Unit 8 Acids and Bases" },
+      title: { zh: "AP Chemistry · Unit 8（Ch 16–17）酸和碱", en: "AP Chemistry · Unit 8 (Ch 16–17) Acids and Bases" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "AP 化学常见的强酸（strong acids）和可溶强碱（strong bases）分别有哪些？", en: "What are the standard strong acids and soluble strong bases in AP Chemistry?" }, a: { zh: "强酸：HCl、HBr、HI、HNO₃、H₂SO₄（仅第一步）、HClO₄、HClO₃（校内列表还含 Br/I 同类含氧酸）；强碱：第 1 主族氢氧化物及 Ca(OH)₂、Sr(OH)₂、Ba(OH)₂。", en: "Strong acids: HCl, HBr, HI, HNO₃, H₂SO₄ (first proton only), HClO₄, HClO₃ (plus Br/I analogs in school list); strong bases: Group 1 hydroxides plus Ca(OH)₂, Sr(OH)₂, Ba(OH)₂." } },
@@ -976,7 +988,7 @@ window.OPENPH_STUDY = {
       id: "chem-u9",
       course: "ap-chem",
       unit: 9,
-      title: { zh: "AP Chemistry · Unit 9 热力学与电化学", en: "AP Chemistry · Unit 9 Thermodynamics and Electrochemistry" },
+      title: { zh: "AP Chemistry · Unit 9（Ch 19–20）热力学与电化学", en: "AP Chemistry · Unit 9 (Ch 19–20) Thermodynamics and Electrochemistry" },
       source: { zh: "自测题和易错点整理自 PH 作业、试卷和课堂录音，仅供参考", en: "Questions and traps compiled from PH homework, tests and class recordings; for reference only" },
       items: [
         { q: { zh: "标准电池电动势 E°cell 的计算公式是什么？半反应倍乘时电势是否翻倍？", en: "What is the formula for E°cell, and does scaling a half-reaction scale E°?" }, a: { zh: "E°cell = E°cathode − E°anode（均查标准还原电势）；电势是强度量，绝不乘配平系数。", en: "E°cell = E°cathode − E°anode (using standard reduction potentials); E° is intensive and is never multiplied by stoichiometric coefficients." } },

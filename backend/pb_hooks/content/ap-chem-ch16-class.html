@@ -1,0 +1,580 @@
+<!--
+---
+title: AP Chemistry Unit 8 · Ch16 酸碱平衡、pH计算与质子传递
+summary: AP Chemistry Ch16 课堂讲解：从 1 号杯强酸强碱到 2 号杯弱酸弱碱与碱性盐水解：掌握 pH 口算、ICE 求解与 5% 近似边界、Kw 温度规律、Ka·Kb=Kw 及 Brønsted-Lowry 质子传递。
+curriculum: AP
+subject: Chemistry
+course: ap-chem
+unit: 8
+tags: Ch16, 课堂讲解
+---
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch16 酸碱平衡、pH计算与质子传递</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+/* 视觉风格参考 Claude 官方文档：暖白纸色底、衬线标题、无衬线正文、三栏布局、圆角提示框 */
+:root{
+  --page:#faf9f5; --surface:#ffffff; --sidebar:#f5f4ee;
+  --ink:#141413; --ink-2:#3d3d3a; --muted:#73726c; --faint:#a3a29b;
+  --line:#e8e6dc; --line-2:#dedcd1;
+  --hover:rgba(20,20,19,.05); --active:rgba(20,20,19,.08);
+  --link:#2b65c4; --clay:#c96442; --clay-soft:#f6ece6; --clay-line:#ebcfc2;
+  --note:#2b65c4; --note-soft:#edf2fb; --note-line:#cfdcf2;
+  --warn:#a15c07; --warn-soft:#fbf3e4; --warn-line:#f0dcb4;
+  --ok:#2f7d4f; --ok-soft:#ebf5ee; --ok-line:#c6e3cf;
+  --bad:#b3372b; --bad-soft:#fbeceb; --bad-line:#f1cbc7;
+  --code-bg:#f0eee6;
+  --serif:"Source Serif 4", Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sans:Inter, system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+    --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+    --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+    --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+    --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+    --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+    --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+    --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+    --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+    --code-bg:#262624;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+  --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+  --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+  --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+  --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+  --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+  --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+  --code-bg:#262624;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--page);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--sans);color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none;opacity:.8}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--clay)}
+.brand .sep{color:var(--faint);font-weight:400}
+.brand .subj{font-weight:500;color:var(--ink-2)}
+.topbar .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:transparent;color:var(--ink-2);font:500 13px var(--sans);cursor:pointer}
+.icon-btn:hover{background:var(--hover)}
+.menu-btn{display:none}
+
+/* 三栏 */
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:20px 12px 24px 16px;border-right:1px solid var(--line);background:var(--sidebar)}
+.side-group{margin:0 0 18px}
+.side-label{padding:0 10px 6px;font:600 13px var(--sans);color:var(--ink)}
+.side-list{list-style:none;margin:0;padding:0}
+.side-list a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink-2);font-size:14px;line-height:1.45}
+.side-list a:hover{background:var(--hover);text-decoration:none}
+.side-list a.active{background:var(--active);color:var(--ink);font-weight:500}
+.progress{margin:6px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--clay);width:0;transition:width .3s}
+
+main{min-width:0;padding:36px 48px 120px}
+.article{max-width:740px;margin:0 auto}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumbs .chev{color:var(--faint)}
+h1.title{font:600 34px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+.lede{font-size:17px;color:var(--muted);margin:0 0 28px}
+.article h2{font:600 24px/1.3 var(--serif);margin:48px 0 14px;padding-top:4px;color:var(--ink)}
+.article h3{font:600 18px/1.4 var(--sans);margin:28px 0 10px}
+.article p{margin:0 0 16px;color:var(--ink-2)}
+.article li{color:var(--ink-2);margin:4px 0}
+.article strong{color:var(--ink);font-weight:600}
+.article hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.article code{font:0.88em var(--mono);background:var(--code-bg);padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+.article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.6 var(--mono)}
+.article pre code{background:none;border:0;padding:0}
+.article table{width:max-content;max-width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 20px;font-size:15px;display:block;overflow-x:auto}
+.article th{text-align:left;font-weight:600;color:var(--ink);background:var(--hover)}
+.article th,.article td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.article tr:last-child td{border-bottom:0}
+.article blockquote{margin:0 0 16px;padding:12px 16px;border:1px solid var(--note-line);background:var(--note-soft);border-radius:12px;color:var(--ink-2)}
+.article blockquote p:last-child{margin:0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+
+/* 提示框（文档里的 Note / Tip / Warning） */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);margin:0 0 20px}
+.callout .ic{flex:none;width:20px;height:20px;margin-top:2px}
+.callout .bd{min-width:0;flex:1}
+.callout .hd{font-weight:600;color:var(--ink);margin-bottom:4px}
+.callout ul{margin:0;padding-left:18px}
+.callout li{margin:3px 0}
+.callout.tip{background:var(--clay-soft);border-color:var(--clay-line)} .callout.tip .ic{color:var(--clay)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn-line)} .callout.warn .ic{color:var(--warn)}
+.callout.note{background:var(--note-soft);border-color:var(--note-line)} .callout.note .ic{color:var(--note)}
+.tag{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.02em;padding:4px 7px;border-radius:6px;background:var(--clay-soft);color:var(--clay);border:1px solid var(--clay-line);margin-right:6px;vertical-align:2px}
+.tag.doubt{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+
+.viz{margin:4px 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.viz input[type=range]{accent-color:var(--clay)}
+
+/* 自测卡片 */
+.quiz{margin:8px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.quiz-hd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.q{padding:16px;border-bottom:1px solid var(--line);transition:background .2s}
+.q:last-child{border-bottom:0}
+.q .stem{color:var(--ink);margin-bottom:10px}
+.q .stem p{margin:0;color:var(--ink)}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink-2)}
+.q label:hover{background:var(--hover)}
+.q label input{margin-top:5px;accent-color:var(--clay)}
+.q input[type=text]{font:15px var(--sans);padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);min-width:220px;max-width:100%}
+.q input[type=text]:focus{outline:2px solid var(--clay-line);border-color:var(--clay)}
+.q .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{height:32px;padding:0 14px;border-radius:8px;font:500 13px var(--sans);cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--page)}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+.btn:hover{opacity:.88}
+.q.correct{background:var(--ok-soft)} .q.wrong{background:var(--bad-soft)}
+.q .verdict{display:none;font:600 13px var(--sans);margin-top:10px}
+.q.correct .verdict{display:block;color:var(--ok)} .q.wrong .verdict{display:block;color:var(--bad)}
+.q .explain{display:none;margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.q .explain p:last-child{margin-bottom:0}
+.q.revealed .explain{display:block}
+
+/* 自查清单（适合 Seminar / 写作 / 项目实操类课程） */
+.chk{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.chk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.chk-hd .l{display:flex;align-items:center;gap:8px}
+.chk-hd .cnt{font:500 12px var(--mono);color:var(--muted)}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink-2);transition:background .15s}
+.chk label:last-child{border-bottom:0}
+.chk label:hover{background:var(--hover)}
+.chk label input{margin-top:4px;accent-color:var(--clay);flex:none}
+.chk label.done{background:var(--ok-soft);color:var(--muted)}
+.chk label.done span{text-decoration:line-through;text-decoration-color:var(--faint)}
+
+@media (max-width: 860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:56px;left:0;bottom:0;width:min(300px,85vw);height:auto;z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:none}
+  .sidebar.open{transform:none;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .menu-btn{display:inline-flex}
+  .brand .subj,.brand .sep{display:none}
+  main{padding:24px 16px 100px}
+  h1.title{font-size:28px}
+  .article h2{font-size:21px;margin-top:40px}
+  .icon-btn .txt{display:none}
+}
+</style>
+</head>
+<body>
+<!--
+  class-sum 模板。只需替换下面 lesson-data 里的 JSON（以及 <title>）。字段：
+  subject, title, date, lang("en"|"zh"), summary?(一句话导语，可选)
+  key_points: [md]                         老师强调的考点（顶部提示框）
+  sections: [{ id, title, body_md, viz_html?, checklist_title?, checklist?: [md], quiz?: [
+      {type:"choice", q, options:[md], answer: 下标(0起) 或 [下标...], explain}
+      {type:"fill",   q, answer: "标准答案" 或 ["可接受答案"...], explain}
+  ]}]                                       大纲 = sections 标题；核心概念/例题写在 body_md；checklist 为可勾选自查清单（可选）
+  pitfalls: [md]   易错点；以 "?" 开头的条目会标成“存疑（录音没讲清）”
+  homework: [md]   作业/通知/下节预告
+  body_md 里可用 Markdown、$行内$ / $$块级$$ 公式；"[老师]" 会渲染成老师强调的标签；
+  "> " 引用块会渲染成蓝色 Note 提示框。viz_html 是可选的小可视化（HTML + <script>），原样插入并执行。
+-->
+<script id="lesson-data" type="application/json">
+{
+ "subject": "AP Chemistry",
+ "title": "Ch16 酸碱平衡、pH计算与质子传递",
+ "date": "2026-12-16",
+ "lang": "zh",
+ "summary": "从 1 号杯强酸强碱到 2 号杯弱酸弱碱与碱性盐水解：掌握 pH 口算、ICE 求解与 5% 近似边界、Kw 温度规律、Ka·Kb=Kw 及 Brønsted-Lowry 质子传递。",
+ "key_points": [
+  "**pH 与有效数字**：$\\mathrm{pH} = -\\log[\\mathrm{H^+}]$，$25^\\circ\\text{C}$ 下 $\\mathrm{pH}+\\mathrm{pOH}=14$；$A\\times 10^{-B} \\to B - \\log A$，**pH 小数点后位数 = 原浓度总有效数字位数**",
+  "**1 号杯 vs 2 号杯**：强酸/强碱 100% 电离直接算；弱酸/弱碱/碱性盐列 **ICE 表**；FRQ **必须解二次方程**，仅 MCQ 且误差 $<5\\%$ 可近似 $x \\approx \\sqrt{aK_a}$",
+  "**电离百分率反相关**：$\\%\\text{ ionization} = \\frac{x}{a}\\times 100\\% \\approx \\sqrt{K_a/a}$ —— **酸越浓越不易电离、越稀电离率越高**（勿与 pH 混淆）",
+  "**碱性盐与 $K_a\\cdot K_b = K_w$**：共轭碱 $\\mathrm{A^-}$ 写**水解**（标 $K_b$，光写 $K$ 无分！），$K_b = K_w / K_a(\\text{共轭酸})$；卷面**禁写 $\\mathrm{NH_4OH}$**",
+  "**Brønsted-Lowry 质子传递 FRQ 三问**：补全方程 → 标 4 角色（acid / base / conjugate acid / conjugate base）→ 强酸(碱)制弱酸(碱)判 $K>1$（自发）"
+ ],
+ "sections": [
+  {
+   "id": "ph-kw-math",
+   "title": "1 · pH / pOH 定义、对数速算与水的自偶电离 Kw",
+   "body_md": "> **核心**：`p` 只是运算符号 $-\\log_{10}$；**pH 每变 1 单位 = 浓度变化 10 倍**；$\\mathrm{pH}+\\mathrm{pOH}=14$ **仅在 $25^\\circ\\text{C}$ 成立**！\n\n$$\\mathrm{pH} = -\\log[\\mathrm{H^+}], \\qquad \\mathrm{pOH} = -\\log[\\mathrm{OH^-}], \\qquad K_w = [\\mathrm{H^+}][\\mathrm{OH^-}] = 1.0 \\times 10^{-14}\\;(25^\\circ\\text{C})$$\n\n### 选择题对数口算速查（不按计算器）\n把任意浓度写成科学计数法 $A \\times 10^{-B}$，直接套用：\n$$-\\log(A \\times 10^{-B}) = B - \\log A$$\n- **四个必背质数对数（近似 3、5、7、9）**：$\\log 2 \\approx 0.3$，$\\log 3 \\approx 0.5$，$\\log 5 \\approx 0.7$，$\\log 7 \\approx 0.85$。\n- **例**：$0.2\\text{ M}\\ \\mathrm{H^+} = 2 \\times 10^{-1}\\text{ M} \\implies \\mathrm{pH} = 1 - \\log 2 \\approx 0.7$；$1\\text{ M}\\ \\mathrm{HCl} \\implies \\mathrm{pH}=0$；假想 $10\\text{ M}\\ \\mathrm{HCl} \\implies \\mathrm{pH}=-1$（浓度够高 pH 可为 0 或负数）。\n- **[老师] 有效数字规则**：$0.2$ 有 **1 位**有效数字 → $\\mathrm{pH}$ 保留**小数点后 1 位**（$0.7$）；$0.10$ 有 **2 位**有效数字 → 保留**小数点后 2 位**。\n\n### 水的自偶电离与温度陷阱\n$$\\mathrm{H_2O(l) \\rightleftharpoons H^+(aq) + OH^-(aq)}$$\n- 纯液体 $\\mathrm{H_2O(l)}$ 不写入 $K_w$，故无分母。$25^\\circ\\text{C}$ 下 $x^2 = 10^{-14} \\implies x = 10^{-7} \\implies$ 纯水 $\\mathrm{pH} = 7$。\n- [老师] 自偶电离是断键分解（**吸热反应 $\\Delta H > 0$**，草稿 `heat` 放左边）。升温至 $100^\\circ\\text{C}$ 沸水平衡右移，**$K_w$ 增大**（例如示意增至 $10^{-12}$），此时中性纯水 $\\mathrm{pH} = 6 < 7$（仍是中性，因 $[\\mathrm{H^+}]=[\\mathrm{OH^-}]$）！\n\n👇 **交互模拟：调整浓度与温度，体验科学计数法口算与 $K_w$ 温度漂移**：",
+   "viz_html": "<div id='ch16-v1' style='font-family:var(--sans)'>\n  <div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px'>\n    <div style='font-weight:600;font-size:14px;color:var(--ink)'>pH 口算分解器 & 温度对 Kw 影响实验台<\/div>\n    <div style='display:flex;gap:6px;flex-wrap:wrap'>\n      <button type='button' class='btn' data-t='25' style='height:28px;padding:0 10px;font-size:12px'>25°C 室温 (Kw = 10⁻¹⁴)<\/button>\n      <button type='button' class='btn ghost' data-t='100' style='height:28px;padding:0 10px;font-size:12px'>100°C 沸水示意 (Kw ≈ 10⁻¹²)<\/button>\n    <\/div>\n  <\/div>\n  <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;font-size:13px;color:var(--ink-2)'>\n    <label style='display:flex;flex-direction:column;gap:4px'>尾数 A（1.0–9.0）：<strong id='v1-av' style='color:var(--clay)'>2.0<\/strong><input id='v1-a' type='range' min='1' max='9' step='1' value='2'><\/label>\n    <label style='display:flex;flex-direction:column;gap:4px'>指数 −B（10⁻ᴮ，B = −1 到 12）：<strong id='v1-bv' style='color:var(--link)'>10⁻¹<\/strong><input id='v1-b' type='range' min='-1' max='12' step='1' value='1'><\/label>\n  <\/div>\n  <svg id='v1-svg' viewBox='0 0 600 105' style='width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page);margin-bottom:10px'><\/svg>\n  <div id='v1-out' style='padding:10px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:13.5px;line-height:1.65;color:var(--ink-2)'><\/div>\n<\/div>\n<script>(function(){\n  var pKw = 14, aS = document.getElementById('v1-a'), bS = document.getElementById('v1-b');\n  var aV = document.getElementById('v1-av'), bV = document.getElementById('v1-bv');\n  var svg = document.getElementById('v1-svg'), out = document.getElementById('v1-out');\n  var btns = document.querySelectorAll('#ch16-v1 button[data-t]');\n  function render(){\n    var A = +aS.value, B = +bS.value;\n    aV.textContent = A + '.0';\n    bV.textContent = '10^(' + (-B) + ')';\n    var logA = Math.log10(A);\n    var pH = B - logA;\n    var pOH = pKw - pH;\n    var neut = pKw / 2;\n    var minP = -1, maxP = pKw;\n    var sx = function(v){ return 34 + ((Math.max(minP, Math.min(maxP, v)) - minP)/(maxP - minP)) * 532; };\n    var s = '';\n    s += '<rect x=\"34\" y=\"38\" width=\"'+(sx(neut)-34).toFixed(1)+'\" height=\"18\" rx=\"4\" fill=\"var(--clay-soft)\" stroke=\"var(--clay-line)\"/>';\n    s += '<rect x=\"'+sx(neut).toFixed(1)+'\" y=\"38\" width=\"'+(566-sx(neut)).toFixed(1)+'\" height=\"18\" rx=\"4\" fill=\"var(--note-soft)\" stroke=\"var(--note-line)\"/>';\n    for(var t=minP;t<=maxP;t++){\n      var x = sx(t).toFixed(1);\n      s += '<line x1=\"'+x+'\" y1=\"56\" x2=\"'+x+'\" y2=\"62\" stroke=\"var(--muted)\"/>';\n      s += '<text x=\"'+x+'\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">'+t+'<\/text>';\n    }\n    var nx = sx(neut).toFixed(1);\n    s += '<line x1=\"'+nx+'\" y1=\"24\" x2=\"'+nx+'\" y2=\"64\" stroke=\"var(--ok)\" stroke-width=\"1.8\" stroke-dasharray=\"3 2\"/>';\n    s += '<text x=\"'+nx+'\" y=\"19\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"var(--ok)\">中性点 pH='+neut.toFixed(1)+'<\/text>';\n    var px = sx(pH).toFixed(1);\n    s += '<circle cx=\"'+px+'\" cy=\"47\" r=\"7\" fill=\"var(--clay)\" stroke=\"var(--surface)\" stroke-width=\"2\"/>';\n    s += '<text x=\"'+px+'\" y=\"96\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"var(--clay)\">当前 pH = '+pH.toFixed(2)+'<\/text>';\n    svg.innerHTML = s;\n    var nature = Math.abs(pH - neut) < 0.05 ? '中性（[H⁺] = [OH⁻]）' : (pH < neut ? '酸性（[H⁺] > [OH⁻]）' : '碱性（[H⁺] < [OH⁻]）');\n    out.innerHTML = '<div><strong>口算拆解：<\/strong>[H⁺] = <code>'+A+' × 10^('+(-B)+') M<\/code> ⇒ <code>pH = '+B+' − log('+A+') = '+B+' − '+logA.toFixed(2)+' = <strong>'+pH.toFixed(2)+'<\/strong><\/code><\/div>'\n      + '<div><strong>同步推算：<\/strong><code>pOH = '+pKw+' − '+pH.toFixed(2)+' = '+pOH.toFixed(2)+'<\/code> ｜ 溶液酸碱性：<strong>'+nature+'<\/strong>（'+ (pKw===14?'25°C 标准标度 0–14':'沸水吸热右移，pH 试纸标度缩为 0–12') +'）<\/div>';\n  }\n  btns.forEach(function(b){\n    b.addEventListener('click', function(){\n      pKw = b.getAttribute('data-t')==='25' ? 14 : 12;\n      btns.forEach(function(x){ x.className = x===b ? 'btn' : 'btn ghost'; });\n      render();\n    });\n  });\n  aS.addEventListener('input', render); bS.addEventListener('input', render); render();\n})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "不按计算器，口算 $25^\\circ\\text{C}$ 下 $0.002\\text{ M}$ 盐酸（1 位有效数字）的 $\\mathrm{pH}$ 与 $\\mathrm{pOH}$ 约为？",
+     "options": [
+      "$\\mathrm{pH} = 2.7,\\ \\mathrm{pOH} = 11.3$",
+      "$\\mathrm{pH} = 3.3,\\ \\mathrm{pOH} = 10.7$",
+      "$\\mathrm{pH} = 2.70,\\ \\mathrm{pOH} = 11.30$",
+      "$\\mathrm{pH} = 2.0,\\ \\mathrm{pOH} = 12.0$"
+     ],
+     "answer": 0,
+     "explain": "$0.002 = 2\\times 10^{-3} \\implies \\mathrm{pH} = 3 - \\log 2 \\approx 2.7$（1 位有效数字对应 1 位小数），$\\mathrm{pOH} = 14 - 2.7 = 11.3$。"
+    },
+    {
+     "type": "choice",
+     "q": "纯水从 $25^\\circ\\text{C}$ 加热至 $100^\\circ\\text{C}$，$K_w$ 增大，此时纯水的性质是？",
+     "options": [
+      "$\\mathrm{pH} > 7$，呈碱性",
+      "$\\mathrm{pH} < 7$，呈酸性",
+      "$\\mathrm{pH} < 7$，但仍呈**中性**（$[\\mathrm{H^+}] = [\\mathrm{OH^-}]$）",
+      "$\\mathrm{pH} = 7$，不变"
+     ],
+     "answer": 2,
+     "explain": "水自电离吸热，升温右移使 $[\\mathrm{H^+}]$ 和 $[\\mathrm{OH^-}]$ 等量增大，故 $\\mathrm{pH}$ 降低但依然相等、呈中性。"
+    }
+   ]
+  },
+  {
+   "id": "cup1-cup2-acid",
+   "title": "2 · 1 号杯（强酸）vs 2 号杯（弱酸 ICE、5% 近似与电离率）",
+   "body_md": "> **核心**：1 号杯强酸“开天眼”100% 电离直接报答案；2 号杯弱酸部分电离，用通式 $\\mathrm{HA \\rightleftharpoons H^+ + A^-}$ 列 ICE 表解方程！\n\n| 比较维度 | 1 号杯：强酸（如 $\\mathrm{HCl, HNO_3}$） | 2 号杯：弱酸（如 $\\mathrm{HAc, HCOOH, HF}$） |\n|---|---|---|\n| **微观状态** | 100% 拆散，**无完整酸分子** | 绝大部分保持 $\\mathrm{HA}$ 分子，仅微量电离 |\n| **平衡方程** | $[\\mathrm{H^+}] = a$（直接求 $\\mathrm{pH}$） | $K_a = \\dfrac{x^2}{a - x}$ |\n| **FRQ 解法** | 直接算 $-\\log a$ | [老师] **必须解精确二次方程！** |\n| **MCQ 速算** | 直接口算 | 误差 $<5\\%$ 时近似 $a-x\\approx a \\implies x \\approx \\sqrt{aK_a}$ |\n\n### 电离百分率与“三角换算”\n$$\\text{\\% Ionization} = \\frac{\\text{Change}}{\\text{Initial}} \\times 100\\% = \\frac{x}{a} \\times 100\\% \\approx \\sqrt{\\frac{K_a}{a}} \\times 100\\%$$\n- **反相关铁律**：$a$ 在分母上 → **酸越浓，电离百分率越低；酸越稀，电离率越高**！（但浓酸 $[\\mathrm{H^+}]$ 依然更高、$\\mathrm{pH}$ 更低。）\n- **课堂核心例题**：\n  1. **例 16.10（已知 $\\mathrm{pH}$ 求 $K_a$）**：$0.10\\text{ M}$ 甲酸 $\\mathrm{HCOOH}$ 测得 $\\mathrm{pH} = 2.38 \\implies x = 10^{-2.38} = 4.2\\times 10^{-3}\\text{ M}$（平衡行直接已知！）$\\implies K_a = \\dfrac{(4.2\\times 10^{-3})^2}{0.10 - 4.2\\times 10^{-3}} = 1.8\\times 10^{-4}$。\n  2. **[老师] 例 16.13（期末必考 FRQ）**：$0.10\\text{ M}\\ \\mathrm{HF}$（$K_a = 6.8\\times 10^{-4}$）。$K_a$ 较大不能近似（近似误差 $>5\\%$），解二次方程得 $x = 7.9\\times 10^{-3}\\text{ M}$，**$\\mathrm{pH} = 2.10$**（高于同浓度 $\\mathrm{HCl}$ 的 $1.00$），电离率 $= 7.9\\%$。\n\n👇 **交互模拟：对比 1 号杯与 2 号杯，观察 5% 近似红线与“越稀越电离”反曲线**：",
+   "viz_html": "<div id='ch16-v2' style='font-family:var(--sans)'>\n  <div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px'>\n    <div style='font-weight:600;font-size:14px;color:var(--ink)'>2 号杯弱酸求解器：精确二次方程 vs MCQ 近似（5% 警报）<\/div>\n    <select id='v2-acid' style='font:13px var(--sans);padding:5px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink)'>\n      <option value='1.8e-5'>醋酸 HAc (Ka = 1.8×10⁻⁵)<\/option>\n      <option value='1.8e-4'>甲酸 HCOOH (Ka = 1.8×10⁻⁴, 例16.10)<\/option>\n      <option value='6.8e-4' selected>氢氟酸 HF (Ka = 6.8×10⁻⁴, 例16.13 必考!)<\/option>\n      <option value='4.9e-10'>氢氰酸 HCN (Ka = 4.9×10⁻¹⁰)<\/option>\n    <\/select>\n  <\/div>\n  <label style='display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;color:var(--ink-2)'>\n    <span>初始浓度 a：<strong id='v2-cv' style='color:var(--clay)'>0.100 M<\/strong><\/span>\n    <input id='v2-c' type='range' min='-3' max='0' step='0.05' value='-1' style='flex:1'>\n  <\/label>\n  <svg id='v2-svg' viewBox='0 0 600 175' style='width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page);margin-bottom:10px'><\/svg>\n  <div id='v2-out' style='padding:10px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:13.3px;line-height:1.65;color:var(--ink-2)'><\/div>\n<\/div>\n<script>(function(){\n  var sel = document.getElementById('v2-acid'), cS = document.getElementById('v2-c');\n  var cV = document.getElementById('v2-cv'), svg = document.getElementById('v2-svg'), out = document.getElementById('v2-out');\n  function solve(a, ka){ return (-ka + Math.sqrt(ka*ka + 4*a*ka))/2; }\n  function render(){\n    var ka = +sel.value, a = Math.pow(10, +cS.value);\n    cV.textContent = a.toFixed(3) + ' M';\n    var xEx = solve(a, ka), xAp = Math.sqrt(a * ka);\n    var pctEx = (xEx / a) * 100, pctAp = (xAp / a) * 100;\n    var phEx = -Math.log10(xEx), phAp = -Math.log10(xAp), phStrong = -Math.log10(a);\n    var ok5 = pctEx < 5;\n\n    var s = '';\n    // Left: Cup 1 vs Cup 2 pH bars\n    s += '<text x=\"125\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--ink)\">同浓度 pH 对比<\/text>';\n    var maxPh = 7;\n    var h1 = Math.max(8, Math.min(115, (phStrong/maxPh)*115));\n    var h2 = Math.max(8, Math.min(115, (phEx/maxPh)*115));\n    s += '<rect x=\"52\" y=\"'+(142-h1).toFixed(1)+'\" width=\"54\" height=\"'+h1.toFixed(1)+'\" rx=\"5\" fill=\"var(--clay-soft)\" stroke=\"var(--clay)\" stroke-width=\"1.5\"/>';\n    s += '<text x=\"79\" y=\"'+(136-h1).toFixed(1)+'\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--clay)\">'+phStrong.toFixed(2)+'<\/text>';\n    s += '<text x=\"79\" y=\"159\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--ink-2)\">1号杯强酸<\/text>';\n    s += '<rect x=\"142\" y=\"'+(142-h2).toFixed(1)+'\" width=\"54\" height=\"'+h2.toFixed(1)+'\" rx=\"5\" fill=\"var(--note-soft)\" stroke=\"var(--link)\" stroke-width=\"1.5\"/>';\n    s += '<text x=\"169\" y=\"'+(136-h2).toFixed(1)+'\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--link)\">'+phEx.toFixed(2)+'<\/text>';\n    s += '<text x=\"169\" y=\"159\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--ink-2)\">2号杯弱酸<\/text>';\n\n    // Right: % ionization vs concentration curve\n    s += '<line x1=\"242\" y1=\"14\" x2=\"242\" y2=\"165\" stroke=\"var(--line)\"/>';\n    s += '<text x=\"422\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--ink)\">电离百分率 vs 浓度（反相关曲线）<\/text>';\n    var x0=286, x1=575, y0=142, y1=34;\n    s += '<line x1=\"'+x0+'\" y1=\"'+y1+'\" x2=\"'+x0+'\" y2=\"'+y0+'\" stroke=\"var(--ink-2)\"/>';\n    s += '<line x1=\"'+x0+'\" y1=\"'+y0+'\" x2=\"'+x1+'\" y2=\"'+y0+'\" stroke=\"var(--ink-2)\"/>';\n    var maxPct = Math.max(12, Math.min(100, (solve(0.001, ka)/0.001)*100 * 1.05));\n    var sx = function(conc){ return x0 + ((Math.log10(conc) - (-3))/3) * (x1 - x0); };\n    var sy = function(pct){ return y0 - (Math.min(maxPct, pct)/maxPct) * (y0 - y1); };\n    var y5 = sy(5);\n    if(5 <= maxPct){\n      s += '<line x1=\"'+x0+'\" y1=\"'+y5.toFixed(1)+'\" x2=\"'+x1+'\" y2=\"'+y5.toFixed(1)+'\" stroke=\"var(--bad)\" stroke-dasharray=\"4 3\"/>';\n      s += '<text x=\"'+(x1-2)+'\" y=\"'+(y5-4).toFixed(1)+'\" text-anchor=\"end\" font-size=\"10.5\" fill=\"var(--bad)\">5% 近似上限<\/text>';\n    }\n    var d = '';\n    for(var i=0;i<=60;i++){\n      var lg = -3 + i*0.05, cc = Math.pow(10, lg), pp = (solve(cc, ka)/cc)*100;\n      d += (i===0?'M':'L') + sx(cc).toFixed(1) + ',' + sy(pp).toFixed(1);\n    }\n    s += '<path d=\"'+d+'\" fill=\"none\" stroke=\"var(--link)\" stroke-width=\"2.4\"/>';\n    var cx = sx(a).toFixed(1), cy = sy(pctEx).toFixed(1);\n    s += '<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"5.5\" fill=\"'+(ok5?'var(--ok)':'var(--bad)')+'\" stroke=\"var(--surface)\" stroke-width=\"1.8\"/>';\n    s += '<text x=\"'+x0+'\" y=\"158\" font-size=\"10\" fill=\"var(--muted)\">0.001 M (稀)<\/text>';\n    s += '<text x=\"'+x1+'\" y=\"158\" text-anchor=\"end\" font-size=\"10\" fill=\"var(--muted)\">1.0 M (浓)<\/text>';\n    s += '<text x=\"'+(x0-4)+'\" y=\"'+(y1+4)+'\" text-anchor=\"end\" font-size=\"10\" fill=\"var(--muted)\">'+maxPct.toFixed(0)+'%<\/text>';\n    svg.innerHTML = s;\n\n    var badge = ok5\n      ? '<span style=\"color:var(--ok);font-weight:700\">✓ 电离率 '+pctEx.toFixed(2)+'% &lt; 5%（MCQ 可用近似，FRQ 仍建议解方程）<\/span>'\n      : '<span style=\"color:var(--bad);font-weight:700\">⚠ 电离率 '+pctEx.toFixed(2)+'% ≥ 5%（禁止近似！必须解精确二次方程）<\/span>';\n    out.innerHTML = '<div><strong>精确解：<\/strong><code>[H⁺] = '+xEx.toExponential(2)+' M<\/code>，<strong>pH = '+phEx.toFixed(2)+'<\/strong>，电离率 = <strong>'+pctEx.toFixed(2)+'%<\/strong><\/div>'\n      + '<div><strong>MCQ 近似：<\/strong><code>√(a·Ka) = '+xAp.toExponential(2)+' M<\/code>，近似 pH = '+phAp.toFixed(2)+' ｜ '+badge+'<\/div>';\n  }\n  sel.addEventListener('change', render); cS.addEventListener('input', render); render();\n})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "恒温下将 $0.10\\text{ M}$ 醋酸溶液加水稀释至 $0.010\\text{ M}$，其 $\\mathrm{pH}$ 和电离百分率的变化分别是？",
+     "options": [
+      "$\\mathrm{pH}$ 增大，电离百分率减小",
+      "$\\mathrm{pH}$ 减小，电离百分率增大",
+      "$\\mathrm{pH}$ 增大，电离百分率**增大**",
+      "$\\mathrm{pH}$ 与电离百分率均不变"
+     ],
+     "answer": 2,
+     "explain": "稀释使 $[\\mathrm{H^+}]$ 减小故 $\\mathrm{pH}$ 升高；而 $\\%\\approx \\sqrt{K_a/a}$ 与浓度成反比，越稀越易电离，电离率增大。"
+    },
+    {
+     "type": "fill",
+     "q": "在 $0.10\\text{ M}$ 甲酸（例 16.10）中测得 $\\mathrm{pH} = 2.38$，已知 $10^{-2.38} = 4.2\\times 10^{-3}\\text{ M}$，其电离百分率为 ____ %（保留 1 位小数）。",
+     "answer": [
+      "4.2",
+      "4.2%"
+     ],
+     "explain": "$\\text{\\% Ionization} = \\dfrac{4.2\\times 10^{-3}}{0.10}\\times 100\\% = 4.2\\%$。"
+    }
+   ]
+  },
+  {
+   "id": "bases-and-salts",
+   "title": "3 · 强碱、弱碱、碱性盐水解与 Ka · Kb = Kw",
+   "body_md": "> **核心**：算碱**先求 $[\\mathrm{OH^-}]$ 与 $\\mathrm{pOH}$，再用 $14 - \\mathrm{pOH}$ 得 $\\mathrm{pH}$**；碱性盐（共轭碱 $\\mathrm{A^-}$）必须写**水解反应**并标注 **$K_b$**！\n\n### 碱的三类处理套路\n1. **强碱（1 号杯）**：强碱白名单仅含**可溶氢氧化物** —— $\\mathrm{LiOH, NaOH, KOH, RbOH, CsOH, FrOH}$ 及 $\\mathrm{Ca(OH)_2, Sr(OH)_2, Ba(OH)_2, Ra(OH)_2}$（$\\mathrm{Mg(OH)_2, Be(OH)_2}$ 是沉淀，不算强碱）。\n2. **氨水与含氮弱碱（2 号杯）**：\n   - [老师] 可心里理解氨水，但**卷面严禁写成 $\\mathrm{NH_4OH}$**（不存在该化合物）！\n   - 含氮碱（如 $\\mathrm{NH_3}$、吡啶 $\\mathrm{C_5H_5N}$）因氮原子有**孤对电子**，异性相吸只能结合 $\\mathrm{H^+}$：\n     $$\\mathrm{C_5H_5N(aq) + H_2O(l) \\rightleftharpoons C_5H_5NH^+(aq) + OH^-(aq)}$$\n   - 课堂练习（$0.65\\text{ M}\\ \\mathrm{C_5H_5N}$）：MCQ 近似 $x = \\sqrt{bK_b} = 3.3\\times 10^{-5}\\text{ M} \\implies \\mathrm{pOH} = 4.48 \\implies \\mathrm{pH} = 9.52$。\n3. **碱性盐 / 共轭碱 $\\mathrm{A^-}$ 的水解（2 号杯）**：\n   - 如 $\\mathrm{CH_3COONa}$、$\\mathrm{NaHCO_3}$（小苏打）、$\\mathrm{NaF}$：删去旁观阳离子 $\\mathrm{Na^+}$，写**水解（hydrolysis）**：\n     $$\\mathrm{A^-(aq) + H_2O(l) \\rightleftharpoons HA(aq) + OH^-(aq)}, \\qquad K_b = \\frac{[\\mathrm{HA}][\\mathrm{OH^-}]}{[\\mathrm{A^-}]} = \\frac{x^2}{b - x}$$\n   - [老师] 常数**必须标下标 $K_b$**（光写 $K$ 或标成 $K_a$ 不给分）！\n\n### 共轭酸碱常数换算（不用查 $K_b$ 表）\n$$K_a \\times K_b = K_w = 1.0 \\times 10^{-14}, \\qquad \\mathrm{p}K_a + \\mathrm{p}K_b = 14 \\quad (25^\\circ\\text{C})$$\n- **FRQ 标准 5 步示范（$0.10\\text{ M}\\ \\mathrm{NaHCO_3}$，每步有分）**：\n  1. 写水解离子式：$\\mathrm{HCO_3^-(aq) + H_2O(l) \\rightleftharpoons H_2CO_3(aq) + OH^-(aq)}$\n  2. 找共轭酸（加一个 $\\mathrm{H^+}$ 得 $\\mathrm{H_2CO_3}$）导 $K_b$：$K_b = \\dfrac{K_w}{K_a(\\mathrm{H_2CO_3})} = 2.3\\times 10^{-8}$\n  3. 列 ICE 表解得 $x = [\\mathrm{OH^-}]$（忽略 $\\mathrm{H_2O(l)}$）\n  4. 求 $\\mathrm{pOH} = -\\log x = 4.32$\n  5. 换算 $\\mathrm{pH} = 14.00 - 4.32 = 9.68$（自检：弱碱/碱性盐 $\\mathrm{pH}$ 应在 $7\\sim 12$，绝不可能 $<7$！）",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "计算 $0.10\\text{ M}\\ \\mathrm{NaHCO_3}$ 水溶液的 $\\mathrm{pH}$ 时，求 $\\mathrm{HCO_3^-}$ 的 $K_b$ 应该用 $K_w$ 除以哪一个 $K_a$？",
+     "options": [
+      "$K_a(\\mathrm{HCO_3^-})$",
+      "$K_a(\\mathrm{H_2CO_3})$（$\\mathrm{HCO_3^-}$ 的共轭酸）",
+      "$K_a(\\mathrm{CO_3^{2-}})$",
+      "$K_a(\\mathrm{NaOH})$"
+     ],
+     "answer": 1,
+     "explain": "$K_a\\cdot K_b=K_w$ 仅适用于共轭对；$\\mathrm{HCO_3^-}$ 作为碱时，加 1 个 $\\mathrm{H^+}$ 得共轭酸 $\\mathrm{H_2CO_3}$。"
+    },
+    {
+     "type": "choice",
+     "q": "某同学算 $0.10\\text{ M}\\ \\mathrm{NH_3}$ 溶液时得 $x = 1.3\\times 10^{-3}\\text{ M}$，直接写答案 $\\mathrm{pH} = 2.89$，他漏了什么？",
+     "options": [
+      "漏了乘以 2",
+      "$x$ 是 $[\\mathrm{OH^-}]$，算出的 $2.89$ 是 $\\mathrm{pOH}$，还需 $14 - 2.89 = 11.11$",
+      "应该用 $K_a$ 而非 $K_b$",
+      "强碱无需列 ICE 表"
+     ],
+     "answer": 1,
+     "explain": "弱碱平衡解出的 $x$ 是 $[\\mathrm{OH^-}]$，先得 $\\mathrm{pOH}$ 再用 $14 - \\mathrm{pOH}$ 求 $\\mathrm{pH}$；且弱碱 $\\mathrm{pH}$ 必大于 7。"
+    }
+   ]
+  },
+  {
+   "id": "bronsted-lowry",
+   "title": "4 · 共轭酸碱对、两性物质与 Brønsted-Lowry 质子传递",
+   "body_md": "> **核心**：Brønsted-Lowry 酸 = **质子给予方**（proton donor），碱 = **质子接受方**（proton acceptor）；共轭酸碱对**永远只差 1 个 $\\mathrm{H^+}$**！\n\n### 共轭酸碱对（例 16.1）与水合氢离子 $\\mathrm{H_3O^+}$\n- **酸 $\\xrightarrow{-\\mathrm{H^+}}$ 共轭碱**（电荷减 1）：$\\mathrm{HClO_4 \\to ClO_4^-}$；[老师] **$\\mathrm{H_2S \\to HS^-}$（绝不能写 $\\mathrm{S^{2-}}$！）**；$\\mathrm{PH_4^+ \\to PH_3}$；$\\mathrm{HCO_3^- \\to CO_3^{2-}}$。\n- **碱 $\\xrightarrow{+\\mathrm{H^+}}$ 共轭酸**（电荷加 1）：$\\mathrm{CN^- \\to HCN}$；$\\mathrm{SO_4^{2-} \\to HSO_4^-}$；$\\mathrm{H_2O \\to H_3O^+}$；$\\mathrm{HCO_3^- \\to H_2CO_3}$。\n- **水合氢离子 $\\mathrm{H_3O^+}$**：水分子氧上孤对电子形成配位键结合 $\\mathrm{H^+}$。酸电离写 $\\mathrm{HA \\rightleftharpoons H^+ + A^-}$ 或 $\\mathrm{HA + H_2O \\rightleftharpoons H_3O^+ + A^-}$ 完全等价、**$K_a$ 相同**（后者不是水解！AP 计算里写 $\\mathrm{H^+}$ 也满分）。\n- **两性物质（Amphoteric，如 $\\mathrm{HCO_3^-}$）**：既能电离放 $\\mathrm{H^+}$（直接查 $\\mathrm{HCO_3^-}$ 的 $K_a$），又能水解产 $\\mathrm{OH^-}$（用 $K_w/K_a(\\mathrm{H_2CO_3})$ 算 $K_b$）。\n\n### [老师] Brønsted-Lowry FRQ 三小问套路\n1. **补全质子传递反应式**（从 donor 移 1 个 $\\mathrm{H^+}$ 到 acceptor）。\n2. **标清四个角色**：反应物写 `acid`、`base`；产物必须写全 **`conjugate base`**（acid 失 $\\mathrm{H^+}$）与 **`conjugate acid`**（base 得 $\\mathrm{H^+}$）。\n3. **判断 $K > 1$（自发）还是 $K < 1$（不自发）**：对比左右两边的酸与共轭酸（或碱与共轭碱）强弱——**强酸制弱酸 / 强碱制弱碱**为正向主导（$K > 1$，spontaneous，正箭头画长）；若产物为更强酸/碱（如 $\\mathrm{H_3O^+}$ 或 $\\mathrm{OH^-}$），则逆向主导（$K < 1$，not spontaneous）。\n\n👇 **交互演练：切换课堂反应，追踪 $\\mathrm{H^+}$ 质子流向、4 角色标注与 $K$ 大小判断**：",
+   "viz_html": "<div id='ch16-v3' style='font-family:var(--sans)'>\n  <div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px'>\n    <div style='font-weight:600;font-size:14px;color:var(--ink)'>Brønsted-Lowry 质子传递与自发性判别器<\/div>\n    <select id='v3-sel' style='font:13px var(--sans);padding:5px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);max-width:100%'>\n      <option value='hac'>弱酸电离：HAc + H₂O ⇌ Ac⁻ + H₃O⁺<\/option>\n      <option value='ac'>碱性盐水解：Ac⁻ + H₂O ⇌ HAc + OH⁻<\/option>\n      <option value='hco3a'>两性物质作酸：HCO₃⁻ + H₂O ⇌ CO₃²⁻ + H₃O⁺<\/option>\n      <option value='hco3b'>两性物质作碱：HCO₃⁻ + H₂O ⇌ H₂CO₃ + OH⁻<\/option>\n      <option value='pyr'>吡啶水解：C₅H₅N + H₂O ⇌ C₅H₅NH⁺ + OH⁻<\/option>\n      <option value='fwd'>强酸制弱酸示例：HCl + Ac⁻ ⇌ Cl⁻ + HAc<\/option>\n    <\/select>\n  <\/div>\n  <svg id='v3-svg' viewBox='0 0 600 135' style='width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page);margin-bottom:10px'><\/svg>\n  <div id='v3-out' style='padding:10px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:13.3px;line-height:1.65;color:var(--ink-2)'><\/div>\n<\/div>\n<script>(function(){\n  var DATA = {\n    hac:   { L1:'HAc', R1:'Acid (Donor)', L2:'H₂O', R2:'Base (Acceptor)', P1:'Ac⁻', RP1:'Conj. Base', P2:'H₃O⁺', RP2:'Conj. Acid', from:1, k:'K = Ka = 1.8×10⁻⁵ < 1', col:'var(--clay)', why:'产物 H₃O⁺ 是强酸，强于反应物弱酸 HAc → 逆向占主导（正反应不自发）。' },\n    ac:    { L1:'Ac⁻', R1:'Base (Acceptor)', L2:'H₂O', R2:'Acid (Donor)', P1:'HAc', RP1:'Conj. Acid', P2:'OH⁻', RP2:'Conj. Base', from:2, k:'K = Kb = Kw/Ka = 5.6×10⁻¹⁰ < 1', col:'var(--clay)', why:'产物 OH⁻ 是最强碱，强于 Ac⁻ → 逆向占主导（水解极微弱，K < 1）。' },\n    hco3a: { L1:'HCO₃⁻', R1:'Acid (Donor)', L2:'H₂O', R2:'Base (Acceptor)', P1:'CO₃²⁻', RP1:'Conj. Base', P2:'H₃O⁺', RP2:'Conj. Acid', from:1, k:'K = Ka(HCO₃⁻) = 5.6×10⁻¹¹ < 1', col:'var(--clay)', why:'证明 HCO₃⁻ 呈酸性：直接查表找 HCO₃⁻ 的 Ka（弱于 H₃O⁺，K < 1）。' },\n    hco3b: { L1:'HCO₃⁻', R1:'Base (Acceptor)', L2:'H₂O', R2:'Acid (Donor)', P1:'H₂CO₃', RP1:'Conj. Acid', P2:'OH⁻', RP2:'Conj. Base', from:2, k:'K = Kb = Kw/Ka(H₂CO₃) = 2.3×10⁻⁸ < 1', col:'var(--clay)', why:'证明 HCO₃⁻ 呈碱性：注意必须除以共轭酸 H₂CO₃ 的 Ka，切勿查错行！' },\n    pyr:   { L1:'C₅H₅N', R1:'Base (Acceptor)', L2:'H₂O', R2:'Acid (Donor)', P1:'C₅H₅NH⁺', RP1:'Conj. Acid', P2:'OH⁻', RP2:'Conj. Base', from:2, k:'K = Kb = 1.7×10⁻⁹ < 1', col:'var(--clay)', why:'氮的孤对电子带负电性，接受来自 H₂O 的 H⁺ 生成 C₅H₅NH⁺ 并释放 OH⁻。' },\n    fwd:   { L1:'HCl', R1:'Acid (Strong)', L2:'Ac⁻', R2:'Base', P1:'Cl⁻', RP1:'Conj. Base (极弱)', P2:'HAc', RP2:'Conj. Acid (弱酸)', from:1, k:'K ≫ 1（正反应自发，正向箭头画长）', col:'var(--ok)', why:'强酸 HCl 强于共轭酸 HAc（强酸制弱酸）→ 正反应占绝对主导！' }\n  };\n  var sel = document.getElementById('v3-sel'), svg = document.getElementById('v3-svg'), out = document.getElementById('v3-out');\n  function box(x, txt, role, colBg, colBd, colTxt){\n    return '<rect x=\"'+x+'\" y=\"48\" width=\"112\" height=\"48\" rx=\"8\" fill=\"'+colBg+'\" stroke=\"'+colBd+'\" stroke-width=\"1.5\"/>'\n      + '<text x=\"'+(x+56)+'\" y=\"69\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"var(--ink)\">'+txt+'<\/text>'\n      + '<text x=\"'+(x+56)+'\" y=\"87\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"'+colTxt+'\">'+role+'<\/text>';\n  }\n  function render(){\n    var d = DATA[sel.value];\n    var cA = ['var(--clay-soft)','var(--clay)','var(--clay)'], cB = ['var(--note-soft)','var(--link)','var(--link)'];\n    var L1c = d.from===1?cA:cB, L2c = d.from===1?cB:cA;\n    var P1c = d.from===1?cA:cB, P2c = d.from===1?cB:cA;\n    var s = '';\n    s += box(16, d.L1, d.R1, L1c[0], L1c[1], L1c[2]);\n    s += '<text x=\"139\" y=\"76\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"var(--muted)\">+<\/text>';\n    s += box(150, d.L2, d.R2, L2c[0], L2c[1], L2c[2]);\n    // Equilibrium arrows\n    var isFwd = sel.value === 'fwd';\n    s += '<line x1=\"274\" y1=\"66\" x2=\"'+(isFwd?324:304)+'\" y2=\"66\" stroke=\"var(--ink)\" stroke-width=\"2\"/>';\n    s += '<polygon points=\"'+(isFwd?'318,62 326,66 318,70':'299,62 307,66 299,70')+'\" fill=\"var(--ink)\"/>';\n    s += '<line x1=\"'+(isFwd?296:276)+'\" y1=\"78\" x2=\"326\" y2=\"78\" stroke=\"var(--ink)\" stroke-width=\"2\"/>';\n    s += '<polygon points=\"'+(isFwd?'301,74 293,78 301,82':'282,74 274,78 282,82')+'\" fill=\"var(--ink)\"/>';\n    s += box(338, d.P1, d.RP1, P1c[0], P1c[1], P1c[2]);\n    s += '<text x=\"461\" y=\"76\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"var(--muted)\">+<\/text>';\n    s += box(472, d.P2, d.RP2, P2c[0], P2c[1], P2c[2]);\n    // Proton transfer arc\n    if(d.from === 1){\n      s += '<path d=\"M 72,46 Q 139,10 206,46\" fill=\"none\" stroke=\"var(--clay)\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/>';\n      s += '<polygon points=\"200,40 208,47 199,48\" fill=\"var(--clay)\"/>';\n    } else {\n      s += '<path d=\"M 206,46 Q 139,10 72,46\" fill=\"none\" stroke=\"var(--clay)\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/>';\n      s += '<polygon points=\"78,40 70,47 79,48\" fill=\"var(--clay)\"/>';\n    }\n    s += '<text x=\"139\" y=\"20\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--clay)\">质子 H⁺ 传递<\/text>';\n    s += '<text x=\"300\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"'+d.col+'\">'+d.k+'<\/text>';\n    svg.innerHTML = s;\n    out.innerHTML = '<strong>判定理由：<\/strong>' + d.why;\n  }\n  sel.addEventListener('change', render); render();\n})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "以下各组共轭酸碱对中，书写**错误**的是？",
+     "options": [
+      "$\\mathrm{HClO_4}$ / $\\mathrm{ClO_4^-}$",
+      "$\\mathrm{H_2S}$ / $\\mathrm{S^{2-}}$",
+      "$\\mathrm{PH_4^+}$ / $\\mathrm{PH_3}$",
+      "$\\mathrm{SO_4^{2-}}$ / $\\mathrm{HSO_4^-}$"
+     ],
+     "answer": 1,
+     "explain": "共轭酸碱对只能相差 **1 个 $\\mathrm{H^+}$**；$\\mathrm{H_2S}$ 的共轭碱是 $\\mathrm{HS^-}$，不是 $\\mathrm{S^{2-}}$！"
+    },
+    {
+     "type": "choice",
+     "q": "在反应 $\\mathrm{HSO_3^-(aq) + H_2O(l) \\rightleftharpoons H_2SO_3(aq) + OH^-(aq)}$ 中，$\\mathrm{H_2O}$ 与 $\\mathrm{H_2SO_3}$ 的角色分别是？",
+     "options": [
+      "base 与 conjugate base",
+      "acid 与 conjugate acid",
+      "acid 与 conjugate base",
+      "base 与 conjugate acid"
+     ],
+     "answer": 1,
+     "explain": "$\\mathrm{H_2O}$ 给出 $\\mathrm{H^+}$ 是 **acid**；$\\mathrm{HSO_3^-}$ 接受 $\\mathrm{H^+}$ 后生成的 $\\mathrm{H_2SO_3}$ 是 **conjugate acid**。"
+    }
+   ]
+  }
+ ],
+ "pitfalls": [
+  "算弱碱/碱性盐时解出的 $x$ 是 $[\\mathrm{OH^-}]$，**别把 $\\mathrm{pOH}$ 直接当 $\\mathrm{pH}$ 交卷**（必用 $14 - \\mathrm{pOH}$ 且自检 $\\mathrm{pH} > 7$）",
+  "写平衡常数**必须标清下标 $K_a$ 或 $K_b$**（光写 $K$ 无分）；卷面**禁写 $\\mathrm{NH_4OH}$**；$\\mathrm{Mg(OH)_2, Be(OH)_2}$ 沉淀不算强碱",
+  "FRQ 禁止随意套用 $x\\approx \\sqrt{aK_a}$（如例 16.13 $\\mathrm{HF}$ 电离率 $7.9\\% > 5\\%$ 必解二次方程）；电离率与浓度**反相关**（越稀越高）",
+  "共轭对**只差 1 个 $\\mathrm{H^+}$**（$\\mathrm{H_2S \\to HS^-}$ 非 $\\mathrm{S^{2-}}$）；换算 $K_b = K_w / K_a$ 必找准共轭酸（求 $\\mathrm{HCO_3^-}$ 的 $K_b$ 须除 $\\mathrm{H_2CO_3}$ 的 $K_a$）",
+  "? 课堂口述「水标 liquid 要不要写进平衡常数？是的要写」结合紧接的「无分母」实为口误/误转，纯液体 $\\mathrm{H_2O(l)}$ **不写入** $K_w$；「醋酸钡/锰酸」分别指醋酸根与碳酸"
+ ],
+ "homework": [
+  "**Ch16 作业（1 号杯与 2 号杯计算）**：本周五（2026-12-18）提交；重点吃透例 16.13（$\\mathrm{HF}$ 二次方程，期末必考 FRQ）",
+  "**期末考试通知**：仅考 **Ch15、Ch16、Ch17**，**纯裸分不 curve**；复习卷含 44 道选择题（必涂卡）+ FRQ 平行题",
+  "**下章衔接**：进入 **Ch17** 3 号杯（同离子效应）与 4 号杯（缓冲溶液 Buffer）"
+ ]
+}
+</script>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="目录">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+  </button>
+  <a class="brand" href="../index.html" title="返回全部课程目录"><span class="dot"></span><span id="brand-name"></span><span class="sep">/</span><span class="subj" id="brand-subj"></span></a>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="reset-btn" type="button">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg><span class="txt" id="reset-txt"></span>
+  </button>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="切换深浅色">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main><article class="article" id="article"></article></main>
+</div>
+
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('lesson-data').textContent);
+  const zh = D.lang !== 'en';
+  const T = zh ? {brand:'课堂笔记', kp:'本节考点', pit:'易错点与存疑', hw:'作业 · 通知 · 下节预告', quiz:'自测', chk:'自查清单', check:'提交', show:'看答案', right:'✓ 回答正确', wrong:'✗ 再想想', ans:'答案：', score:(a,b)=>`自测 ${a}/${b} 答对`, chkScore:(a,b)=>`清单 ${a}/${b} 完成`, doubt:'存疑', teacher:'老师强调', placeholder:'输入答案', reset:'重置进度', toc:'本页内容', g1:'本节内容', g2:'复习'}
+               : {brand:'Class notes', kp:'Key points', pit:'Pitfalls & open questions', hw:'Homework · Notices · Next class', quiz:'Self-check', chk:'Checklist', check:'Check', show:'Show answer', right:'✓ Correct', wrong:'✗ Not quite', ans:'Answer: ', score:(a,b)=>`Self-check ${a}/${b} correct`, chkScore:(a,b)=>`Checklist ${a}/${b} done`, doubt:'unclear', teacher:'teacher', placeholder:'your answer', reset:'Reset progress', toc:'On this page', g1:'This lesson', g2:'Review'};
+  const KEY = 'class-sum:' + (D.subject||'') + ':' + (D.date||'') + ':' + (D.title||'');
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  try{ const th = localStorage.getItem('class-sum:theme'); if(th) document.documentElement.dataset.theme = th; }catch(e){}
+
+  const ICON = {
+    tip:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>',
+    warn:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3l7.5 13h-15z"/><path d="M10 8.5v3.5M10 14.3v.2"/></svg>',
+    note:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.2"/></svg>',
+    check:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg>'
+  };
+
+  function md(src){
+    src = String(src||'');
+    const math = [];
+    src = src.replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\$\n]+?\$/g, m => { math.push(m); return '\u0000M' + (math.length-1) + '\u0000'; });
+    let html = window.marked ? marked.parse(src) : src.replace(/</g,'&lt;').replace(/\n/g,'<br>');
+    html = html.replace(/\u0000M(\d+)\u0000/g, (_,i) => math[+i].replace(/&/g,'&amp;').replace(/</g,'&lt;'));
+    return html.replace(/\[老师\]|\[Teacher\]/g, '<span class="tag">' + T.teacher + '</span>');
+  }
+  function mdInline(src){ const h = md(src).trim(); return h.startsWith('<p>') && h.endsWith('</p>') && h.indexOf('<p>',1)<0 ? h.slice(3,-4) : h; }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; };
+  const plain = s => { const d = el('div', null, mdInline(s)); return d.textContent; };
+  function callout(kind, title, innerHtml){ return el('div', 'callout ' + kind, ICON[kind] + '<div class="bd">' + (title ? '<div class="hd">' + title + '</div>' : '') + innerHtml + '</div>'); }
+
+  function buildQuiz(sec, si){
+    const wrap = el('div','quiz');
+    wrap.appendChild(el('div','quiz-hd', ICON.check + T.quiz));
+    sec.quiz.forEach((q, qi) => {
+      const qid = si + '.' + qi, box = el('div','q'); box.dataset.qid = qid;
+      box.appendChild(el('div','stem', md(q.q)));
+      const ans = Array.isArray(q.answer) ? q.answer : [q.answer];
+      let getVal;
+      if(q.type === 'choice'){
+        const multi = Array.isArray(q.answer) && q.answer.length > 1;
+        q.options.forEach((o, oi) => {
+          const lab = el('label'); const inp = document.createElement('input');
+          inp.type = multi ? 'checkbox' : 'radio'; inp.name = 'q'+qid; inp.value = oi;
+          lab.appendChild(inp); lab.appendChild(el('span', null, '<strong>' + String.fromCharCode(65+oi) + '.</strong> ' + mdInline(o))); box.appendChild(lab);
+        });
+        getVal = () => [...box.querySelectorAll('input:checked')].map(i => +i.value);
+        box._check = v => v.length === ans.length && ans.every(a => v.includes(+a));
+        box._fill = v => box.querySelectorAll('input').forEach(i => i.checked = v.includes(+i.value));
+      } else {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = T.placeholder; box.appendChild(inp);
+        const norm = s => String(s).toLowerCase().replace(/[\s，,。.;；]/g,'');
+        getVal = () => inp.value;
+        box._check = v => ans.some(a => norm(a) === norm(v));
+        box._fill = v => inp.value = v;
+        inp.addEventListener('keydown', e => { if(e.key === 'Enter') check(); });
+      }
+      const row = el('div','row');
+      const b1 = el('button', 'btn', T.check); b1.type = 'button';
+      const b2 = el('button', 'btn ghost', T.show); b2.type = 'button';
+      row.append(b1, b2); box.appendChild(row);
+      const verdict = el('div','verdict'); box.appendChild(verdict);
+      const ansText = q.type === 'choice' ? ans.map(a => String.fromCharCode(65 + +a)).join(', ') : ans[0];
+      box.appendChild(el('div','explain', '<p><strong>' + T.ans + '</strong>' + mdInline(String(ansText)) + '</p>' + (q.explain ? md(q.explain) : '')));
+      function apply(state){
+        box.classList.toggle('correct', state.ok === true);
+        box.classList.toggle('wrong', state.ok === false);
+        box.classList.toggle('revealed', !!state.revealed || state.ok !== undefined);
+        verdict.textContent = state.ok === true ? T.right : state.ok === false ? T.wrong : '';
+      }
+      function check(){
+        const v = getVal(); const ok = box._check(v);
+        const st = store.get(); st[qid] = {v, ok, revealed:true}; store.set(st); apply(st[qid]); score(); renderMath(box);
+      }
+      b1.addEventListener('click', check);
+      b2.addEventListener('click', () => { const st = store.get(); st[qid] = Object.assign(st[qid]||{}, {revealed:true}); store.set(st); apply(st[qid]); renderMath(box); });
+      const saved = store.get()[qid]; if(saved){ if(saved.v !== undefined) box._fill(saved.v); apply(saved); }
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
+  function buildChecklist(sec, si){
+    const wrap = el('div','chk');
+    const hd = el('div','chk-hd', '<span class="l">' + ICON.check + (sec.checklist_title || T.chk) + '</span><span class="cnt"></span>');
+    wrap.appendChild(hd);
+    const cnt = hd.querySelector('.cnt');
+    const total = sec.checklist.length;
+    function updCnt(){
+      const done = wrap.querySelectorAll('input:checked').length;
+      cnt.textContent = done + '/' + total;
+    }
+    sec.checklist.forEach((item, ci) => {
+      const cid = 'chk:' + si + '.' + ci;
+      const lab = el('label');
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      const saved = !!store.get()[cid];
+      inp.checked = saved;
+      lab.classList.toggle('done', saved);
+      lab.appendChild(inp);
+      lab.appendChild(el('span', null, mdInline(item)));
+      inp.addEventListener('change', () => {
+        const st = store.get(); st[cid] = inp.checked; store.set(st);
+        lab.classList.toggle('done', inp.checked);
+        updCnt(); score();
+      });
+      wrap.appendChild(lab);
+    });
+    updCnt();
+    return wrap;
+  }
+
+  function score(){
+    const qAll = document.querySelectorAll('.q').length;
+    const cAll = document.querySelectorAll('.chk input[type=checkbox]').length;
+    const p = document.getElementById('progress'); if(!p) return;
+    if(!qAll && !cAll){ p.style.display = 'none'; return; }
+    const st = store.get();
+    const qOk = Object.entries(st).filter(([k,v]) => !k.startsWith('chk:') && v && v.ok).length;
+    const cOk = Object.entries(st).filter(([k,v]) => k.startsWith('chk:') && v === true).length;
+    const parts = [];
+    if(qAll) parts.push(T.score(qOk, qAll));
+    if(cAll) parts.push(T.chkScore(cOk, cAll));
+    p.querySelector('.txt').textContent = parts.join(' · ');
+    const pct = (qOk + cOk) / (qAll + cAll);
+    p.querySelector('.bar>span').style.width = (100 * pct) + '%';
+  }
+  function renderMath(root){
+    if(window.renderMathInElement) renderMathInElement(root, {delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+      {left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}], throwOnError:false});
+  }
+  function runScripts(node){
+    node.querySelectorAll('script').forEach(old => { const s = document.createElement('script'); [...old.attributes].forEach(a => s.setAttribute(a.name, a.value)); s.textContent = old.textContent; old.replaceWith(s); });
+  }
+
+  function render(){
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.title = plain(D.title || '') || document.title;
+    document.getElementById('brand-name').textContent = T.brand;
+    document.getElementById('brand-subj').textContent = D.subject || '';
+    document.getElementById('reset-txt').textContent = T.reset;
+
+    const art = document.getElementById('article');
+    art.appendChild(el('div','crumbs', [D.subject, D.date].filter(Boolean).map(x => '<span>' + x + '</span>').join('<span class="chev">›</span>')));
+    art.appendChild(el('h1','title', mdInline(D.title || '')));
+    if(D.summary) art.appendChild(el('p','lede', mdInline(D.summary)));
+    if(D.key_points && D.key_points.length){
+      art.appendChild(callout('tip', T.kp, '<ul>' + D.key_points.map(k => '<li>' + mdInline(k) + '</li>').join('') + '</ul>'));
+    }
+
+    const lessonNav = [], reviewNav = [];
+    (D.sections||[]).forEach((sec, si) => {
+      const id = sec.id || ('s' + (si+1));
+      const h = el('h2', null, mdInline(sec.title)); h.id = id; art.appendChild(h);
+      const body = el('div', 'body', md(sec.body_md));
+      body.querySelectorAll('blockquote').forEach(bq => { const c = callout('note', '', bq.innerHTML); bq.replaceWith(c); });
+      art.appendChild(body);
+      if(sec.viz_html) art.appendChild(el('div','viz', sec.viz_html));
+      if(sec.checklist && sec.checklist.length) art.appendChild(buildChecklist(sec, si));
+      if(sec.quiz && sec.quiz.length) art.appendChild(buildQuiz(sec, si));
+      lessonNav.push([id, sec.title]);
+    });
+    if((D.pitfalls && D.pitfalls.length) || (D.homework && D.homework.length)) art.appendChild(el('hr'));
+    if(D.pitfalls && D.pitfalls.length){
+      const h = el('h2', null, T.pit); h.id = 'pitfalls'; art.appendChild(h);
+      const items = D.pitfalls.map(p => { const doubt = /^\s*[?？]/.test(p); return '<li>' + (doubt ? '<span class="tag doubt">' + T.doubt + '</span>' : '') + mdInline(p.replace(/^\s*[?？]\s*/, '')) + '</li>'; }).join('');
+      art.appendChild(callout('warn', '', '<ul>' + items + '</ul>'));
+      reviewNav.push(['pitfalls', T.pit]);
+    }
+    if(D.homework && D.homework.length){
+      const h = el('h2', null, T.hw); h.id = 'homework'; art.appendChild(h);
+      art.appendChild(el('ul', null, D.homework.map(x => '<li>' + mdInline(x) + '</li>').join('')));
+      reviewNav.push(['homework', T.hw]);
+    }
+
+    const sb = document.getElementById('sidebar');
+    const group = (label, items) => items.length ? '<div class="side-group"><div class="side-label">' + label + '</div><ul class="side-list">' + items.map(([id,t]) => '<li><a href="#' + id + '">' + mdInline(t) + '</a></li>').join('') + '</ul></div>' : '';
+    sb.innerHTML = group(T.g1, lessonNav) + group(T.g2, reviewNav) + '<div class="progress" id="progress"><span class="txt"></span><div class="bar"><span></span></div></div>';
+
+    runScripts(art); renderMath(document.body); score();
+
+    const links = [...document.querySelectorAll('.side-list a')];
+    const heads = [...art.querySelectorAll('h2[id]')];
+    function spy(){
+      let cur = heads[0] && heads[0].id;
+      for(const h of heads){ if(h.getBoundingClientRect().top < 120) cur = h.id; }
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    }
+    addEventListener('scroll', spy, {passive:true}); spy();
+    document.querySelectorAll('.side-list a').forEach(a => a.addEventListener('click', () => sb.classList.remove('open')));
+  }
+
+  document.getElementById('menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next;
+    try{ localStorage.setItem('class-sum:theme', next); }catch(e){}
+  });
+  document.getElementById('reset-btn').addEventListener('click', () => { store.set({}); location.reload(); });
+  window.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

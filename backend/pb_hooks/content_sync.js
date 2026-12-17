@@ -1,8 +1,9 @@
-// 「从仓库发布资料」：把 pb_hooks/content/*.md 同步成资料库里的条目。
+// 「从仓库发布资料」：把 pb_hooks/content/*.md 和 *.html 同步成资料库里的条目。
 // 模块，不是钩子文件；在 handler 内用 require(`${__hooks}/content_sync.js`) 引入。
 //
-// 每个 .md 文件 = 一条资料：文件名（去掉 .md）就是编号 slug，编号不变，条目就一直是同一条（链接不变）。
-//   - 文件开头是 --- 包起来的元数据（见 content/README.md），后面是笔记正文（Markdown，公式用 $…$）
+// 每个 .md / .html 文件 = 一条资料：文件名（去掉后缀）就是编号 slug，编号不变，条目就一直是同一条（链接不变）。
+//   - .md 文件开头用 --- ... --- 包起来写元数据，后面是笔记正文（Markdown，公式用 $…$）
+//   - .html 文件开头用 <!-- --- ... --- --> 包起来写元数据，后面是交互 HTML 正文（同步时会去掉元数据注释）
 //   - 仓库里没有 → 新建（直接上架）；内容变了 → 原条目换文件、改元数据；文件被删 → 下架（removed）
 //   - 服务端直接写库，不走上传接口，所以不占每日上传名额，也不受审核流程限制
 // 出错只记日志，不会影响后端启动；一个文件有问题不影响别的文件。
@@ -11,18 +12,15 @@ const BOT_EMAIL = "content-bot@openph.invalid" // 不是真实邮箱：发布账
 const BOT_NAME = "openPH 资料组"
 const CURRICULA = ["IB", "AP", "A-Level", "通用"]
 const MAX_BYTES = 2 * 1024 * 1024
+const HTML_TAG_RE = /<\s*(!doctype\s+html|html|head|body|meta|title|script|style|div|p|h[1-6]|a|span|svg)\b/i
 
 function log(msg) {
   console.log("[content-sync] " + msg)
 }
 
-// 解析开头的 --- 元数据（一行一个 key: value）；没有元数据返回 null
-function parse(raw) {
-  const text = raw.replace(/^﻿/, "").replace(/\r\n?/g, "\n")
-  const m = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text)
-  if (!m) return null
+function parseMetaBlock(block) {
   const meta = {}
-  for (const line of m[1].split("\n")) {
+  for (const line of block.split("\n")) {
     if (!line.trim() || /^\s*#/.test(line)) continue
     const kv = /^([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(line)
     if (!kv) continue
@@ -30,7 +28,20 @@ function parse(raw) {
     if (/^(".*"|'.*')$/.test(v)) v = v.slice(1, -1)
     meta[kv[1].toLowerCase()] = v
   }
-  return { meta: meta, body: text.slice(m[0].length).replace(/^\n+/, "") }
+  return meta
+}
+
+// 解析开头的元数据（一行一个 key: value）；没有元数据返回 null。
+// markdown 用 --- ... ---，html 用 <!-- --- ... --- -->（保留本地直接用浏览器打开的能力）。
+function parse(raw, kind) {
+  const text = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
+  const re =
+    kind === "html"
+      ? /^<!--\s*---[ \t]*\n([\s\S]*?)\n---[ \t]*\s*-->[ \t]*(?:\n|$)/
+      : /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/
+  const m = re.exec(text)
+  if (!m) return null
+  return { meta: parseMetaBlock(m[1]), body: text.slice(m[0].length).replace(/^\n+/, "") }
 }
 
 function buildTags(meta) {
@@ -101,25 +112,42 @@ function sync() {
   let bot = null
   for (const ent of entries) {
     const fname = ent.name()
-    if (ent.isDir() || !/\.md$/i.test(fname) || /^readme\.md$/i.test(fname) || fname.charAt(0) === "_") continue
-    const slug = fname.replace(/\.md$/i, "")
+    const mExt = /\.(md|html)$/i.exec(fname)
+    if (ent.isDir() || !mExt || /^readme\.md$/i.test(fname) || fname.charAt(0) === "_") continue
+    const ext = "." + mExt[1].toLowerCase()
+    const kind = ext === ".html" ? "html" : "markdown"
+    const slug = fname.slice(0, -ext.length)
+    if (seen[slug]) {
+      log("跳过 " + fname + "：编号 " + slug + " 与其他文件重复")
+      continue
+    }
     seen[slug] = true
     try {
       const bytes = $os.readFile(`${dir}/${fname}`)
       if (bytes.length > MAX_BYTES) throw new Error("文件超过 2 MB")
       const raw = toString(bytes)
-      const parsed = parse(raw)
-      if (!parsed) throw new Error("文件开头缺少 --- 包起来的元数据")
+      if (raw.indexOf("\0") >= 0) throw new Error("文件包含空字节，必须是 UTF-8 文本")
+      const parsed = parse(raw, kind)
+      if (!parsed) {
+        throw new Error(
+          kind === "html"
+            ? "文件开头缺少 <!-- --- ... --- --> 包起来的元数据"
+            : "文件开头缺少 --- 包起来的元数据"
+        )
+      }
       const bad = validate(slug, parsed.meta)
       if (bad) throw new Error(bad)
       if (!parsed.body.trim()) throw new Error("正文是空的")
+      if (kind === "html" && !HTML_TAG_RE.test(parsed.body.slice(0, 2048))) {
+        throw new Error("正文看起来不像 HTML")
+      }
 
       const hash = $security.sha256(raw)
       let rec = null
       try {
         rec = $app.findFirstRecordByData("materials", "source", slug)
       } catch (_) {}
-      if (rec && rec.getString("source_hash") === hash) continue // 没变
+      if (rec && rec.getString("source_hash") === hash && rec.getString("kind") === kind) continue // 没变
 
       const m = parsed.meta
       const isNew = !rec
@@ -128,22 +156,23 @@ function sync() {
         rec = new Record($app.findCollectionByNameOrId("materials"))
         rec.set("id", recordId(slug))
         rec.set("author", bot.id)
-        rec.set("kind", "markdown")
+        rec.set("kind", kind)
         rec.set("status", "approved")
         rec.set("views", 0)
         rec.set("source", slug)
       } else if (!rec.getString("source_hash")) {
         rec.set("status", "approved") // 之前因为文件被删而下架，现在文件回来了
       }
+      rec.set("kind", kind)
       rec.set("title", m.title)
       rec.set("summary", m.summary || "")
       rec.set("curriculum", m.curriculum)
       rec.set("subject", m.subject)
       rec.set("tags", JSON.stringify(buildTags(m)))
-      rec.set("file", $filesystem.fileFromBytes(toBytes(parsed.body), slug + ".md"))
+      rec.set("file", $filesystem.fileFromBytes(toBytes(parsed.body), slug + ext))
       rec.set("source_hash", hash)
       $app.save(rec)
-      log((isNew ? "新建 " : "更新 ") + slug)
+      log((isNew ? "新建 " : "更新 ") + slug + " (" + kind + ")")
     } catch (err) {
       log("跳过 " + fname + "：" + (err && err.message ? err.message : err))
     }

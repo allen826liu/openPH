@@ -56,7 +56,7 @@ tail -n 50 ~/openph-backend/logs/pocketbase.log
 
 ### 从仓库发布资料（不用登录网站）
 
-笔记 Markdown 放进 `backend/pb_hooks/content/`（写法见该目录的 `README.md`），合并到 `main` 后，后端重启时和之后每 10 分钟自动同步进资料库：新文件上架、改了的文件原条目换内容（链接不变）、删掉的文件下架。不占每日上传名额。日志里搜 `content-sync`。
+笔记 Markdown（`.md`）和交互讲义（`.html`）放进 `backend/pb_hooks/content/`（写法见该目录的 `README.md`），合并到 `main` 后，后端重启时和之后每 10 分钟自动同步进资料库：新文件上架、改了的文件原条目换内容（链接不变）、删掉的文件下架。不占每日上传名额。日志里搜 `content-sync`。
 
 ### 部署后端时网站不中断
 

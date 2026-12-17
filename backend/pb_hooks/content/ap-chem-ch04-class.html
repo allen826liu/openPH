@@ -1,0 +1,592 @@
+<!--
+---
+title: AP Chemistry Unit 4 · Ch04 酸碱电离、溶解性、水解与滴定
+summary: AP Chemistry Ch04 课堂讲解：水溶液反应全景：电解质分类、酸碱电离箭头、溶解性沉淀、净离子拆写、盐类水解与中和滴定。
+curriculum: AP
+subject: Chemistry
+course: ap-chem
+unit: 4
+tags: Ch04, 课堂讲解
+---
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch04 酸碱电离、溶解性、水解与滴定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+/* 视觉风格参考 Claude 官方文档：暖白纸色底、衬线标题、无衬线正文、三栏布局、圆角提示框 */
+:root{
+  --page:#faf9f5; --surface:#ffffff; --sidebar:#f5f4ee;
+  --ink:#141413; --ink-2:#3d3d3a; --muted:#73726c; --faint:#a3a29b;
+  --line:#e8e6dc; --line-2:#dedcd1;
+  --hover:rgba(20,20,19,.05); --active:rgba(20,20,19,.08);
+  --link:#2b65c4; --clay:#c96442; --clay-soft:#f6ece6; --clay-line:#ebcfc2;
+  --note:#2b65c4; --note-soft:#edf2fb; --note-line:#cfdcf2;
+  --warn:#a15c07; --warn-soft:#fbf3e4; --warn-line:#f0dcb4;
+  --ok:#2f7d4f; --ok-soft:#ebf5ee; --ok-line:#c6e3cf;
+  --bad:#b3372b; --bad-soft:#fbeceb; --bad-line:#f1cbc7;
+  --code-bg:#f0eee6;
+  --serif:"Source Serif 4", Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sans:Inter, system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+    --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+    --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+    --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+    --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+    --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+    --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+    --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+    --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+    --code-bg:#262624;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+  --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+  --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+  --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+  --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+  --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+  --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+  --code-bg:#262624;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--page);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--sans);color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none;opacity:.8}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--clay)}
+.brand .sep{color:var(--faint);font-weight:400}
+.brand .subj{font-weight:500;color:var(--ink-2)}
+.topbar .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:transparent;color:var(--ink-2);font:500 13px var(--sans);cursor:pointer}
+.icon-btn:hover{background:var(--hover)}
+.menu-btn{display:none}
+
+/* 三栏 */
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:20px 12px 24px 16px;border-right:1px solid var(--line);background:var(--sidebar)}
+.side-group{margin:0 0 18px}
+.side-label{padding:0 10px 6px;font:600 13px var(--sans);color:var(--ink)}
+.side-list{list-style:none;margin:0;padding:0}
+.side-list a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink-2);font-size:14px;line-height:1.45}
+.side-list a:hover{background:var(--hover);text-decoration:none}
+.side-list a.active{background:var(--active);color:var(--ink);font-weight:500}
+.progress{margin:6px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--clay);width:0;transition:width .3s}
+
+main{min-width:0;padding:36px 48px 120px}
+.article{max-width:740px;margin:0 auto}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumbs .chev{color:var(--faint)}
+h1.title{font:600 34px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+.lede{font-size:17px;color:var(--muted);margin:0 0 28px}
+.article h2{font:600 24px/1.3 var(--serif);margin:48px 0 14px;padding-top:4px;color:var(--ink)}
+.article h3{font:600 18px/1.4 var(--sans);margin:28px 0 10px}
+.article p{margin:0 0 16px;color:var(--ink-2)}
+.article li{color:var(--ink-2);margin:4px 0}
+.article strong{color:var(--ink);font-weight:600}
+.article hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.article code{font:0.88em var(--mono);background:var(--code-bg);padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+.article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.6 var(--mono)}
+.article pre code{background:none;border:0;padding:0}
+.article table{width:max-content;max-width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 20px;font-size:15px;display:block;overflow-x:auto}
+.article th{text-align:left;font-weight:600;color:var(--ink);background:var(--hover)}
+.article th,.article td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.article tr:last-child td{border-bottom:0}
+.article blockquote{margin:0 0 16px;padding:12px 16px;border:1px solid var(--note-line);background:var(--note-soft);border-radius:12px;color:var(--ink-2)}
+.article blockquote p:last-child{margin:0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+
+/* 提示框（文档里的 Note / Tip / Warning） */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);margin:0 0 20px}
+.callout .ic{flex:none;width:20px;height:20px;margin-top:2px}
+.callout .bd{min-width:0;flex:1}
+.callout .hd{font-weight:600;color:var(--ink);margin-bottom:4px}
+.callout ul{margin:0;padding-left:18px}
+.callout li{margin:3px 0}
+.callout.tip{background:var(--clay-soft);border-color:var(--clay-line)} .callout.tip .ic{color:var(--clay)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn-line)} .callout.warn .ic{color:var(--warn)}
+.callout.note{background:var(--note-soft);border-color:var(--note-line)} .callout.note .ic{color:var(--note)}
+.tag{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.02em;padding:4px 7px;border-radius:6px;background:var(--clay-soft);color:var(--clay);border:1px solid var(--clay-line);margin-right:6px;vertical-align:2px}
+.tag.doubt{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+
+.viz{margin:4px 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.viz input[type=range]{accent-color:var(--clay)}
+
+/* 自测卡片 */
+.quiz{margin:8px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.quiz-hd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.q{padding:16px;border-bottom:1px solid var(--line);transition:background .2s}
+.q:last-child{border-bottom:0}
+.q .stem{color:var(--ink);margin-bottom:10px}
+.q .stem p{margin:0;color:var(--ink)}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink-2)}
+.q label:hover{background:var(--hover)}
+.q label input{margin-top:5px;accent-color:var(--clay)}
+.q input[type=text]{font:15px var(--sans);padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);min-width:220px;max-width:100%}
+.q input[type=text]:focus{outline:2px solid var(--clay-line);border-color:var(--clay)}
+.q .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{height:32px;padding:0 14px;border-radius:8px;font:500 13px var(--sans);cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--page)}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+.btn:hover{opacity:.88}
+.q.correct{background:var(--ok-soft)} .q.wrong{background:var(--bad-soft)}
+.q .verdict{display:none;font:600 13px var(--sans);margin-top:10px}
+.q.correct .verdict{display:block;color:var(--ok)} .q.wrong .verdict{display:block;color:var(--bad)}
+.q .explain{display:none;margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.q .explain p:last-child{margin-bottom:0}
+.q.revealed .explain{display:block}
+
+/* 自查清单（适合 Seminar / 写作 / 项目实操类课程） */
+.chk{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.chk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.chk-hd .l{display:flex;align-items:center;gap:8px}
+.chk-hd .cnt{font:500 12px var(--mono);color:var(--muted)}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink-2);transition:background .15s}
+.chk label:last-child{border-bottom:0}
+.chk label:hover{background:var(--hover)}
+.chk label input{margin-top:4px;accent-color:var(--clay);flex:none}
+.chk label.done{background:var(--ok-soft);color:var(--muted)}
+.chk label.done span{text-decoration:line-through;text-decoration-color:var(--faint)}
+
+@media (max-width: 860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:56px;left:0;bottom:0;width:min(300px,85vw);height:auto;z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:none}
+  .sidebar.open{transform:none;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .menu-btn{display:inline-flex}
+  .brand .subj,.brand .sep{display:none}
+  main{padding:24px 16px 100px}
+  h1.title{font-size:28px}
+  .article h2{font-size:21px;margin-top:40px}
+  .icon-btn .txt{display:none}
+}
+</style>
+</head>
+<body>
+<!--
+  class-sum 模板。只需替换下面 lesson-data 里的 JSON（以及 <title>）。字段：
+  subject, title, date, lang("en"|"zh"), summary?(一句话导语，可选)
+  key_points: [md]                         老师强调的考点（顶部提示框）
+  sections: [{ id, title, body_md, viz_html?, checklist_title?, checklist?: [md], quiz?: [
+      {type:"choice", q, options:[md], answer: 下标(0起) 或 [下标...], explain}
+      {type:"fill",   q, answer: "标准答案" 或 ["可接受答案"...], explain}
+  ]}]                                       大纲 = sections 标题；核心概念/例题写在 body_md；checklist 为可勾选自查清单（可选）
+  pitfalls: [md]   易错点；以 "?" 开头的条目会标成“存疑（录音没讲清）”
+  homework: [md]   作业/通知/下节预告
+  body_md 里可用 Markdown、$行内$ / $$块级$$ 公式；"[老师]" 会渲染成老师强调的标签；
+  "> " 引用块会渲染成蓝色 Note 提示框。viz_html 是可选的小可视化（HTML + <script>），原样插入并执行。
+-->
+<script id="lesson-data" type="application/json">
+{
+ "subject": "AP Chemistry",
+ "title": "Ch04 酸碱电离、溶解性、水解与滴定",
+ "date": "2026-12-01",
+ "lang": "zh",
+ "summary": "水溶液反应全景：电解质分类、酸碱电离箭头、溶解性沉淀、净离子拆写、盐类水解与中和滴定。",
+ "key_points": [
+  "**答题铁律**：证明酸/碱/盐的酸碱性直接甩方程式（dissociation 或 hydrolysis），不写小作文",
+  "**电解质分类**：离子化合物（含沉淀 $Mg(OH)_2$）+ 强酸 = **SE**；弱酸 + 氨水 = **WE**；其余分子 = **NE**",
+  "**箭头与拆写**：酸每步只拆 **1 $H^+$**；弱/沉淀用 $\\rightleftharpoons$；净离子拆写双条件 **`aq` 且 `strong`**",
+  "**滴定不变式**：**$n(H^+) = n(OH^-)$**（与强弱无关，二元酸 $H_2SO_4$ 必乘 2）"
+ ],
+ "sections": [
+  {
+   "id": "electrolytes",
+   "title": "1 · 强 / 弱 / 非电解质分类（Table 4.3）",
+   "body_md": "> **核心**：分类只看结构——离子化合物一律 SE（哪怕是沉淀），分子里只有强酸 SE、弱酸和氨水 WE。\n\n[老师] 酸碱写 **dissociation**，盐写 **hydrolysis**；看清题干要求，直接甩方程式！\n\n| 类别 | 包含物质 | 导电性 | 高频考点（Quiz Q3 & 复习 Q19–21） |\n|---|---|---|---|\n| **SE（强）** | **所有离子化合物** + **强酸** | 很亮 | $LiClO_4, CuSO_4, HClO_3, H_2SO_4$, **$Mg(OH)_2$（沉淀离子化合物仍属 SE！）** |\n| **WE（弱）** | **所有弱酸** + **氨水** | 微亮 | $HClO, HF$, **$H_2S$（Q21 订正选 D）**, 有机酸, $NH_3\\cdot H_2O$ |\n| **NE（非）** | 其余分子与惰性气体 | 不亮 | $H_2O$, 醇 ($C_3H_7OH$), 糖 ($C_{12}H_{22}O_{11}$), $Ar$ |",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "下列物质全部属于 **Strong Electrolyte（SE）** 的是？",
+     "options": [
+      "$LiClO_4$、$HClO_3$、$Mg(OH)_2$、$H_2SO_4$",
+      "$HClO$、$HF$、$Mg(OH)_2$、$H_2SO_4$",
+      "$LiClO_4$、$H_2O$、$CuSO_4$、蔗糖",
+      "$HClO_3$、丙醇、$CuSO_4$、$HF$"
+     ],
+     "answer": 0,
+     "explain": "所有离子化合物（含沉淀 $Mg(OH)_2$）和强酸一律归为 SE。"
+    },
+    {
+     "type": "choice",
+     "q": "复习卷 Q21：下列选项中只包含**弱酸**的是？",
+     "options": [
+      "$H_2S$",
+      "$HF, HBr$",
+      "$HI, HNO_3, HBr$",
+      "none of the above"
+     ],
+     "answer": 0,
+     "explain": "$H_2S$ 不在强酸白名单中，是弱酸；$HBr, HI, HNO_3$ 均为强酸。"
+    }
+   ]
+  },
+  {
+   "id": "arrows",
+   "title": "2 · 酸碱电离、强酸白名单与箭头规范",
+   "body_md": "> **核心**：酸每步只拆 **1 mol $H^+$**，碱一步拆全 $OH^-$；强用单箭头 $\\to$，弱/沉淀用双半箭头 $\\rightleftharpoons$（禁写 $\\leftrightarrow$）。\n\n### 强酸白名单（第 2–4 周期 5/6/7 主族）\n| 主族 | 含氧强酸 | 无氧强酸 |\n|---|---|---|\n| 5A / 6A | **$HNO_3$**、**$H_2SO_4$（仅第一步）** | — |\n| 7A | $HClO_4, HClO_3, HBrO_4, HBrO_3, HIO_4, HIO_3$ | **$HCl, HBr, HI$**（**$HF$ 是弱酸**） |\n\n- **硫酸两步陷阱**：$H_2SO_4(aq) \\to H^+(aq) + HSO_4^-(aq)$；第二步弱电离：$HSO_4^-(aq) \\rightleftharpoons H^+(aq) + SO_4^{2-}(aq)$。\n- **有机弱酸**：仅连 O 的 H 电离：$CH_3COOH \\rightleftharpoons H^+ + CH_3COO^-$。\n- **碱与水**：\n  - **强碱（$\\to$）**：1A 全部 + $Ca/Sr/Ba(OH)_2$（一步拆全，如 $Ba(OH)_2 \\to Ba^{2+} + 2OH^-$）。\n  - **沉淀碱（$\\rightleftharpoons$）**：$Be/Mg/Al/Cu/Fe(OH)_x$（如 $Cu(OH)_2(s) \\rightleftharpoons Cu^{2+} + 2OH^-$）。\n  - **唯一无机弱碱（$\\rightleftharpoons$）**：$NH_3\\cdot H_2O \\rightleftharpoons NH_4^+ + OH^-$（或 $NH_3 + H_2O \\rightleftharpoons NH_4^+ + OH^-$）。\n  - **水自偶电离**：$H_2O(l) \\rightleftharpoons H^+(aq) + OH^-(aq)$（25°C 中性 $\\text{pH}=7$）。\n- **拆写三检（Quiz Q1）**：整体拆分 + 化合价 + 配系数，如 $(NH_4)_3PO_4 \\to 3NH_4^+ + PO_4^{3-}$、$K_2SO_4 \\to 2K^+ + SO_4^{2-}$。\n\n👇 **拖动电离度看分子/离子比例与灯泡亮度**：",
+   "viz_html": "<div><div style='display:flex;flex-wrap:wrap;gap:12px;align-items:center'><button type='button' id='dz-strong' style='font:inherit;padding:4px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--page);color:var(--ink);cursor:pointer'>HCl（100%）<\/button><button type='button' id='dz-weak' style='font:inherit;padding:4px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--page);color:var(--ink);cursor:pointer'>HAc（5%）<\/button><button type='button' id='dz-non' style='font:inherit;padding:4px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--page);color:var(--ink);cursor:pointer'>普通分子（0%）<\/button><label style='flex:1;min-width:190px'>电离百分比 <b id='dz-pv'>5<\/b>%<input id='dz-p' type='range' min='0' max='100' value='5' style='width:100%'><\/label><\/div><div style='display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:10px'><svg id='dz-svg' viewBox='0 0 260 220' style='width:260px;max-width:100%;height:auto'><\/svg><div style='flex:1;min-width:180px'><svg viewBox='0 0 80 110' style='width:80px;height:auto'><circle id='dz-glow' cx='40' cy='40' r='38' fill='var(--warn)' opacity='0'><\/circle><circle cx='40' cy='40' r='26' fill='none' stroke='var(--muted)' stroke-width='3'><\/circle><circle id='dz-bulb' cx='40' cy='40' r='24' fill='var(--warn)' opacity='0.1'><\/circle><rect x='28' y='66' width='24' height='18' fill='var(--muted)'><\/rect><\/svg><div id='dz-txt' style='font-size:15px;margin-top:6px'><\/div><div id='dz-eq' style='font-family:var(--mono);font-size:14.5px;margin-top:6px'><\/div><\/div><\/div><div style='font-size:13px;color:var(--muted);margin-top:6px'><span style='color:var(--muted)'>●<\/span> 完整分子　<span style='color:var(--bad)'>●<\/span> H⁺　<span style='color:var(--link)'>●<\/span> 阴离子<\/div><\/div><script>(function(){var g=function(i){return document.getElementById(i)};var svg=g('dz-svg'),ns='http://www.w3.org/2000/svg';var bk=document.createElementNS(ns,'path');bk.setAttribute('d','M20 10 L20 205 Q20 215 30 215 L230 215 Q240 215 240 205 L240 10');bk.setAttribute('fill','none');bk.setAttribute('stroke','var(--muted)');bk.setAttribute('stroke-width','2');svg.appendChild(bk);var pts=[],seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}for(var i=0;i<100;i++){var c=document.createElementNS(ns,'circle');c.setAttribute('r','5');svg.appendChild(c);var c2=document.createElementNS(ns,'circle');c2.setAttribute('r','3.5');svg.appendChild(c2);pts.push({c:c,c2:c2,x:30+rnd()*200,y:30+rnd()*175,dx:(rnd()-0.5)*14,dy:(rnd()-0.5)*14})}function draw(){var p=+g('dz-p').value;g('dz-pv').textContent=p;for(var i=0;i<100;i++){var o=pts[i],ion=i<p;o.c.setAttribute('cx',o.x);o.c.setAttribute('cy',o.y);o.c.setAttribute('fill',ion?'var(--link)':'var(--muted)');o.c.setAttribute('r',ion?'4':'5');o.c2.setAttribute('cx',ion?o.x+o.dx:o.x);o.c2.setAttribute('cy',ion?o.y+o.dy:o.y);o.c2.setAttribute('fill','var(--bad)');o.c2.setAttribute('opacity',ion?'1':'0')}var b=0.08+0.92*p/100;g('dz-bulb').setAttribute('opacity',b);g('dz-glow').setAttribute('opacity',0.38*p/100);g('dz-txt').innerHTML='分子 '+(100-p)+' 个，H⁺ '+p+' 个，阴离子 '+p+' 个<br>灯泡亮度：'+(p>=99?'非常亮（SE）':(p>=50?'较亮':(p>0?'微微亮（WE）':'不亮（NE）')));g('dz-eq').textContent=p>=100?'HA → H⁺ + A⁻（单向 single arrow）':(p>0?'HA ⇌ H⁺ + A⁻（双半箭头 half arrows）':'无电离（Non-electrolyte）')}g('dz-p').addEventListener('input',draw);g('dz-strong').addEventListener('click',function(){g('dz-p').value=100;draw()});g('dz-weak').addEventListener('click',function(){g('dz-p').value=5;draw()});g('dz-non').addEventListener('click',function(){g('dz-p').value=0;draw()});draw()})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "以下四个电离方程式中，箭头或拆分**错误**的是？",
+     "options": [
+      "$HSO_4^-(aq) \\to H^+(aq) + SO_4^{2-}(aq)$",
+      "$H_2SO_4(aq) \\to H^+(aq) + HSO_4^-(aq)$",
+      "$Cu(OH)_2(s) \\rightleftharpoons Cu^{2+}(aq) + 2OH^-(aq)$",
+      "$(NH_4)_3PO_4(aq) \\to 3NH_4^+(aq) + PO_4^{3-}(aq)$"
+     ],
+     "answer": 0,
+     "explain": "$HSO_4^-$ 不在强酸白名单里，必须用双半箭头 $\\rightleftharpoons$。"
+    }
+   ]
+  },
+  {
+   "id": "solubility",
+   "title": "3 · 溶解性规则（Table 4.1）与沉淀颜色",
+   "body_md": "> **核心**：先背“绝对可溶四件套”（无任何例外），直接秒杀 80% 题！\n\n- **绝对可溶四件套（均 `aq`）**：**$NO_3^-$**、**$CH_3COO^-$**（含 $(CH_3COO)_2Pb$）、**$NH_4^+$**、**碱金属 1A**（$Li^+\\text{–}Cs^+$）。\n\n| 离子 | 溶解规律与例外 | 高频沉淀颜色 |\n|---|---|---|\n| **$Cl^-, Br^-, I^-$** | 例外沉淀：$Ag^+, Hg_2^{2+}, Pb^{2+}$ | $AgCl$ 白 → $AgBr$ 浅黄 → $AgI$ 黄；$Hg_2Cl_2$ 白（$HgCl_2$ 可溶） |\n| **$SO_4^{2-}$** | 例外沉淀：$Ba^{2+}, Hg_2^{2+}, Pb^{2+}$ | 多为白色（$BaSO_4, PbSO_4$） |\n| **$S^{2-}$** | 多沉淀；1A、$NH_4^+$、$Ca/Sr/BaS$ 可溶 | 多为黑色 |\n| **$CO_3^{2-}, PO_4^{3-}$** | 除 1A、$NH_4^+$ 外全沉淀 | 多为白色 |\n| **$OH^-$** | 除 1A、$Ca/Sr/Ba$ 外全沉淀 | $Mg/Al(OH)_x$ 白；$Cu(OH)_2$ 蓝絮；$Fe(OH)_2$ 绿；$Fe(OH)_3$ 黄/棕黄 |",
+   "quiz": [
+    {
+     "type": "fill",
+     "q": "mercury(I) chloride（氯化亚汞，白色沉淀）的化学式是？",
+     "answer": [
+      "Hg2Cl2",
+      "Hg₂Cl₂"
+     ],
+     "explain": "亚汞离子是双原子 $Hg_2^{2+}$，配两个 $Cl^-$ 得 $Hg_2Cl_2$。"
+    }
+   ]
+  },
+  {
+   "id": "net-ionic",
+   "title": "4 · 复分解与净离子方程式",
+   "body_md": "> **核心**：拆离子唯一双条件 = **`aq`（可溶）且 `strong`（离子化合物或强酸）**；水/沉淀/弱酸/弱碱全照抄！\n\n- **三步写净离子**：① $AB+CD \\to AD+BC$（无机阳左阴右；有机 C-H-O 在左，如 $(CH_3COO)_2Pb$）；② 拆 `aq + strong`；③ 划旁观离子（spectator，非催化剂！）并化简系数。\n- **高频速查**：Q9（勘误 $Ca^{2+}$）$Ca^{2+}+CO_3^{2-}\\to CaCO_3(s)$；Q10 $Pb^{2+}+2Cl^-\\to PbCl_2(s)$；Q12 $HBr+NH_3\\to NH_4Br$（$NH_3$ 不拆，旁观仅 $Br^-$）。\n\n👇 **切换经典反应与双陷阱题，逐步拆解净离子**：",
+   "viz_html": "<div id='ni-lab'><div style='font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px'>选择 Quiz / 复习卷经典反应（点击切换）：<\/div><div id='ni-btns' style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px'><\/div><div id='ni-steps' style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px'><\/div><div style='padding:12px 14px;border-radius:10px;background:var(--page);border:1px solid var(--line)'><div id='ni-title' style='font-weight:600;font-size:15px;color:var(--ink);margin-bottom:8px'><\/div><div id='ni-cards' style='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px'><\/div><div id='ni-eq' style='padding:10px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-family:var(--mono);font-size:13.5px;line-height:1.75;overflow-x:auto'><\/div><div id='ni-tip' style='font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.55'><\/div><\/div><\/div><script>(function(){var R=[{id:'q4a',label:'Q4-a 强酸+强碱',title:'Q4-a：可溶强酸 + 可溶强碱（经典中和模板）',items:[{f:'2 HBr(aq)',aq:true,st:true,why:'可溶强酸'},{f:'Ca(OH)₂(aq)',aq:true,st:true,why:'澄清石灰水，可溶离子化合物'},{f:'CaBr₂(aq)',aq:true,st:true,why:'可溶离子化合物'},{f:'2 H₂O(l)',aq:false,st:false,why:'纯液非强电解质'}],mol:'2 HBr(aq) + Ca(OH)₂(aq) → CaBr₂(aq) + 2 H₂O(l)',ion:'2 H⁺ + <del style=\"opacity:.5\">2 Br⁻<\/del> + <del style=\"opacity:.5\">Ca²⁺<\/del> + 2 OH⁻ → <del style=\"opacity:.5\">Ca²⁺<\/del> + <del style=\"opacity:.5\">2 Br⁻<\/del> + 2 H₂O(l)',net:'H⁺(aq) + OH⁻(aq) → H₂O(l)　（化简最小整数比 1:1:1）',tip:'Ca(OH)₂ 是第 2 主族可溶强碱，HBr 是强酸，两者均拆；记得化简系数。'},{id:'q4b',label:'Q4-b 沉淀碱+强酸',title:'Q4-b：沉淀碱 + 强酸（高频陷阱：沉淀不可拆！）',items:[{f:'Cu(OH)₂(s)',aq:false,st:true,why:'蓝色絮状沉淀，不可溶'},{f:'2 HClO₄(aq)',aq:true,st:true,why:'可溶强酸'},{f:'Cu(ClO₄)₂(aq)',aq:true,st:true,why:'可溶离子化合物'},{f:'2 H₂O(l)',aq:false,st:false,why:'纯液不可拆'}],mol:'Cu(OH)₂(s) + 2 HClO₄(aq) → Cu(ClO₄)₂(aq) + 2 H₂O(l)',ion:'Cu(OH)₂(s) + 2 H⁺ + <del style=\"opacity:.5\">2 ClO₄⁻<\/del> → Cu²⁺ + <del style=\"opacity:.5\">2 ClO₄⁻<\/del> + 2 H₂O(l)',net:'Cu(OH)₂(s) + 2 H⁺(aq) → Cu²⁺(aq) + 2 H₂O(l)',tip:'Cu(OH)₂ 虽是离子化合物，但为沉淀（不满足 aq），绝不可拆！不能套 H⁺ + OH⁻ → H₂O。'},{id:'q4c',label:'Q4-c 醋酸铅+NaCl',title:'Q4-c & 复习 Q10：沉淀反应（C-H-O 写左 + PbCl₂ 下标 2）',items:[{f:'(CH₃COO)₂Pb(aq)',aq:true,st:true,why:'含醋酸根必可溶 + 离子化合物'},{f:'2 NaCl(aq)',aq:true,st:true,why:'含碱金属必可溶 + 离子化合物'},{f:'PbCl₂(s)',aq:false,st:true,why:'Cl⁻ 沉淀例外（Ag/Hg₂/Pb）'},{f:'2 CH₃COONa(aq)',aq:true,st:true,why:'含醋酸根和 Na⁺ 必可溶'}],mol:'(CH₃COO)₂Pb(aq) + 2 NaCl(aq) → PbCl₂(s)↓ + 2 CH₃COONa(aq)',ion:'<del style=\"opacity:.5\">2 CH₃COO⁻<\/del> + Pb²⁺ + <del style=\"opacity:.5\">2 Na⁺<\/del> + 2 Cl⁻ → PbCl₂(s)↓ + <del style=\"opacity:.5\">2 CH₃COO⁻<\/del> + <del style=\"opacity:.5\">2 Na⁺<\/del>',net:'Pb²⁺(aq) + 2 Cl⁻(aq) → PbCl₂(s)↓',tip:'醋酸根无例外全可溶；Pb 为 +2 价金属阳离子，配 Cl⁻ 得 PbCl₂。'},{id:'q4d',label:'Q4-d 氯化铵+AgNO₃',title:'Q4-d：沉淀反应（NH₄⁺ 作金属阳离子）',items:[{f:'NH₄Cl(aq)',aq:true,st:true,why:'含 NH₄⁺ 必可溶 + 离子化合物'},{f:'AgNO₃(aq)',aq:true,st:true,why:'含 NO₃⁻ 必可溶 + 离子化合物'},{f:'AgCl(s)',aq:false,st:true,why:'经典白色沉淀'},{f:'NH₄NO₃(aq)',aq:true,st:true,why:'含 NH₄⁺ 与 NO₃⁻ 必可溶'}],mol:'NH₄Cl(aq) + AgNO₃(aq) → AgCl(s)↓ + NH₄NO₃(aq)',ion:'<del style=\"opacity:.5\">NH₄⁺<\/del> + Cl⁻ + Ag⁺ + <del style=\"opacity:.5\">NO₃⁻<\/del> → AgCl(s)↓ + <del style=\"opacity:.5\">NH₄⁺<\/del> + <del style=\"opacity:.5\">NO₃⁻<\/del>',net:'Ag⁺(aq) + Cl⁻(aq) → AgCl(s)↓',tip:'熟练后可直接在原式上肉眼划掉 NH₄⁺ 与 NO₃⁻。'},{id:'q12',label:'复习 Q12 HBr+NH₃',title:'复习卷 Q12：强酸 + 弱碱氨水（唯一旁观离子 Br⁻）',items:[{f:'HBr(aq)',aq:true,st:true,why:'第 7 主族强酸（可溶）'},{f:'NH₃(aq)',aq:true,st:false,why:'唯一无机弱碱，不满足 strong'},{f:'NH₄Br(aq)',aq:true,st:true,why:'铵盐必可溶 + 离子化合物'}],mol:'HBr(aq) + NH₃(aq) → NH₄Br(aq)　（本质：HBr + NH₃·H₂O → NH₄Br + H₂O 约去水）',ion:'H⁺ + <del style=\"opacity:.5\">Br⁻<\/del> + NH₃(aq) → NH₄⁺ + <del style=\"opacity:.5\">Br⁻<\/del>',net:'H⁺(aq) + NH₃(aq) → NH₄⁺(aq)　（Spectator 仅 Br⁻）',tip:'看着像化合反应，本质是酸碱中和！NH₃ 不可拆；Br⁻ 只是 spectator，不是催化剂或中间产物。'},{id:'trap',label:'双陷阱 沉淀碱+弱酸',title:'老师预警“变态题”：沉淀碱 + 弱酸（左边全照抄！）',items:[{f:'Cu(OH)₂(s)',aq:false,st:true,why:'沉淀不可溶 → 不拆'},{f:'2 CH₃COOH(aq)',aq:true,st:false,why:'有机弱酸 → 不拆'},{f:'(CH₃COO)₂Cu(aq)',aq:true,st:true,why:'含醋酸根必可溶离子化合物 → 拆'},{f:'2 H₂O(l)',aq:false,st:false,why:'纯液 → 不拆'}],mol:'Cu(OH)₂(s) + 2 CH₃COOH(aq) → (CH₃COO)₂Cu(aq) + 2 H₂O(l)',ion:'Cu(OH)₂(s) + 2 CH₃COOH(aq) → Cu²⁺(aq) + 2 CH₃COO⁻(aq) + 2 H₂O(l)',net:'Cu(OH)₂(s) + 2 CH₃COOH(aq) → Cu²⁺(aq) + 2 CH₃COO⁻(aq) + 2 H₂O(l)　（无旁观离子！）',tip:'左边两反应物分别不溶、不强，全不可拆，净离子式左边与分子式左边一模一样！'}];var ci=0,si=0,g=function(i){return document.getElementById(i)};var stL=['① 分子方程式','② 拆可溶强电解质 & 划旁观离子','③ 最终净离子方程式'];function render(){var x=R[ci];g('ni-btns').innerHTML='';R.forEach(function(r,i){var b=document.createElement('button');b.type='button';b.textContent=r.label;b.style.cssText='font:500 12.5px var(--sans);padding:5px 10px;border-radius:8px;cursor:pointer;border:1px solid '+(i===ci?'var(--clay)':'var(--line-2)')+';background:'+(i===ci?'var(--clay)':'var(--page)')+';color:'+(i===ci?'#fff':'var(--ink-2)');b.onclick=function(){ci=i;render()};g('ni-btns').appendChild(b)});g('ni-steps').innerHTML='';stL.forEach(function(n,i){var b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='font:500 12px var(--sans);padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid '+(i===si?'var(--link)':'var(--line)')+';background:'+(i===si?'var(--note-soft)':'transparent')+';color:'+(i===si?'var(--link)':'var(--muted)');b.onclick=function(){si=i;render()};g('ni-steps').appendChild(b)});g('ni-title').textContent=x.title;g('ni-cards').innerHTML=x.items.map(function(it){var split=it.aq&&it.st;var bg=split?'var(--ok-soft)':'var(--warn-soft)';var bd=split?'var(--ok-line)':'var(--warn-line)';var col=split?'var(--ok)':'var(--warn)';return '<div style=\"padding:8px 10px;border-radius:8px;background:'+bg+';border:1px solid '+bd+'\"><div style=\"font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ink)\">'+it.f+'<\/div><div style=\"font-size:11.5px;margin:4px 0;color:var(--ink-2)\">aq: '+(it.aq?'✅':'❌')+' · strong: '+(it.st?'✅':'❌')+'<\/div><div style=\"font-size:11.5px;font-weight:600;color:'+col+'\">'+(split?'✅ 拆成离子':'❌ 不可拆，照抄')+'<\/div><div style=\"font-size:11px;color:var(--muted);margin-top:2px\">'+it.why+'<\/div><\/div>'}).join('');g('ni-eq').innerHTML=si===0?x.mol:(si===1?x.ion:x.net);g('ni-tip').textContent=x.tip}render()})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "$Cu(OH)_2(s)$ 与 $HClO_4(aq)$ 反应的净离子方程式是？",
+     "options": [
+      "$Cu(OH)_2(s) + 2H^+(aq) \\to Cu^{2+}(aq) + 2H_2O(l)$",
+      "$H^+(aq) + OH^-(aq) \\to H_2O(l)$",
+      "$Cu^{2+}(aq) + 2ClO_4^-(aq) \\to Cu(ClO_4)_2(aq)$",
+      "$Cu(OH)_2(s) + 2ClO_4^-(aq) \\to Cu(ClO_4)_2(aq) + 2OH^-(aq)$"
+     ],
+     "answer": 0,
+     "explain": "$Cu(OH)_2(s)$ 是沉淀不可拆；约去旁观离子 $2ClO_4^-$ 得 A。"
+    },
+    {
+     "type": "choice",
+     "q": "$HBr(aq) + NH_3(aq) \\to NH_4Br(aq)$ 中唯一的旁观离子是？",
+     "options": [
+      "$Br^-$",
+      "$H^+$",
+      "$NH_4^+$",
+      "$OH^-$"
+     ],
+     "answer": 0,
+     "explain": "$NH_3$ 为弱碱不拆，$HBr$ 与 $NH_4Br$ 拆开后仅约掉 $Br^-$。"
+    }
+   ]
+  },
+  {
+   "id": "hydrolysis",
+   "title": "5 · 盐类水解（Quiz Q2 全解）",
+   "body_md": "> **核心**：把水当 $H\\text{–}OH$ 做复分解；右边生成**沉淀或弱酸/弱碱**才水解；看水中游离 $H^+$ / $OH^-$ 定 pH。\n\n| 盐的来源 | 谁水解 | 游离离子 | pH | 典型例题（Quiz Q2） |\n|---|---|---|---|---|\n| 强酸 + 强碱 | 均不水解 | — | **= 7** | $NaCl, KNO_3$ |\n| 强碱 + 弱酸 | **阴离子** | $OH^-$ | **> 7** | $K_2S$（$S^{2-}+H_2O\\to HS^-+OH^-$）、$CH_3COONa$、$NaClO$ |\n| 强酸 + 弱碱/沉淀阳离子 | **阳离子** | $H^+$ | **< 7** | $AlCl_3$、$FeCl_2$、$NH_4Cl$ |\n\n- [老师] $NH_4Cl$ 写 $NH_4^+ + H_2O \\to NH_3\\cdot H_2O + H^+$ 或 $NH_4^+ \\rightleftharpoons NH_3 + H^+$ 皆对，**严禁写 $NH_4OH$（判错）**！\n\n👇 **切换 Quiz Q2 全部盐，观察烧杯离子与三步净离子**：",
+   "viz_html": "<div id='hy-lab'><div style='font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px'>选择 Quiz Q2 / 课堂例题盐（点击切换）：<\/div><div id='hy-salts' style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px'><\/div><div id='hy-steps' style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px'><\/div><div style='display:flex;flex-wrap:wrap;gap:16px;align-items:stretch'><div style='flex:1.45;min-width:260px;display:flex;flex-direction:column;gap:10px'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'><span id='hy-name' style='font-weight:600;font-size:16px;color:var(--ink)'><\/span><span id='hy-badge' style='font:600 12px var(--sans);padding:3px 9px;border-radius:99px'><\/span><\/div><div id='hy-checks' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px'><\/div><div id='hy-eqbox' style='padding:12px 14px;border-radius:10px;background:var(--page);border:1px solid var(--line);font-family:var(--mono);font-size:13.5px;line-height:1.7;overflow-x:auto'><\/div><div id='hy-note' style='font-size:13.5px;color:var(--ink-2);line-height:1.55'><\/div><\/div><div style='flex:0.85;min-width:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;border-radius:10px;background:var(--page);border:1px solid var(--line)'><svg id='hy-svg' viewBox='0 0 180 185' style='width:175px;max-width:100%;height:auto'><\/svg><div id='hy-phbar' style='width:100%;margin-top:6px'><\/div><\/div><\/div><\/div><script>(function(){var S=[{id:'AlCl3',label:'AlCl₃ (Q2a)',name:'氯化铝 AlCl₃（Quiz Q2a：酸性盐）',ph:'acid',phTxt:'pH < 7（酸性盐）',cat:'Al³⁺ → 生成 Al(OH)₃(s) 白色沉淀 ✅ 水解',ani:'Cl⁻ → 对应强酸 HCl ❌ 不水解',mol:'AlCl₃(aq) + 3 H₂O(l) → Al(OH)₃(s)↓ + 3 HCl(aq)',ion:'Al³⁺ + <del style=\"opacity:.55\">3 Cl⁻<\/del> + 3 H₂O(l) → Al(OH)₃(s)↓ + 3 H⁺ + <del style=\"opacity:.55\">3 Cl⁻<\/del>',net:'Al³⁺(aq) + 3 H₂O(l) → Al(OH)₃(s)↓ + 3 H⁺(aq)',note:'Al(+3) 配 OH⁻(-1) 必为 Al(OH)₃（勿写 AlOH）；沉淀沉底不影响 pH，水中游离 H⁺ 决定 pH < 7。',ppt:'#d9d7ce',pptTxt:'Al(OH)₃ 白色沉淀',free:'H⁺'},{id:'K2S',label:'K₂S (Q2b)',name:'硫化钾 K₂S（Quiz Q2b 原题：碱性盐）',ph:'base',phTxt:'pH > 7（碱性盐）',cat:'K⁺ → 对应强碱 KOH ❌ 不水解',ani:'S²⁻ → 1:1 结合 H⁺ 生成弱酸 HS⁻ ✅ 水解',mol:'K₂S(aq) + H₂O(l) → KHS(aq) + KOH(aq)',ion:'<del style=\"opacity:.55\">2 K⁺<\/del> + S²⁻ + H₂O(l) → <del style=\"opacity:.55\">K⁺<\/del> + HS⁻ + <del style=\"opacity:.55\">K⁺<\/del> + OH⁻',net:'第一步（主考）：S²⁻(aq) + H₂O(l) → HS⁻(aq) + OH⁻(aq)<br>两步总式（本次 quiz 亦给分）：S²⁻ + 2 H₂O → H₂S + 2 OH⁻',note:'源自 H₂S 两步电离的逆过程；Quiz 原题为 K₂S（大表含 Na₂S），约去 2 K⁺ 得相同净离子式。',ppt:null,weakTxt:'HS⁻ 弱酸微粒',free:'OH⁻'},{id:'CH3COONa',label:'CH₃COONa (Q2c)',name:'醋酸钠 CH₃COONa（Quiz Q2c：碱性盐）',ph:'base',phTxt:'pH > 7（碱性盐）',cat:'Na⁺ → 对应强碱 NaOH ❌ 不水解',ani:'CH₃COO⁻ → 生成弱酸 CH₃COOH ✅ 水解',mol:'CH₃COONa(aq) + H₂O(l) → CH₃COOH(aq) + NaOH(aq)',ion:'CH₃COO⁻ + <del style=\"opacity:.55\">Na⁺<\/del> + H₂O(l) → CH₃COOH(aq) + <del style=\"opacity:.55\">Na⁺<\/del> + OH⁻',net:'CH₃COO⁻(aq) + H₂O(l) → CH₃COOH(aq) + OH⁻(aq)',note:'CH₃COO⁻ 是整体阴离子，勿拆成 CH₃ 与 COONa！Ba(CH₃COO)₂ 净离子式完全相同。',ppt:null,weakTxt:'CH₃COOH 弱酸分子',free:'OH⁻'},{id:'NH4Cl',label:'NH₄Cl (Q2d)',name:'氯化铵 NH₄Cl（Quiz Q2d：双版本皆对）',ph:'acid',phTxt:'pH < 7（酸性盐）',cat:'NH₄⁺ → 生成弱碱 NH₃·H₂O（或直接分解）✅ 水解',ani:'Cl⁻ → 对应强酸 HCl ❌ 不水解',mol:'NH₄Cl(aq) + H₂O(l) → NH₃·H₂O(aq) + HCl(aq)',ion:'NH₄⁺ + <del style=\"opacity:.55\">Cl⁻<\/del> + H₂O(l) → NH₃·H₂O(aq) + H⁺ + <del style=\"opacity:.55\">Cl⁻<\/del>',net:'水解版：NH₄⁺(aq) + H₂O(l) → NH₃·H₂O(aq) + H⁺(aq)<br>分解版：NH₄⁺(aq) ⇌ NH₃(aq) + H⁺(aq)',note:'两个版本皆对！⚠️ 严禁写成 NH₄OH（判错）。NH₄⁺ 显弱酸性，NH₃ 是它的共轭碱（显碱性）。',ppt:null,weakTxt:'NH₃·H₂O / NH₃ 弱碱',free:'H⁺'},{id:'FeCl2',label:'FeCl₂ (Q2 例)',name:'氯化亚铁 FeCl₂（Quiz Q2 示例：酸性盐）',ph:'acid',phTxt:'pH < 7（酸性盐）',cat:'Fe²⁺ → 生成 Fe(OH)₂(s) 绿色沉淀 ✅ 水解',ani:'Cl⁻ → 对应强酸 HCl ❌ 不水解',mol:'FeCl₂(aq) + 2 H₂O(l) → Fe(OH)₂(s)↓ + 2 HCl(aq)',ion:'Fe²⁺ + <del style=\"opacity:.55\">2 Cl⁻<\/del> + 2 H₂O(l) → Fe(OH)₂(s)↓ + 2 H⁺ + <del style=\"opacity:.55\">2 Cl⁻<\/del>',net:'Fe²⁺(aq) + 2 H₂O(l) → Fe(OH)₂(s)↓ + 2 H⁺(aq)',note:'Fe(OH)₂ 为绿色沉淀（写 green）；换成 Fe(NO₃)₂ / FeSO₄ 结果一致。',ppt:'#6aa37a',pptTxt:'Fe(OH)₂ 绿色沉淀',free:'H⁺'},{id:'NaClO',label:'NaClO',name:'次氯酸钠 NaClO（漂白消毒液，pH ≈ 11–12）',ph:'base',phTxt:'pH > 7（碱性盐）',cat:'Na⁺ → 对应强碱 NaOH ❌ 不水解',ani:'ClO⁻ → 生成弱酸 HClO ✅ 水解',mol:'NaClO(aq) + H₂O(l) → NaOH(aq) + HClO(aq)',ion:'<del style=\"opacity:.55\">Na⁺<\/del> + ClO⁻ + H₂O(l) → <del style=\"opacity:.55\">Na⁺<\/del> + OH⁻ + HClO(aq)',net:'ClO⁻(aq) + H₂O(l) → HClO(aq) + OH⁻(aq)',note:'一强一弱看强的（NaOH 主导）；换成 KClO、LiClO 同样显碱性。',ppt:null,weakTxt:'HClO 弱酸分子',free:'OH⁻'},{id:'KNO3',label:'KNO₃ / NaCl',name:'硝酸钾 KNO₃ / 氯化钠 NaCl（中性盐）',ph:'neut',phTxt:'pH = 7（不水解）',cat:'K⁺ / Na⁺ → 对应强碱 ❌ 不水解',ani:'NO₃⁻ / Cl⁻ → 对应强酸 ❌ 不水解',mol:'KNO₃(aq) + H₂O(l) ↛ KOH(aq) + HNO₃(aq)（无法发生！）',ion:'两边全为旁观离子，无任何驱动力',net:'不发生水解（No hydrolysis），维持中性 pH = 7',note:'强酸强碱盐阴阳离子均“洁身自好”，不打破水中 H⁺ : OH⁻ = 1 : 1 平衡。',ppt:null,weakTxt:'离子和谐共存',free:'none'}];var cur=0,step=0;var g=function(i){return document.getElementById(i)};var sWrap=g('hy-salts'),stWrap=g('hy-steps');var stNames=['① 分子方程式','② 拆离子消去 Spectator','③ 净离子方程式'];function btnStyle(active){return 'font:500 12.5px var(--sans);padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid '+(active?'var(--clay)':'var(--line-2)')+';background:'+(active?'var(--clay)':'var(--page)')+';color:'+(active?'#fff':'var(--ink-2)')}function drawBeaker(item){var svg=g('hy-svg');var bg=item.ph==='acid'?'rgba(179,55,43,.09)':(item.ph==='base'?'rgba(43,101,196,.10)':'rgba(47,125,79,.07)');var html='<path d=\"M24 22 L24 156 Q24 166 34 166 L146 166 Q156 166 156 156 L156 22\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"2.2\"/><path d=\"M26 54 L26 155 Q26 164 35 164 L145 164 Q154 164 154 155 L154 54 Z\" fill=\"'+bg+'\"/>';if(item.ppt){html+='<path d=\"M27 142 Q90 134 153 142 L153 155 Q153 163 145 163 L35 163 Q27 163 27 155 Z\" fill=\"'+item.ppt+'\" opacity=\"0.92\"/><text x=\"90\" y=\"156\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1f1f1e\">'+item.pptTxt+'<\/text>';}else{html+='<text x=\"90\" y=\"154\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--muted)\">'+item.weakTxt+'<\/text>';}if(item.free==='H⁺'){var pts=[[52,82],[90,74],[126,86],[68,112],[112,114]];for(var i=0;i<pts.length;i++){html+='<circle cx=\"'+pts[i][0]+'\" cy=\"'+pts[i][1]+'\" r=\"11\" fill=\"var(--bad)\" opacity=\"0.88\"/><text x=\"'+pts[i][0]+'\" y=\"'+(pts[i][1]+4)+'\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#fff\">H⁺<\/text>';}}else if(item.free==='OH⁻'){var pts2=[[52,82],[90,74],[126,86],[68,112],[112,114]];for(var j=0;j<pts2.length;j++){html+='<circle cx=\"'+pts2[j][0]+'\" cy=\"'+pts2[j][1]+'\" r=\"12.5\" fill=\"var(--link)\" opacity=\"0.88\"/><text x=\"'+pts2[j][0]+'\" y=\"'+(pts2[j][1]+4)+'\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"600\" fill=\"#fff\">OH⁻<\/text>';}}else{html+='<circle cx=\"66\" cy=\"92\" r=\"11\" fill=\"var(--bad)\" opacity=\"0.55\"/><text x=\"66\" y=\"96\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#fff\">H⁺<\/text><text x=\"90\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--muted)\">=<\/text><circle cx=\"116\" cy=\"92\" r=\"12\" fill=\"var(--link)\" opacity=\"0.55\"/><text x=\"116\" y=\"96\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#fff\">OH⁻<\/text><text x=\"90\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"var(--ok)\">平衡未打破<\/text>';}html+='<text x=\"90\" y=\"180\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">烧杯中决定 pH 的游离离子<\/text>';svg.innerHTML=html;var pos=item.ph==='acid'?'22%':(item.ph==='base'?'78%':'50%');var col=item.ph==='acid'?'var(--bad)':(item.ph==='base'?'var(--link)':'var(--ok)');g('hy-phbar').innerHTML='<div style=\"display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px\"><span>酸 &lt;7<\/span><span>中 7<\/span><span>碱 &gt;7<\/span><\/div><div style=\"position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bad),var(--ok),var(--link));opacity:.75\"><span style=\"position:absolute;top:-4px;left:'+pos+';transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:'+col+';border:2px solid var(--surface)\"><\/span><\/div>';}function render(){var item=S[cur];sWrap.innerHTML='';S.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x.label;b.style.cssText=btnStyle(i===cur);b.onclick=function(){cur=i;render()};sWrap.appendChild(b)});stWrap.innerHTML='';stNames.forEach(function(n,i){var b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='font:500 12px var(--sans);padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid '+(i===step?'var(--link)':'var(--line)')+';background:'+(i===step?'var(--note-soft)':'transparent')+';color:'+(i===step?'var(--link)':'var(--muted)');b.onclick=function(){step=i;render()};stWrap.appendChild(b)});g('hy-name').textContent=item.name;var bd=g('hy-badge');bd.textContent=item.phTxt;bd.style.background=item.ph==='acid'?'var(--bad-soft)':(item.ph==='base'?'var(--note-soft)':'var(--ok-soft)');bd.style.color=item.ph==='acid'?'var(--bad)':(item.ph==='base'?'var(--link)':'var(--ok)');bd.style.border='1px solid '+(item.ph==='acid'?'var(--bad-line)':(item.ph==='base'?'var(--note-line)':'var(--ok-line)'));g('hy-checks').innerHTML='<div style=\"padding:7px 9px;border-radius:8px;background:var(--page);border:1px solid var(--line);color:var(--ink-2)\"><b>阳离子：<\/b>'+item.cat+'<\/div><div style=\"padding:7px 9px;border-radius:8px;background:var(--page);border:1px solid var(--line);color:var(--ink-2)\"><b>阴离子：<\/b>'+item.ani+'<\/div>';var eqHtml=step===0?('<div style=\"font-size:11.5px;color:var(--muted);font-family:var(--sans)\">分子方程式（AB + H–OH → AD + BC）<\/div>'+item.mol):(step===1?('<div style=\"font-size:11.5px;color:var(--muted);font-family:var(--sans)\">拆开可溶强电解质，划掉 Spectator<\/div>'+item.ion):('<div style=\"font-size:11.5px;color:var(--muted);font-family:var(--sans)\">最终净离子方程式<\/div>'+item.net));g('hy-eqbox').innerHTML=eqHtml;g('hy-note').textContent=item.note;drawBeaker(item)}render()})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "证明 $NH_4Cl$ 显酸性时，下列哪项写法**判错**？",
+     "options": [
+      "$NH_4^+(aq) + H_2O(l) \\to NH_4OH(aq) + H^+(aq)$",
+      "$NH_4^+(aq) + H_2O(l) \\to NH_3\\cdot H_2O(aq) + H^+(aq)$",
+      "$NH_4^+(aq) \\rightleftharpoons NH_3(aq) + H^+(aq)$",
+      "$NH_4Cl + H_2O \\to NH_3\\cdot H_2O + HCl$"
+     ],
+     "answer": 0,
+     "explain": "严禁写成 $NH_4OH$，必须写氨水 $NH_3\\cdot H_2O$ 或直接写分解式。"
+    }
+   ]
+  },
+  {
+   "id": "review-molarity",
+   "title": "6 · 摩尔浓度、稀释与中和滴定",
+   "body_md": "> **核心**：中和/滴定（endpoint）永远抓不变式 **$n(H^+) = n(OH^-)$**，与酸碱强弱无关！\n\n$$M = \\frac{n(\\text{mol})}{V(\\text{L})}, \\qquad M_1 V_1 = M_2 V_2, \\qquad a\\cdot M_{\\text{酸}} V_{\\text{酸}} = b\\cdot M_{\\text{碱}} V_{\\text{碱}}$$\n\n- **单位捷径**：等式两边体积同用 `mL` 可直约，无需换算 `L`。\n- **强弱通吃**：弱酸（如醋酸 $CH_3COOH$）在滴定终点同样 100% 被中和，照样直接列等式。\n- [老师] 遇二元酸 $H_2SO_4$ 必乘 $a=2$（$2\\,M_{\\text{酸}}V_{\\text{酸}} = M_{\\text{碱}}V_{\\text{碱}}$）！\n\n👇 **切换 Q17 / Q18 / 二元酸陷阱验证滴定计算**：",
+   "viz_html": "<div id='tt-lab'><div style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px'><button type='button' id='tt-p17' style='font:500 12.5px var(--sans);padding:5px 10px;border-radius:8px;cursor:pointer'>复习 Q17：醋酸(弱) + NaOH<\/button><button type='button' id='tt-p18' style='font:500 12.5px var(--sans);padding:5px 10px;border-radius:8px;cursor:pointer'>复习 Q18：HCl + NaOH<\/button><button type='button' id='tt-p2' style='font:500 12.5px var(--sans);padding:5px 10px;border-radius:8px;cursor:pointer'>老师挖坑：H₂SO₄(二元) + NaOH<\/button><\/div><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;font-size:13px'><div style='padding:8px 10px;border-radius:8px;background:var(--page);border:1px solid var(--line)'><b>酸的类型（每 mol 含 H⁺）<\/b><br><select id='tt-a' style='margin-top:4px;font:inherit;width:100%;padding:4px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink)'><option value='1'>一元酸（HCl / CH₃COOH，a=1）<\/option><option value='2'>二元酸（H₂SO₄，a=2）<\/option><\/select><\/div><div style='padding:8px 10px;border-radius:8px;background:var(--page);border:1px solid var(--line)'><b>碱的类型（每 mol 含 OH⁻）<\/b><br><select id='tt-b' style='margin-top:4px;font:inherit;width:100%;padding:4px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink)'><option value='1'>一元碱（NaOH / KOH，b=1）<\/option><option value='2'>二元碱（Ba(OH)₂，b=2）<\/option><\/select><\/div><\/div><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;font-size:13px'><label style='display:block;padding:8px 10px;border-radius:8px;background:var(--page);border:1px solid var(--line)'>酸体积 V_acid: <b id='tt-vav'>17.5<\/b> mL<input id='tt-va' type='range' min='5' max='60' step='0.5' value='17.5' style='width:100%'><\/label><label style='display:block;padding:8px 10px;border-radius:8px;background:var(--page);border:1px solid var(--line)'>碱体积 V_base: <b id='tt-vbv'>29.6<\/b> mL<input id='tt-vb' type='range' min='5' max='70' step='0.2' value='29.6' style='width:100%'><\/label><label style='display:block;padding:8px 10px;border-radius:8px;background:var(--page);border:1px solid var(--line)'>碱浓度 M_base: <b id='tt-mbv'>0.250<\/b> M<input id='tt-mb' type='range' min='0.05' max='0.60' step='0.001' value='0.250' style='width:100%'><\/label><\/div><div id='tt-out' style='padding:12px 14px;border-radius:10px;background:var(--page);border:1px solid var(--line);font-family:var(--mono);font-size:13.5px;line-height:1.75'><\/div><\/div><script>(function(){var g=function(i){return document.getElementById(i)};function setAct(id){['tt-p17','tt-p18','tt-p2'].forEach(function(k){var b=g(k),act=(k===id);b.style.border='1px solid '+(act?'var(--clay)':'var(--line-2)');b.style.background=act?'var(--clay)':'var(--page)';b.style.color=act?'#fff':'var(--ink-2)'})}function upd(){var a=+g('tt-a').value,b=+g('tt-b').value,va=+g('tt-va').value,vb=+g('tt-vb').value,mb=+g('tt-mb').value;g('tt-vav').textContent=va.toFixed(1);g('tt-vbv').textContent=vb.toFixed(1);g('tt-mbv').textContent=mb.toFixed(3);var ma=(b*mb*vb)/(a*va);g('tt-out').innerHTML='<div style=\"color:var(--muted);font-family:var(--sans);font-size:12px\">核心恒等式：n(H⁺) = n(OH⁻)　（两边 mL 直接约掉，与酸碱强弱无关！）<\/div><b>'+a+' × M_acid × '+va.toFixed(1)+' mL = '+b+' × '+mb.toFixed(3)+' M × '+vb.toFixed(1)+' mL<\/b><br>解得未知酸浓度：M_acid = <b style=\"color:var(--clay);font-size:15px\">'+ma.toFixed(3)+' M<\/b>'+(a===2&&b===1?'<div style=\"margin-top:6px;font-family:var(--sans);font-size:12.5px;color:var(--warn)\">⚠️ 注意：若忘记 H₂SO₄ 是二元酸（漏乘左边的 2），会算出错误答案 '+(ma*2).toFixed(3)+' M！<\/div>':'');}function pre(id,a,b,va,vb,mb){setAct(id);g('tt-a').value=a;g('tt-b').value=b;g('tt-va').value=va;g('tt-vb').value=vb;g('tt-mb').value=mb;upd()}['tt-a','tt-b','tt-va','tt-vb','tt-mb'].forEach(function(id){g(id).addEventListener('input',function(){setAct('');upd()})});g('tt-p17').onclick=function(){pre('tt-p17',1,1,17.5,29.6,0.250)};g('tt-p18').onclick=function(){pre('tt-p18',1,1,25.5,51.2,0.113)};g('tt-p2').onclick=function(){pre('tt-p2',2,1,25.0,40.0,0.200)};pre('tt-p17',1,1,17.5,29.6,0.250)})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "$0.200\\text{ M } NaOH$（$40.0\\text{ mL}$）滴定 $25.0\\text{ mL}$ 未知 **$H_2SO_4$** 至终点，$H_2SO_4$ 浓度为？",
+     "options": [
+      "0.160 M",
+      "0.320 M",
+      "0.640 M",
+      "0.0800 M"
+     ],
+     "answer": 0,
+     "explain": "$2 \\times M \\times 25.0 = 1 \\times 0.200 \\times 40.0 \\implies M = 0.160\\text{ M}$（漏乘 2 会错选 0.320 M）。"
+    }
+   ]
+  }
+ ],
+ "pitfalls": [
+  "$H_2SO_4$ 一步拆成 $2H^+$ 或第二步误用 $\\to$；弱酸/弱碱/沉淀碱误用 $\\to$ 或画成 $\\leftrightarrow$",
+  "中和题盲套 $H^+ + OH^- \\to H_2O$（忽略沉淀碱/弱酸/氨水）；把氨水误写成 **$NH_4OH$**",
+  "二元酸滴定忘给酸乘 2（牢记 $n(H^+) = n(OH^-)$）",
+  "?（口径备忘）课上标 $PbCl_2$ 黄色、$Fe(OH)_3$ 黄/棕黄（通行资料白/红褐）；现阶段水解暂用 $\\to$，学平衡后改 $\\rightleftharpoons$"
+ ],
+ "homework": [
+  "必背：Table 4.1–4.3、常见沉淀颜色；**第四章反应式大表留好**（Ch15 平衡继续用）",
+  "FRQ 必练：英文翻译写方程式 + 净离子（先写 `aq + strong`）+ 二元酸滴定"
+ ]
+}
+</script>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="目录">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+  </button>
+  <a class="brand" href="../index.html" title="返回全部课程目录"><span class="dot"></span><span id="brand-name"></span><span class="sep">/</span><span class="subj" id="brand-subj"></span></a>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="reset-btn" type="button">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg><span class="txt" id="reset-txt"></span>
+  </button>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="切换深浅色">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main><article class="article" id="article"></article></main>
+</div>
+
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('lesson-data').textContent);
+  const zh = D.lang !== 'en';
+  const T = zh ? {brand:'课堂笔记', kp:'本节考点', pit:'易错点与存疑', hw:'作业 · 通知 · 下节预告', quiz:'自测', chk:'自查清单', check:'提交', show:'看答案', right:'✓ 回答正确', wrong:'✗ 再想想', ans:'答案：', score:(a,b)=>`自测 ${a}/${b} 答对`, chkScore:(a,b)=>`清单 ${a}/${b} 完成`, doubt:'存疑', teacher:'老师强调', placeholder:'输入答案', reset:'重置进度', toc:'本页内容', g1:'本节内容', g2:'复习'}
+               : {brand:'Class notes', kp:'Key points', pit:'Pitfalls & open questions', hw:'Homework · Notices · Next class', quiz:'Self-check', chk:'Checklist', check:'Check', show:'Show answer', right:'✓ Correct', wrong:'✗ Not quite', ans:'Answer: ', score:(a,b)=>`Self-check ${a}/${b} correct`, chkScore:(a,b)=>`Checklist ${a}/${b} done`, doubt:'unclear', teacher:'teacher', placeholder:'your answer', reset:'Reset progress', toc:'On this page', g1:'This lesson', g2:'Review'};
+  const KEY = 'class-sum:' + (D.subject||'') + ':' + (D.date||'') + ':' + (D.title||'');
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  try{ const th = localStorage.getItem('class-sum:theme'); if(th) document.documentElement.dataset.theme = th; }catch(e){}
+
+  const ICON = {
+    tip:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>',
+    warn:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3l7.5 13h-15z"/><path d="M10 8.5v3.5M10 14.3v.2"/></svg>',
+    note:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.2"/></svg>',
+    check:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg>'
+  };
+
+  function md(src){
+    src = String(src||'');
+    const math = [];
+    src = src.replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\$\n]+?\$/g, m => { math.push(m); return '\u0000M' + (math.length-1) + '\u0000'; });
+    let html = window.marked ? marked.parse(src) : src.replace(/</g,'&lt;').replace(/\n/g,'<br>');
+    html = html.replace(/\u0000M(\d+)\u0000/g, (_,i) => math[+i].replace(/&/g,'&amp;').replace(/</g,'&lt;'));
+    return html.replace(/\[老师\]|\[Teacher\]/g, '<span class="tag">' + T.teacher + '</span>');
+  }
+  function mdInline(src){ const h = md(src).trim(); return h.startsWith('<p>') && h.endsWith('</p>') && h.indexOf('<p>',1)<0 ? h.slice(3,-4) : h; }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; };
+  const plain = s => { const d = el('div', null, mdInline(s)); return d.textContent; };
+  function callout(kind, title, innerHtml){ return el('div', 'callout ' + kind, ICON[kind] + '<div class="bd">' + (title ? '<div class="hd">' + title + '</div>' : '') + innerHtml + '</div>'); }
+
+  function buildQuiz(sec, si){
+    const wrap = el('div','quiz');
+    wrap.appendChild(el('div','quiz-hd', ICON.check + T.quiz));
+    sec.quiz.forEach((q, qi) => {
+      const qid = si + '.' + qi, box = el('div','q'); box.dataset.qid = qid;
+      box.appendChild(el('div','stem', md(q.q)));
+      const ans = Array.isArray(q.answer) ? q.answer : [q.answer];
+      let getVal;
+      if(q.type === 'choice'){
+        const multi = Array.isArray(q.answer) && q.answer.length > 1;
+        q.options.forEach((o, oi) => {
+          const lab = el('label'); const inp = document.createElement('input');
+          inp.type = multi ? 'checkbox' : 'radio'; inp.name = 'q'+qid; inp.value = oi;
+          lab.appendChild(inp); lab.appendChild(el('span', null, '<strong>' + String.fromCharCode(65+oi) + '.</strong> ' + mdInline(o))); box.appendChild(lab);
+        });
+        getVal = () => [...box.querySelectorAll('input:checked')].map(i => +i.value);
+        box._check = v => v.length === ans.length && ans.every(a => v.includes(+a));
+        box._fill = v => box.querySelectorAll('input').forEach(i => i.checked = v.includes(+i.value));
+      } else {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = T.placeholder; box.appendChild(inp);
+        const norm = s => String(s).toLowerCase().replace(/[\s，,。.;；]/g,'');
+        getVal = () => inp.value;
+        box._check = v => ans.some(a => norm(a) === norm(v));
+        box._fill = v => inp.value = v;
+        inp.addEventListener('keydown', e => { if(e.key === 'Enter') check(); });
+      }
+      const row = el('div','row');
+      const b1 = el('button', 'btn', T.check); b1.type = 'button';
+      const b2 = el('button', 'btn ghost', T.show); b2.type = 'button';
+      row.append(b1, b2); box.appendChild(row);
+      const verdict = el('div','verdict'); box.appendChild(verdict);
+      const ansText = q.type === 'choice' ? ans.map(a => String.fromCharCode(65 + +a)).join(', ') : ans[0];
+      box.appendChild(el('div','explain', '<p><strong>' + T.ans + '</strong>' + mdInline(String(ansText)) + '</p>' + (q.explain ? md(q.explain) : '')));
+      function apply(state){
+        box.classList.toggle('correct', state.ok === true);
+        box.classList.toggle('wrong', state.ok === false);
+        box.classList.toggle('revealed', !!state.revealed || state.ok !== undefined);
+        verdict.textContent = state.ok === true ? T.right : state.ok === false ? T.wrong : '';
+      }
+      function check(){
+        const v = getVal(); const ok = box._check(v);
+        const st = store.get(); st[qid] = {v, ok, revealed:true}; store.set(st); apply(st[qid]); score(); renderMath(box);
+      }
+      b1.addEventListener('click', check);
+      b2.addEventListener('click', () => { const st = store.get(); st[qid] = Object.assign(st[qid]||{}, {revealed:true}); store.set(st); apply(st[qid]); renderMath(box); });
+      const saved = store.get()[qid]; if(saved){ if(saved.v !== undefined) box._fill(saved.v); apply(saved); }
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
+  function buildChecklist(sec, si){
+    const wrap = el('div','chk');
+    const hd = el('div','chk-hd', '<span class="l">' + ICON.check + (sec.checklist_title || T.chk) + '</span><span class="cnt"></span>');
+    wrap.appendChild(hd);
+    const cnt = hd.querySelector('.cnt');
+    const total = sec.checklist.length;
+    function updCnt(){
+      const done = wrap.querySelectorAll('input:checked').length;
+      cnt.textContent = done + '/' + total;
+    }
+    sec.checklist.forEach((item, ci) => {
+      const cid = 'chk:' + si + '.' + ci;
+      const lab = el('label');
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      const saved = !!store.get()[cid];
+      inp.checked = saved;
+      lab.classList.toggle('done', saved);
+      lab.appendChild(inp);
+      lab.appendChild(el('span', null, mdInline(item)));
+      inp.addEventListener('change', () => {
+        const st = store.get(); st[cid] = inp.checked; store.set(st);
+        lab.classList.toggle('done', inp.checked);
+        updCnt(); score();
+      });
+      wrap.appendChild(lab);
+    });
+    updCnt();
+    return wrap;
+  }
+
+  function score(){
+    const qAll = document.querySelectorAll('.q').length;
+    const cAll = document.querySelectorAll('.chk input[type=checkbox]').length;
+    const p = document.getElementById('progress'); if(!p) return;
+    if(!qAll && !cAll){ p.style.display = 'none'; return; }
+    const st = store.get();
+    const qOk = Object.entries(st).filter(([k,v]) => !k.startsWith('chk:') && v && v.ok).length;
+    const cOk = Object.entries(st).filter(([k,v]) => k.startsWith('chk:') && v === true).length;
+    const parts = [];
+    if(qAll) parts.push(T.score(qOk, qAll));
+    if(cAll) parts.push(T.chkScore(cOk, cAll));
+    p.querySelector('.txt').textContent = parts.join(' · ');
+    const pct = (qOk + cOk) / (qAll + cAll);
+    p.querySelector('.bar>span').style.width = (100 * pct) + '%';
+  }
+  function renderMath(root){
+    if(window.renderMathInElement) renderMathInElement(root, {delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+      {left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}], throwOnError:false});
+  }
+  function runScripts(node){
+    node.querySelectorAll('script').forEach(old => { const s = document.createElement('script'); [...old.attributes].forEach(a => s.setAttribute(a.name, a.value)); s.textContent = old.textContent; old.replaceWith(s); });
+  }
+
+  function render(){
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.title = plain(D.title || '') || document.title;
+    document.getElementById('brand-name').textContent = T.brand;
+    document.getElementById('brand-subj').textContent = D.subject || '';
+    document.getElementById('reset-txt').textContent = T.reset;
+
+    const art = document.getElementById('article');
+    art.appendChild(el('div','crumbs', [D.subject, D.date].filter(Boolean).map(x => '<span>' + x + '</span>').join('<span class="chev">›</span>')));
+    art.appendChild(el('h1','title', mdInline(D.title || '')));
+    if(D.summary) art.appendChild(el('p','lede', mdInline(D.summary)));
+    if(D.key_points && D.key_points.length){
+      art.appendChild(callout('tip', T.kp, '<ul>' + D.key_points.map(k => '<li>' + mdInline(k) + '</li>').join('') + '</ul>'));
+    }
+
+    const lessonNav = [], reviewNav = [];
+    (D.sections||[]).forEach((sec, si) => {
+      const id = sec.id || ('s' + (si+1));
+      const h = el('h2', null, mdInline(sec.title)); h.id = id; art.appendChild(h);
+      const body = el('div', 'body', md(sec.body_md));
+      body.querySelectorAll('blockquote').forEach(bq => { const c = callout('note', '', bq.innerHTML); bq.replaceWith(c); });
+      art.appendChild(body);
+      if(sec.viz_html) art.appendChild(el('div','viz', sec.viz_html));
+      if(sec.checklist && sec.checklist.length) art.appendChild(buildChecklist(sec, si));
+      if(sec.quiz && sec.quiz.length) art.appendChild(buildQuiz(sec, si));
+      lessonNav.push([id, sec.title]);
+    });
+    if((D.pitfalls && D.pitfalls.length) || (D.homework && D.homework.length)) art.appendChild(el('hr'));
+    if(D.pitfalls && D.pitfalls.length){
+      const h = el('h2', null, T.pit); h.id = 'pitfalls'; art.appendChild(h);
+      const items = D.pitfalls.map(p => { const doubt = /^\s*[?？]/.test(p); return '<li>' + (doubt ? '<span class="tag doubt">' + T.doubt + '</span>' : '') + mdInline(p.replace(/^\s*[?？]\s*/, '')) + '</li>'; }).join('');
+      art.appendChild(callout('warn', '', '<ul>' + items + '</ul>'));
+      reviewNav.push(['pitfalls', T.pit]);
+    }
+    if(D.homework && D.homework.length){
+      const h = el('h2', null, T.hw); h.id = 'homework'; art.appendChild(h);
+      art.appendChild(el('ul', null, D.homework.map(x => '<li>' + mdInline(x) + '</li>').join('')));
+      reviewNav.push(['homework', T.hw]);
+    }
+
+    const sb = document.getElementById('sidebar');
+    const group = (label, items) => items.length ? '<div class="side-group"><div class="side-label">' + label + '</div><ul class="side-list">' + items.map(([id,t]) => '<li><a href="#' + id + '">' + mdInline(t) + '</a></li>').join('') + '</ul></div>' : '';
+    sb.innerHTML = group(T.g1, lessonNav) + group(T.g2, reviewNav) + '<div class="progress" id="progress"><span class="txt"></span><div class="bar"><span></span></div></div>';
+
+    runScripts(art); renderMath(document.body); score();
+
+    const links = [...document.querySelectorAll('.side-list a')];
+    const heads = [...art.querySelectorAll('h2[id]')];
+    function spy(){
+      let cur = heads[0] && heads[0].id;
+      for(const h of heads){ if(h.getBoundingClientRect().top < 120) cur = h.id; }
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    }
+    addEventListener('scroll', spy, {passive:true}); spy();
+    document.querySelectorAll('.side-list a').forEach(a => a.addEventListener('click', () => sb.classList.remove('open')));
+  }
+
+  document.getElementById('menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next;
+    try{ localStorage.setItem('class-sum:theme', next); }catch(e){}
+  });
+  document.getElementById('reset-btn').addEventListener('click', () => { store.set({}); location.reload(); });
+  window.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

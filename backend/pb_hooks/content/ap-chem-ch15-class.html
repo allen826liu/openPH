@@ -1,0 +1,698 @@
+<!--
+---
+title: AP Chemistry Unit 7 · Ch15 化学平衡、平衡常数与勒夏特列原理
+summary: AP Chemistry Ch15 课堂讲解：化学平衡全景：动态平衡图像、Kc/Kp 非均相、Q 判方向、K 运算、ICE 表、勒夏特列全因素、K = kf/kr 与 Ch15 作业讲评及有效数字铁律。
+curriculum: AP
+subject: Chemistry
+course: ap-chem
+unit: 7
+tags: Ch15, 课堂讲解
+---
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch15 化学平衡、平衡常数与勒夏特列原理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+/* 视觉风格参考 Claude 官方文档：暖白纸色底、衬线标题、无衬线正文、三栏布局、圆角提示框 */
+:root{
+  --page:#faf9f5; --surface:#ffffff; --sidebar:#f5f4ee;
+  --ink:#141413; --ink-2:#3d3d3a; --muted:#73726c; --faint:#a3a29b;
+  --line:#e8e6dc; --line-2:#dedcd1;
+  --hover:rgba(20,20,19,.05); --active:rgba(20,20,19,.08);
+  --link:#2b65c4; --clay:#c96442; --clay-soft:#f6ece6; --clay-line:#ebcfc2;
+  --note:#2b65c4; --note-soft:#edf2fb; --note-line:#cfdcf2;
+  --warn:#a15c07; --warn-soft:#fbf3e4; --warn-line:#f0dcb4;
+  --ok:#2f7d4f; --ok-soft:#ebf5ee; --ok-line:#c6e3cf;
+  --bad:#b3372b; --bad-soft:#fbeceb; --bad-line:#f1cbc7;
+  --code-bg:#f0eee6;
+  --serif:"Source Serif 4", Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sans:Inter, system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+    --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+    --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+    --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+    --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+    --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+    --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+    --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+    --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+    --code-bg:#262624;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#191919; --surface:#1f1f1e; --sidebar:#191919;
+  --ink:rgba(255,255,255,.93); --ink-2:rgba(255,255,255,.78); --muted:rgba(255,255,255,.57); --faint:rgba(255,255,255,.38);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.12);
+  --link:#6aabf1; --clay:#e08a6d; --clay-soft:rgba(217,119,87,.12); --clay-line:rgba(217,119,87,.30);
+  --note:#6aabf1; --note-soft:rgba(106,171,241,.10); --note-line:rgba(106,171,241,.28);
+  --warn:#e3b05c; --warn-soft:rgba(227,176,92,.10); --warn-line:rgba(227,176,92,.28);
+  --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.10); --ok-line:rgba(127,207,156,.30);
+  --bad:#f2938a; --bad-soft:rgba(242,147,138,.10); --bad-line:rgba(242,147,138,.30);
+  --code-bg:#262624;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--page);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--sans);color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none;opacity:.8}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--clay)}
+.brand .sep{color:var(--faint);font-weight:400}
+.brand .subj{font-weight:500;color:var(--ink-2)}
+.topbar .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:transparent;color:var(--ink-2);font:500 13px var(--sans);cursor:pointer}
+.icon-btn:hover{background:var(--hover)}
+.menu-btn{display:none}
+
+/* 三栏 */
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:20px 12px 24px 16px;border-right:1px solid var(--line);background:var(--sidebar)}
+.side-group{margin:0 0 18px}
+.side-label{padding:0 10px 6px;font:600 13px var(--sans);color:var(--ink)}
+.side-list{list-style:none;margin:0;padding:0}
+.side-list a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink-2);font-size:14px;line-height:1.45}
+.side-list a:hover{background:var(--hover);text-decoration:none}
+.side-list a.active{background:var(--active);color:var(--ink);font-weight:500}
+.progress{margin:6px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--clay);width:0;transition:width .3s}
+
+main{min-width:0;padding:36px 48px 120px}
+.article{max-width:740px;margin:0 auto}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumbs .chev{color:var(--faint)}
+h1.title{font:600 34px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+.lede{font-size:17px;color:var(--muted);margin:0 0 28px}
+.article h2{font:600 24px/1.3 var(--serif);margin:48px 0 14px;padding-top:4px;color:var(--ink)}
+.article h3{font:600 18px/1.4 var(--sans);margin:28px 0 10px}
+.article p{margin:0 0 16px;color:var(--ink-2)}
+.article li{color:var(--ink-2);margin:4px 0}
+.article strong{color:var(--ink);font-weight:600}
+.article hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.article code{font:0.88em var(--mono);background:var(--code-bg);padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+.article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.6 var(--mono)}
+.article pre code{background:none;border:0;padding:0}
+.article table{width:max-content;max-width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 20px;font-size:15px;display:block;overflow-x:auto}
+.article th{text-align:left;font-weight:600;color:var(--ink);background:var(--hover)}
+.article th,.article td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.article tr:last-child td{border-bottom:0}
+.article blockquote{margin:0 0 16px;padding:12px 16px;border:1px solid var(--note-line);background:var(--note-soft);border-radius:12px;color:var(--ink-2)}
+.article blockquote p:last-child{margin:0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+
+/* 提示框（文档里的 Note / Tip / Warning） */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);margin:0 0 20px}
+.callout .ic{flex:none;width:20px;height:20px;margin-top:2px}
+.callout .bd{min-width:0;flex:1}
+.callout .hd{font-weight:600;color:var(--ink);margin-bottom:4px}
+.callout ul{margin:0;padding-left:18px}
+.callout li{margin:3px 0}
+.callout.tip{background:var(--clay-soft);border-color:var(--clay-line)} .callout.tip .ic{color:var(--clay)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn-line)} .callout.warn .ic{color:var(--warn)}
+.callout.note{background:var(--note-soft);border-color:var(--note-line)} .callout.note .ic{color:var(--note)}
+.tag{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.02em;padding:4px 7px;border-radius:6px;background:var(--clay-soft);color:var(--clay);border:1px solid var(--clay-line);margin-right:6px;vertical-align:2px}
+.tag.doubt{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+
+.viz{margin:4px 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.viz input[type=range]{accent-color:var(--clay)}
+
+/* 自测卡片 */
+.quiz{margin:8px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.quiz-hd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.q{padding:16px;border-bottom:1px solid var(--line);transition:background .2s}
+.q:last-child{border-bottom:0}
+.q .stem{color:var(--ink);margin-bottom:10px}
+.q .stem p{margin:0;color:var(--ink)}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink-2)}
+.q label:hover{background:var(--hover)}
+.q label input{margin-top:5px;accent-color:var(--clay)}
+.q input[type=text]{font:15px var(--sans);padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);min-width:220px;max-width:100%}
+.q input[type=text]:focus{outline:2px solid var(--clay-line);border-color:var(--clay)}
+.q .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{height:32px;padding:0 14px;border-radius:8px;font:500 13px var(--sans);cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--page)}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+.btn:hover{opacity:.88}
+.q.correct{background:var(--ok-soft)} .q.wrong{background:var(--bad-soft)}
+.q .verdict{display:none;font:600 13px var(--sans);margin-top:10px}
+.q.correct .verdict{display:block;color:var(--ok)} .q.wrong .verdict{display:block;color:var(--bad)}
+.q .explain{display:none;margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.q .explain p:last-child{margin-bottom:0}
+.q.revealed .explain{display:block}
+
+/* 自查清单（适合 Seminar / 写作 / 项目实操类课程） */
+.chk{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.chk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+.chk-hd .l{display:flex;align-items:center;gap:8px}
+.chk-hd .cnt{font:500 12px var(--mono);color:var(--muted)}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink-2);transition:background .15s}
+.chk label:last-child{border-bottom:0}
+.chk label:hover{background:var(--hover)}
+.chk label input{margin-top:4px;accent-color:var(--clay);flex:none}
+.chk label.done{background:var(--ok-soft);color:var(--muted)}
+.chk label.done span{text-decoration:line-through;text-decoration-color:var(--faint)}
+
+@media (max-width: 860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:56px;left:0;bottom:0;width:min(300px,85vw);height:auto;z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:none}
+  .sidebar.open{transform:none;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .menu-btn{display:inline-flex}
+  .brand .subj,.brand .sep{display:none}
+  main{padding:24px 16px 100px}
+  h1.title{font-size:28px}
+  .article h2{font-size:21px;margin-top:40px}
+  .icon-btn .txt{display:none}
+}
+</style>
+</head>
+<body>
+<!--
+  class-sum 模板。只需替换下面 lesson-data 里的 JSON（以及 <title>）。字段：
+  subject, title, date, lang("en"|"zh"), summary?(一句话导语，可选)
+  key_points: [md]                         老师强调的考点（顶部提示框）
+  sections: [{ id, title, body_md, viz_html?, checklist_title?, checklist?: [md], quiz?: [
+      {type:"choice", q, options:[md], answer: 下标(0起) 或 [下标...], explain}
+      {type:"fill",   q, answer: "标准答案" 或 ["可接受答案"...], explain}
+  ]}]                                       大纲 = sections 标题；核心概念/例题写在 body_md；checklist 为可勾选自查清单（可选）
+  pitfalls: [md]   易错点；以 "?" 开头的条目会标成“存疑（录音没讲清）”
+  homework: [md]   作业/通知/下节预告
+  body_md 里可用 Markdown、$行内$ / $$块级$$ 公式；"[老师]" 会渲染成老师强调的标签；
+  "> " 引用块会渲染成蓝色 Note 提示框。viz_html 是可选的小可视化（HTML + <script>），原样插入并执行。
+-->
+<script id="lesson-data" type="application/json">
+{
+ "subject": "AP Chemistry",
+ "title": "Ch15 化学平衡、平衡常数与勒夏特列原理",
+ "date": "2026-12-16",
+ "lang": "zh",
+ "summary": "化学平衡全景：动态平衡图像、Kc/Kp 非均相、Q 判方向、K 运算、ICE 表、勒夏特列全因素、K = kf/kr 与 Ch15 作业讲评及有效数字铁律。",
+ "key_points": [
+  "**动态平衡**：微观正逆速率相等，宏观浓度不变（`level out`）；需封闭系统，含弱酸/弱碱中和用 $\\rightleftharpoons$",
+  "**$K_c$ 与 $K_p$**：产物/反应物、系数作次方、无单位、仅随 $T$ 变；纯固体 $(s)$ 与纯液体 $(l)$ **不写入**",
+  "**$Q$ 与 ICE 表**：$Q < K$ 右移、$Q > K$ 左移；ICE 表填 **mol/L**，未知数设在 Change 行，仅第 3 行代 $K$",
+  "**勒夏特列**：抵消干扰（`counteract the disturbance`）；恒容惰性气体 & $\\Delta n_{\\text{gas}}=0$ 改压均 `no effect`；**仅 $T$ 改 $K$**",
+  "**变换与动力学**：逆写 $1/K$、乘 $n$ 取 $K^n$、相加相乘；$K_c = k_f/k_r$，升温使 $k_f, k_r$ **同时增大**"
+ ],
+ "sections": [
+  {
+   "id": "dynamic-eq",
+   "title": "1 · 动态平衡与浓度–时间图像",
+   "body_md": "> **核心**：微观 `equal rates`，宏观 `concentration no longer changes`（单位 **mol/L**）；封闭系统内反应物永不清零。\n\n- **完全反应（单箭头 $\\to$，4 类）**：敞口燃烧、敞口产气、沉淀、**强酸 + 强碱中和**。\n- [老师] 只要酸碱中和含**弱酸或弱碱**，一律画双箭头 $\\rightleftharpoons$！\n\n### 浓度–时间图像 4 条铁律（会考空白坐标系手绘）\n| 维度 | 规律 |\n|---|---|\n| **判反应物/产物** | 下降曲线（decreasing）= 消耗，上升曲线（increasing）= 生成 |\n| **判平衡时刻** | 所有曲线在**同一时刻变平（`level out`）** |\n| **判配平系数** | **只有变化量（高度差 $|\\Delta|$）严格按系数比**（初始与终值均无固定比） |\n| **建立方向** | 只投反应物或只投产物都能达平衡，恒温下 $K$ 相同 |\n\n👇 **拖动反应进度与投料，观察动态平衡与高度差比例**：",
+   "viz_html": "<div id='eq1-box' style='font-family:var(--sans)'>\n  <div style='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px'>\n    <div style='font-weight:600;font-size:14px;color:var(--ink)'>交互模拟：2A ⇌ 3B 浓度–时间曲线（K = 168.75）<\/div>\n    <div style='display:flex;gap:6px;flex-wrap:wrap'>\n      <button type='button' class='btn ghost' data-mode='fwd' style='height:28px;padding:0 10px;font-size:12px'>正向建立 (100, 0)<\/button>\n      <button type='button' class='btn ghost' data-mode='rev' style='height:28px;padding:0 10px;font-size:12px'>逆向建立 (0, 150)<\/button>\n      <button type='button' class='btn ghost' data-mode='comp' style='height:28px;padding:0 10px;font-size:12px'>对比：完全反应<\/button>\n    <\/div>\n  <\/div>\n  <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;font-size:13px;color:var(--ink-2)'>\n    <label style='display:flex;flex-direction:column;gap:4px'>初始 [A]₀：<strong id='eq1-a0-v' style='color:var(--clay)'>100 M<\/strong><input id='eq1-a0' type='range' min='0' max='150' step='5' value='100'><\/label>\n    <label style='display:flex;flex-direction:column;gap:4px'>初始 [B]₀：<strong id='eq1-b0-v' style='color:var(--link)'>0 M<\/strong><input id='eq1-b0' type='range' min='0' max='150' step='5' value='0'><\/label>\n  <\/div>\n  <svg id='eq1-svg' viewBox='0 0 600 250' style='width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page)'><\/svg>\n  <div id='eq1-info' style='margin-top:10px;font-size:13px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:12px;align-items:center'><\/div>\n<\/div>\n<script>(function(){\n  var K = 168.75, mode = 'eq';\n  var aSlider = document.getElementById('eq1-a0'), bSlider = document.getElementById('eq1-b0');\n  var aVal = document.getElementById('eq1-a0-v'), bVal = document.getElementById('eq1-b0-v');\n  var svg = document.getElementById('eq1-svg'), info = document.getElementById('eq1-info');\n  function solveEq(a0, b0){\n    if(a0 === 0 && b0 === 0) return {ae:0, be:0, x:0};\n    var lo = -b0/3, hi = a0/2;\n    for(var i=0;i<60;i++){\n      var mid = (lo+hi)/2, a = a0 - 2*mid, b = b0 + 3*mid;\n      var f = b*b*b - K*a*a;\n      if(f < 0) lo = mid; else hi = mid;\n    }\n    var x = (lo+hi)/2;\n    return {ae: a0 - 2*x, be: b0 + 3*x, x: x};\n  }\n  function render(){\n    var a0 = +aSlider.value, b0 = +bSlider.value;\n    aVal.textContent = a0 + ' M'; bVal.textContent = b0 + ' M';\n    var res = (mode === 'comp') ? {ae: 0, be: b0 + 1.5*a0, x: a0/2} : solveEq(a0, b0);\n    var maxY = Math.max(160, a0, b0, res.ae, res.be) * 1.08;\n    var padL=48, padR=96, padT=20, padB=32, W=600, H=250;\n    var pw = W - padL - padR, ph = H - padT - padB;\n    var sx = function(t){ return padL + (t/40)*pw; };\n    var sy = function(c){ return padT + ph - (c/maxY)*ph; };\n    var pathA = '', pathB = '';\n    for(var i=0;i<=80;i++){\n      var t = i*0.5;\n      var prog = t >= 25 ? 1 : (1 - Math.pow(1 - t/25, 2.2));\n      var ca = a0 + (res.ae - a0)*prog;\n      var cb = b0 + (res.be - b0)*prog;\n      pathA += (i===0?'M':'L') + sx(t).toFixed(1) + ',' + sy(ca).toFixed(1);\n      pathB += (i===0?'M':'L') + sx(t).toFixed(1) + ',' + sy(cb).toFixed(1);\n    }\n    var ticksY = [0, 50, 100, 150];\n    var grid = '';\n    ticksY.forEach(function(v){\n      if(v <= maxY){\n        var y = sy(v).toFixed(1);\n        grid += '<line x1=\"'+padL+'\" y1=\"'+y+'\" x2=\"'+(W-padR)+'\" y2=\"'+y+'\" stroke=\"var(--line)\" stroke-dasharray=\"3 3\"/>';\n        grid += '<text x=\"'+(padL-8)+'\" y=\"'+(+y+4)+'\" text-anchor=\"end\" font-size=\"11\" fill=\"var(--muted)\">'+v+'<\/text>';\n      }\n    });\n    [0,10,20,25,30,40].forEach(function(t){\n      var x = sx(t).toFixed(1);\n      grid += '<text x=\"'+x+'\" y=\"'+(H-12)+'\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">'+t+'s<\/text>';\n    });\n    var eqX = sx(25).toFixed(1);\n    var html = grid;\n    html += '<line x1=\"'+padL+'\" y1=\"'+padT+'\" x2=\"'+padL+'\" y2=\"'+(H-padB)+'\" stroke=\"var(--ink-2)\" stroke-width=\"1.2\"/>';\n    html += '<line x1=\"'+padL+'\" y1=\"'+(H-padB)+'\" x2=\"'+(W-padR)+'\" y2=\"'+(H-padB)+'\" stroke=\"var(--ink-2)\" stroke-width=\"1.2\"/>';\n    html += '<line x1=\"'+eqX+'\" y1=\"'+padT+'\" x2=\"'+eqX+'\" y2=\"'+(H-padB)+'\" stroke=\"var(--warn)\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>';\n    html += '<text x=\"'+(+eqX+4)+'\" y=\"'+(padT+12)+'\" font-size=\"11\" font-weight=\"600\" fill=\"var(--warn)\">'+(mode==='comp'?'反应结束 (t=25s)':'达成平衡 level out (t=25s)')+'<\/text>';\n    html += '<path d=\"'+pathA+'\" fill=\"none\" stroke=\"var(--clay)\" stroke-width=\"2.6\"/>';\n    html += '<path d=\"'+pathB+'\" fill=\"none\" stroke=\"var(--link)\" stroke-width=\"2.6\"/>';\n    html += '<text x=\"'+(W-padR+6)+'\" y=\"'+(sy(res.ae)+4).toFixed(1)+'\" font-size=\"12\" font-weight=\"600\" fill=\"var(--clay)\">[A] = '+res.ae.toFixed(1)+'<\/text>';\n    html += '<text x=\"'+(W-padR+6)+'\" y=\"'+(sy(res.be)+4).toFixed(1)+'\" font-size=\"12\" font-weight=\"600\" fill=\"var(--link)\">[B] = '+res.be.toFixed(1)+'<\/text>';\n    svg.innerHTML = html;\n    var dA = res.ae - a0, dB = res.be - b0;\n    var ratioTxt = Math.abs(dA) > 0.05 ? ('|ΔB| / |ΔA| = ' + (Math.abs(dB)/Math.abs(dA)).toFixed(2) + '（恒为 3:2 = 1.50）') : '已在平衡态（无净变化）';\n    var dirTxt = mode==='comp' ? '完全反应：A 耗尽为 0' : (dA < -0.05 ? '正反应主导（向右建立平衡）' : (dA > 0.05 ? '逆反应主导（向左建立平衡）' : '初始即平衡'));\n    info.innerHTML = '<span><strong>方向：<\/strong>'+dirTxt+'<\/span><span><strong>高度差：<\/strong>Δ[A] = '+(dA>=0?'+':'')+dA.toFixed(1)+' M，Δ[B] = '+(dB>=0?'+':'')+dB.toFixed(1)+' M<\/span><span><strong>比例验证：<\/strong>'+ratioTxt+'<\/span>';\n  }\n  document.querySelectorAll('#eq1-box button[data-mode]').forEach(function(btn){\n    btn.addEventListener('click', function(){\n      var m = btn.getAttribute('data-mode');\n      if(m === 'fwd'){ mode = 'eq'; aSlider.value = 100; bSlider.value = 0; }\n      else if(m === 'rev'){ mode = 'eq'; aSlider.value = 0; bSlider.value = 150; }\n      else { mode = 'comp'; aSlider.value = 100; bSlider.value = 0; }\n      render();\n    });\n  });\n  aSlider.addEventListener('input', function(){ mode = 'eq'; render(); });\n  bSlider.addEventListener('input', function(){ mode = 'eq'; render(); });\n  render();\n})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "对于 $\\text{N}_2 + 3\\text{H}_2 \\rightleftharpoons 2\\text{NH}_3$，第 40 s 时所有浓度曲线变平（level out），下列说法正确的是？",
+     "options": [
+      "正逆反应完全停止",
+      "平衡浓度必满足 $1:3:2$",
+      "正逆速率相等，且三者**变化量 $|\\Delta|$** 之比为 $1:3:2$",
+      "$\\text{N}_2$ 已耗尽为 0"
+     ],
+     "answer": 2,
+     "explain": "平衡是动态的（速率相等不为 0）；只有变化量（高度差）严格遵循配平系数比。"
+    },
+    {
+     "type": "choice",
+     "q": "X 从 $80\\text{ M}$ 降至 $60\\text{ M}$、Y 从 $0$ 升至 $30\\text{ M}$ 后变平，则 $a\\text{X} \\rightleftharpoons b\\text{Y}$ 的最简 $a:b$ 为？",
+     "options": [
+      "4:3",
+      "2:3",
+      "3:2",
+      "2:1"
+     ],
+     "answer": 1,
+     "explain": "$|\\Delta\\text{X}| : |\\Delta\\text{Y}| = (80-60) : (30-0) = 20 : 30 = 2:3$。"
+    }
+   ]
+  },
+  {
+   "id": "k-expression",
+   "title": "2 · 平衡常数 Kc / Kp 与非均相平衡",
+   "body_md": "> **核心**：产物在分子、反应物在分母、系数作次方、无单位、仅随 $T$ 变；**纯固体 $(s)$ 和纯液体 $(l)$ 一律不写**！\n\n$$K_c = \\frac{[\\text{C}]^c[\\text{D}]^d}{[\\text{A}]^a[\\text{B}]^b}, \\qquad K_p = \\frac{(P_{\\text{C}})^c(P_{\\text{D}})^d}{(P_{\\text{A}})^a(P_{\\text{B}})^b}$$\n\n- **适用范围**：气体反应可写 $K_c$ 或 $K_p$（**AP 必考 $K_p$**）；水溶液无气体，**只能写 $K_c$**。\n- **压强换算**：$1\\text{ atm} = 101.325\\text{ kPa} = 760\\text{ mmHg} = 760\\text{ torr}$。\n- **非均相铁律**：只写 $(g)$ 和 $(aq)$，**省略 $(s)$ 和 $(l)$**；增减纯固/纯液的量**不引起平衡移动**。（注：$\\text{CO}_2(aq)+\\text{H}_2\\text{O}(l)\\rightleftharpoons\\text{HCO}_3^-+\\text{H}^+$ 虽属均相，溶剂水仍省略。）\n\n| 反应式 | $K_c$ | $K_p$ |\n|---|---|---|\n| $2\\text{O}_3(g) \\rightleftharpoons 3\\text{O}_2(g)$ | $[\\text{O}_2]^3 / [\\text{O}_3]^2$ | $(P_{\\text{O}_2})^3 / (P_{\\text{O}_3})^2$ |\n| $\\text{CO}_2(g)+\\text{H}_2(g) \\rightleftharpoons \\text{CO}(g)+\\text{H}_2\\text{O}(l)$ | $[\\text{CO}] / ([\\text{CO}_2][\\text{H}_2])$ | $P_{\\text{CO}} / (P_{\\text{CO}_2}\\cdot P_{\\text{H}_2})$ |\n| $\\text{SnO}_2(s)+2\\text{CO}(g) \\rightleftharpoons \\text{Sn}(s)+2\\text{CO}_2(g)$ | $[\\text{CO}_2]^2 / [\\text{CO}]^2$ | $(P_{\\text{CO}_2})^2 / (P_{\\text{CO}})^2$ |",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "非均相反应 $\\text{CaCO}_3(s) \\rightleftharpoons \\text{CaO}(s) + \\text{CO}_2(g)$ 的 $K_c$ 表达式是？",
+     "options": [
+      "$[\\text{CaO}][\\text{CO}_2]/[\\text{CaCO}_3]$",
+      "$K_c = [\\text{CO}_2]$",
+      "$1/[\\text{CO}_2]$",
+      "$[\\text{CO}_2]/[\\text{CaCO}_3]$"
+     ],
+     "answer": 1,
+     "explain": "纯固体 $\\text{CaCO}_3(s)$ 与 $\\text{CaO}(s)$ 不写入平衡常数表达式。"
+    },
+    {
+     "type": "choice",
+     "q": "恒温下向 $\\text{SnO}_2(s)+2\\text{CO}(g) \\rightleftharpoons \\text{Sn}(s)+2\\text{CO}_2(g)$ 再加纯固体 $\\text{Sn}(s)$，结果是？",
+     "options": [
+      "左移，$K_c$ 减小",
+      "右移，$K_c$ 增大",
+      "左移，$K_c$ 不变",
+      "平衡不移动，$K_c$ 不变"
+     ],
+     "answer": 3,
+     "explain": "纯固体不影响平衡移动，且温度不变时 $K_c$ 恒定。"
+    }
+   ]
+  },
+  {
+   "id": "q-and-shift",
+   "title": "3 · 反应商 Q 判方向与二次平衡",
+   "body_md": "> **核心**：反应商 $Q$ 是任意时刻的“右比左”；体系唯一任务 = **让 $Q$ 回到 $K$**！\n\n| 关系 | 目标 | 移动方向（固定英文表达） |\n|---|---|---|\n| **$Q < K$** | 分子 $\\uparrow$、分母 $\\downarrow$ | **右移**（`shift to the right` / `towards products`） |\n| **$Q = K$** | 无需调节 | 平衡状态，浓度不变 |\n| **$Q > K$** | 分子 $\\downarrow$、分母 $\\uparrow$ | **左移**（`shift to the left`，逆反应） |\n\n- **二次平衡（$2\\text{A}\\rightleftharpoons 3\\text{B},\\ K=168.75$，初平衡 A=50, B=75）**：\n  - 加 A 至 150：$Q = 75^3/150^2 = 18.75 < K$ → **右移** → 设 $-2x, +3x$ → 解得 A=114, B=129。\n  - 加 B 至 150：$Q = 150^3/50^2 = 1350 > K$ → **左移** → 设 $+2x, -3x$ → 解得 A=81, B=103.5。\n- [老师] 打破平衡后**必先算 $Q$ 判方向**，再决定未知数正负号！（微观球图题如 $\\text{N}_2\\text{O}_4\\rightleftharpoons 2\\text{NO}_2$ 同理，数球算 $Q$ 比 $K$。）\n\n👇 **交互模拟注入 A/B 后的 $Q$ vs $K$ 与二次平衡**：",
+   "viz_html": "<div id='eq2-box' style='font-family:var(--sans)'>\n  <div style='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px'>\n    <div style='font-weight:600;font-size:14px;color:var(--ink)'>交互模拟：第 35s 打破平衡与二次平衡求解（2A ⇌ 3B，K = 168.75）<\/div>\n    <div style='display:flex;gap:6px;flex-wrap:wrap'>\n      <button type='button' class='btn ghost' data-preset='addA' style='height:28px;padding:0 10px;font-size:12px'>课堂情境一：+100 A<\/button>\n      <button type='button' class='btn ghost' data-preset='addB' style='height:28px;padding:0 10px;font-size:12px'>课堂情境二：+75 B<\/button>\n      <button type='button' class='btn ghost' data-preset='remB' style='height:28px;padding:0 10px;font-size:12px'>拓展：抽走 45 B<\/button>\n    <\/div>\n  <\/div>\n  <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;font-size:13px;color:var(--ink-2)'>\n    <label style='display:flex;flex-direction:column;gap:4px'>t = 35s 对 A 的扰动：<strong id='eq2-da-v' style='color:var(--clay)'>+100 M<\/strong><input id='eq2-da' type='range' min='-40' max='120' step='5' value='100'><\/label>\n    <label style='display:flex;flex-direction:column;gap:4px'>t = 35s 对 B 的扰动：<strong id='eq2-db-v' style='color:var(--link)'>0 M<\/strong><input id='eq2-db' type='range' min='-60' max='100' step='5' value='0'><\/label>\n  <\/div>\n  <div id='eq2-badge' style='padding:8px 12px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px;font-size:13px;display:flex;flex-wrap:wrap;gap:12px;align-items:center'><\/div>\n  <svg id='eq2-svg' viewBox='0 0 600 250' style='width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page)'><\/svg>\n  <div id='eq2-ice' style='margin-top:10px;font-size:13px;color:var(--ink-2)'><\/div>\n<\/div>\n<script>(function(){\n  var K = 168.75, A1 = 50, B1 = 75;\n  var daS = document.getElementById('eq2-da'), dbS = document.getElementById('eq2-db');\n  var daV = document.getElementById('eq2-da-v'), dbV = document.getElementById('eq2-db-v');\n  var badge = document.getElementById('eq2-badge'), svg = document.getElementById('eq2-svg'), ice = document.getElementById('eq2-ice');\n  function solve(aInit, bInit){\n    var lo = -bInit/3, hi = aInit/2;\n    for(var i=0;i<60;i++){\n      var mid = (lo+hi)/2, a = aInit - 2*mid, b = bInit + 3*mid;\n      if(b*b*b - K*a*a < 0) lo = mid; else hi = mid;\n    }\n    var x = (lo+hi)/2;\n    return {x:x, a2:aInit - 2*x, b2:bInit + 3*x};\n  }\n  function render(){\n    var da = +daS.value, db = +dbS.value;\n    daV.textContent = (da>=0?'+':'') + da + ' M';\n    dbV.textContent = (db>=0?'+':'') + db + ' M';\n    var aI = A1 + da, bI = B1 + db;\n    var Q = (bI*bI*bI)/(aI*aI);\n    var res = solve(aI, bI);\n    var diff = Q - K;\n    var dir, colBg, colBd, colTxt;\n    if(Math.abs(diff) < 0.05){\n      dir = 'Q = K → 仍处于平衡，不移动'; colBg='var(--ok-soft)'; colBd='var(--ok-line)'; colTxt='var(--ok)';\n    } else if(Q < K){\n      dir = 'Q < K → Shift to the right（向右移，正反应）'; colBg='var(--clay-soft)'; colBd='var(--clay-line)'; colTxt='var(--clay)';\n    } else {\n      dir = 'Q > K → Shift to the left（向左移，逆反应）'; colBg='var(--note-soft)'; colBd='var(--note-line)'; colTxt='var(--link)';\n    }\n    badge.style.background = colBg; badge.style.borderColor = colBd;\n    badge.innerHTML = '<span>35s 瞬时 <strong>Q = '+Q.toFixed(2)+'<\/strong>（K = 168.75）<\/span><strong style=\"color:'+colTxt+'\">'+dir+'<\/strong>';\n    var maxY = Math.max(170, aI, bI, res.a2, res.b2) * 1.1;\n    var padL=48, padR=96, padT=20, padB=32, W=600, H=250;\n    var pw = W - padL - padR, ph = H - padT - padB;\n    var sx = function(t){ return padL + (t/70)*pw; };\n    var sy = function(c){ return padT + ph - (c/maxY)*ph; };\n    var pA = '', pB = '';\n    for(var i=0;i<=70;i++){\n      var t = i*0.5;\n      var pr = t>=25 ? 1 : (1 - Math.pow(1 - t/25, 2.2));\n      var ca = 100 + (50 - 100)*pr, cb = 0 + (75 - 0)*pr;\n      pA += (i===0?'M':'L') + sx(t).toFixed(1) + ',' + sy(ca).toFixed(1);\n      pB += (i===0?'M':'L') + sx(t).toFixed(1) + ',' + sy(cb).toFixed(1);\n    }\n    for(var j=0;j<=70;j++){\n      var t2 = 35 + j*0.5;\n      var pr2 = (t2-35)>=25 ? 1 : (1 - Math.pow(1 - (t2-35)/25, 2.2));\n      var ca2 = aI + (res.a2 - aI)*pr2, cb2 = bI + (res.b2 - bI)*pr2;\n      pA += 'L' + sx(t2).toFixed(1) + ',' + sy(ca2).toFixed(1);\n      pB += 'L' + sx(t2).toFixed(1) + ',' + sy(cb2).toFixed(1);\n    }\n    var out = '';\n    [0,50,100,150].forEach(function(v){\n      if(v<=maxY){\n        var y = sy(v).toFixed(1);\n        out += '<line x1=\"'+padL+'\" y1=\"'+y+'\" x2=\"'+(W-padR)+'\" y2=\"'+y+'\" stroke=\"var(--line)\" stroke-dasharray=\"3 3\"/>';\n        out += '<text x=\"'+(padL-8)+'\" y=\"'+(+y+4)+'\" text-anchor=\"end\" font-size=\"11\" fill=\"var(--muted)\">'+v+'<\/text>';\n      }\n    });\n    [0,25,35,60,70].forEach(function(t){\n      out += '<text x=\"'+sx(t).toFixed(1)+'\" y=\"'+(H-12)+'\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">'+t+'s<\/text>';\n    });\n    out += '<line x1=\"'+padL+'\" y1=\"'+padT+'\" x2=\"'+padL+'\" y2=\"'+(H-padB)+'\" stroke=\"var(--ink-2)\" stroke-width=\"1.2\"/>';\n    out += '<line x1=\"'+padL+'\" y1=\"'+(H-padB)+'\" x2=\"'+(W-padR)+'\" y2=\"'+(H-padB)+'\" stroke=\"var(--ink-2)\" stroke-width=\"1.2\"/>';\n    out += '<line x1=\"'+sx(35).toFixed(1)+'\" y1=\"'+padT+'\" x2=\"'+sx(35).toFixed(1)+'\" y2=\"'+(H-padB)+'\" stroke=\"var(--bad)\" stroke-dasharray=\"4 3\" stroke-width=\"1.3\"/>';\n    out += '<text x=\"'+(sx(35)+4).toFixed(1)+'\" y=\"'+(padT+12)+'\" font-size=\"11\" font-weight=\"600\" fill=\"var(--bad)\">t=35s 打破平衡<\/text>';\n    out += '<path d=\"'+pA+'\" fill=\"none\" stroke=\"var(--clay)\" stroke-width=\"2.5\"/>';\n    out += '<path d=\"'+pB+'\" fill=\"none\" stroke=\"var(--link)\" stroke-width=\"2.5\"/>';\n    out += '<text x=\"'+(W-padR+6)+'\" y=\"'+(sy(res.a2)+4).toFixed(1)+'\" font-size=\"12\" font-weight=\"600\" fill=\"var(--clay)\">[A]₂ = '+res.a2.toFixed(1)+'<\/text>';\n    out += '<text x=\"'+(W-padR+6)+'\" y=\"'+(sy(res.b2)+4).toFixed(1)+'\" font-size=\"12\" font-weight=\"600\" fill=\"var(--link)\">[B]₂ = '+res.b2.toFixed(1)+'<\/text>';\n    svg.innerHTML = out;\n    var xAbs = Math.abs(res.x), sA = res.x>=0 ? ('-2x (-'+(2*xAbs).toFixed(1)+')') : ('+2x (+'+(2*xAbs).toFixed(1)+')');\n    var sB = res.x>=0 ? ('+3x (+'+(3*xAbs).toFixed(1)+')') : ('-3x (-'+(3*xAbs).toFixed(1)+')');\n    var kCheck = (Math.pow(res.b2,3)/Math.pow(res.a2,2)).toFixed(2);\n    ice.innerHTML = '<strong>二次平衡 ICE 表（解得 x ≈ '+xAbs.toFixed(2)+'，验算 K₂ = '+kCheck+'）：<\/strong> I: [A]='+aI+', [B]='+bI+' &nbsp;|&nbsp; C: A '+sA+', B '+sB+' &nbsp;|&nbsp; E: [A]='+res.a2.toFixed(1)+' M, [B]='+res.b2.toFixed(1)+' M';\n  }\n  document.querySelectorAll('#eq2-box button[data-preset]').forEach(function(b){\n    b.addEventListener('click', function(){\n      var p = b.getAttribute('data-preset');\n      if(p==='addA'){ daS.value=100; dbS.value=0; }\n      else if(p==='addB'){ daS.value=0; dbS.value=75; }\n      else { daS.value=0; dbS.value=-45; }\n      render();\n    });\n  });\n  daS.addEventListener('input', render);\n  dbS.addEventListener('input', render);\n  render();\n})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "$1\\text{ L}$ 容器内 $\\text{N}_2\\text{O}_4 \\rightleftharpoons 2\\text{NO}_2$（$K_c = 2.0$），现测得 $4\\text{ mol }\\text{N}_2\\text{O}_4$ 和 $8\\text{ mol }\\text{NO}_2$，体系将？",
+     "options": [
+      "右移",
+      "左移（消耗 $\\text{NO}_2$ 生成 $\\text{N}_2\\text{O}_4$）",
+      "已达平衡",
+      "无法判断"
+     ],
+     "answer": 1,
+     "explain": "$Q = 8^2/4 = 16 > K = 2.0$，平衡向左移动。"
+    },
+    {
+     "type": "fill",
+     "q": "同上题（$1\\text{ L},\\ K_c = 2.0$），若平衡时有 $8\\text{ mol }\\text{N}_2\\text{O}_4$，则平衡时 $\\text{NO}_2$ 为 ____ mol。",
+     "answer": [
+      "4",
+      "4.0"
+     ],
+     "explain": "$[\\text{NO}_2]^2 / 8 = 2.0 \\implies [\\text{NO}_2] = 4\\text{ M}$。"
+    }
+   ]
+  },
+  {
+   "id": "k-algebra",
+   "title": "4 · 方程式变换与 K 的运算法则",
+   "body_md": "> **核心**：$\\Delta H$ 是加减（Hess），而 **$K$ 是浓度比例式 → 乘除与幂次**！\n\n| 方程式操作 | 新平衡常数 $K'$ |\n|---|---|\n| **逆写**（$3\\text{B}\\rightleftharpoons 2\\text{A}$） | $1/K$ |\n| **整体乘以 $n$** | $K^n$（除以 2 则 $\\sqrt{K}$） |\n| **两式相加** | $K_1 \\times K_2$ |\n| **两式相减**（第 2 式逆写再加） | $K_1 / K_2$ |\n\n- **速算例（例题 4）**：总反应 $= 2\\times\\text{Step 1} - \\text{Step 2} \\implies K_{\\text{total}} = \\dfrac{K_1^2}{K_2}$。",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "$2\\text{NO}_2 \\rightleftharpoons \\text{N}_2\\text{O}_4$ 的 $K = 100$，同温下 $\\frac{1}{2}\\text{N}_2\\text{O}_4 \\rightleftharpoons \\text{NO}_2$ 的 $K'$ 为？",
+     "options": [
+      "50",
+      "0.01",
+      "0.1",
+      "10"
+     ],
+     "answer": 2,
+     "explain": "逆写取倒数得 $0.01$，再除以 2 开根号得 $\\sqrt{0.01} = 0.1$。"
+    }
+   ]
+  },
+  {
+   "id": "ice-table",
+   "title": "5 · ICE 三行表与高频计算技巧",
+   "body_md": "> **核心**：填表全用 **mol/L**（非 1 L 容器必先除 $V$！）；未知数按系数设在 **C 行**；**只有第 3 行 E** 能代入 $K$！\n\n### 例 8（448°C，$\\text{H}_2 + \\text{I}_2 \\rightleftharpoons 2\\text{HI}$）\n| 行 | $[\\text{H}_2]\\;(\\times 10^{-3}\\text{ M})$ | $[\\text{I}_2]\\;(\\times 10^{-3}\\text{ M})$ | $[\\text{HI}]\\;(\\times 10^{-3}\\text{ M})$ |\n|---|---|---|---|\n| **I (Initial)** | $1.000$ | $2.000$ | $0$（未提产物即 0） |\n| **C (Change)** | $-0.935$ | $-0.935$ | $+1.87$ |\n| **E (Equilibrium)** | $0.065$ | $1.065$ | $1.87 \\implies K_c \\approx 51$ |\n\n### 作业四大计算捷径与陷阱\n- **纯固体分解（15.70）**：$\\text{NH}_4\\text{SH}(s)\\rightleftharpoons\\text{NH}_3+\\text{H}_2\\text{S}$，固体列直接划掉，$K_c = x^2$。\n- **不同容积容器陷阱（15.39）**：$\\text{PbO}_2(s)\\rightleftharpoons\\text{PbO}(s)+\\text{O}_2(g)$，同温 $[\\text{O}_2]=K_c$ 相同，但**大容器需产生更多 mol $\\text{O}_2$ → 消耗更多、剩余更少 $\\text{PbO}_2(s)$**！\n- **完全平方直开根（15.68）**：$\\left(\\frac{x}{0.250-2x}\\right)^2 = 2.4\\times 10^3 \\implies$ 两边开根成一元一次方程。\n- **已达平衡不列 ICE（15.65）**：看到 `equilibrium mixture` 直接代 $K_c$；算单原子 Br 质量乘 $79.90$（非 $\\text{Br}_2$）。\n\n👇 **ICE 交互计算器（验证例 8 与例 11 二次方程求根）**：",
+   "viz_html": "<div id='eq3-box' style='font-family:var(--sans)'>\n  <div style='display:flex;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px'>\n    <button type='button' class='btn' id='eq3-tab1' style='height:28px;padding:0 12px;font-size:12px'>ICE 三行表求解器 (H₂ + I₂ ⇌ 2HI)<\/button>\n    <button type='button' class='btn ghost' id='eq3-tab2' style='height:28px;padding:0 12px;font-size:12px'>方程式变换 K 沙盒<\/button>\n  <\/div>\n  <div id='eq3-p1'>\n    <div style='font-size:13px;color:var(--muted);margin-bottom:8px'>448°C 下 H₂(g) + I₂(g) ⇌ 2HI(g)，固定 K<sub>c<\/sub> = 50.5（默认预载课本例题 11 数据，可修改初始浓度或体积）<\/div>\n    <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;font-size:13px'>\n      <label style='display:flex;flex-direction:column;gap:3px'>[H₂]₀ (M)<input id='eq3-h2' type='number' step='0.1' min='0' value='1.00' style='padding:6px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--page);color:var(--ink)'><\/label>\n      <label style='display:flex;flex-direction:column;gap:3px'>[I₂]₀ (M)<input id='eq3-i2' type='number' step='0.1' min='0' value='2.00' style='padding:6px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--page);color:var(--ink)'><\/label>\n      <label style='display:flex;flex-direction:column;gap:3px'>[HI]₀ (M)<input id='eq3-hi' type='number' step='0.1' min='0' value='0.00' style='padding:6px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--page);color:var(--ink)'><\/label>\n    <\/div>\n    <div id='eq3-ice-out' style='font-size:13.5px;color:var(--ink-2)'><\/div>\n  <\/div>\n  <div id='eq3-p2' style='display:none'>\n    <div style='font-size:13px;color:var(--muted);margin-bottom:8px'>原反应：2A ⇌ 3B，K = 168.75。调整变换操作，观察表达式与新平衡常数 K′：<\/div>\n    <div style='display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;font-size:13.5px'>\n      <label style='display:flex;align-items:center;gap:6px;cursor:pointer'><input id='eq3-rev' type='checkbox' style='accent-color:var(--clay)'> 逆写反应（反转箭头）<\/label>\n      <label style='display:flex;align-items:center;gap:6px'>系数倍率 n：<select id='eq3-mul' style='padding:4px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--page);color:var(--ink)'><option value='0.5'>× 1/2（除以 2）<\/option><option value='1' selected>× 1（不变）<\/option><option value='2'>× 2<\/option><option value='3'>× 3<\/option><\/select><\/label>\n    <\/div>\n    <div id='eq3-alg-out' style='padding:12px 14px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:14px;line-height:1.7'><\/div>\n  <\/div>\n<\/div>\n<script>(function(){\n  var t1=document.getElementById('eq3-tab1'), t2=document.getElementById('eq3-tab2');\n  var p1=document.getElementById('eq3-p1'), p2=document.getElementById('eq3-p2');\n  t1.addEventListener('click',function(){ p1.style.display=''; p2.style.display='none'; t1.className='btn'; t2.className='btn ghost'; });\n  t2.addEventListener('click',function(){ p1.style.display='none'; p2.style.display=''; t2.className='btn'; t1.className='btn ghost'; });\n  var Kc = 50.5;\n  var ih2=document.getElementById('eq3-h2'), ii2=document.getElementById('eq3-i2'), ihi=document.getElementById('eq3-hi'), out1=document.getElementById('eq3-ice-out');\n  function calcICE(){\n    var a=Math.max(0,+ih2.value||0), b=Math.max(0,+ii2.value||0), c=Math.max(0,+ihi.value||0);\n    if(a===0 && b===0 && c===0){ out1.innerHTML='请输入大于 0 的初始浓度。'; return; }\n    var Q = (a===0 || b===0) ? (c>0 ? Infinity : 0) : (c*c)/(a*b);\n    var dir = Math.abs(Q-Kc)<1e-3 ? '已平衡' : (Q < Kc ? 'Q < K → 向右移（-x, -x, +2x）' : 'Q > K → 向左移（+x, +x, -2x）');\n    // Solve (c + 2x)^2 = Kc*(a - x)*(b - x), x can be negative (shift left)\n    // (Kc - 4)x^2 - (Kc*(a+b) + 4c)x + (Kc*a*b - c^2) = 0\n    var A = Kc - 4, B = -(Kc*(a+b) + 4*c), C = Kc*a*b - c*c;\n    var disc = Math.sqrt(Math.max(0, B*B - 4*A*C));\n    var r1 = (-B + disc)/(2*A), r2 = (-B - disc)/(2*A);\n    var valid = function(x){ return (a-x)>=-1e-9 && (b-x)>=-1e-9 && (c+2*x)>=-1e-9; };\n    var x = valid(r2) ? r2 : r1;\n    var bad = (x===r2) ? r1 : r2;\n    var eh2 = a - x, ei2 = b - x, ehi = c + 2*x;\n    var sgn = x >= 0 ? 1 : -1, xa = Math.abs(x);\n    var chH2 = (sgn>0?'-':'+') + xa.toFixed(3), chI2 = chH2, chHI = (sgn>0?'+':'-') + (2*xa).toFixed(3);\n    var qTxt = Q===Infinity ? '∞' : Q.toFixed(2);\n    out1.innerHTML = '<div style=\"margin-bottom:8px\"><strong>判定方向：<\/strong>Q = '+qTxt+' vs K<sub>c<\/sub> = 50.5 ⇒ <span style=\"color:var(--clay);font-weight:600\">'+dir+'<\/span><\/div>'\n      + '<div style=\"margin-bottom:8px;font-size:12.5px;color:var(--muted)\">二次方程两根：x₁ = '+r1.toFixed(3)+'，x₂ = '+r2.toFixed(3)+' → 舍去导致负浓度的 <strong>'+bad.toFixed(3)+'<\/strong>，取有效解 <strong>x = '+x.toFixed(3)+'<\/strong><\/div>'\n      + '<table style=\"width:100%;margin:0;display:table\"><thead><tr><th>行<\/th><th>[H₂] (M)<\/th><th>[I₂] (M)<\/th><th>[HI] (M)<\/th><\/tr><\/thead><tbody>'\n      + '<tr><td><strong>I<\/strong><\/td><td>'+a.toFixed(3)+'<\/td><td>'+b.toFixed(3)+'<\/td><td>'+c.toFixed(3)+'<\/td><\/tr>'\n      + '<tr><td><strong>C<\/strong><\/td><td>'+chH2+'<\/td><td>'+chI2+'<\/td><td>'+chHI+'<\/td><\/tr>'\n      + '<tr><td><strong>E<\/strong><\/td><td><strong>'+eh2.toFixed(3)+'<\/strong><\/td><td><strong>'+ei2.toFixed(3)+'<\/strong><\/td><td><strong>'+ehi.toFixed(3)+'<\/strong><\/td><\/tr>'\n      + '<\/tbody><\/table>';\n  }\n  ih2.addEventListener('input',calcICE); ii2.addEventListener('input',calcICE); ihi.addEventListener('input',calcICE); calcICE();\n  var revCb=document.getElementById('eq3-rev'), mulSel=document.getElementById('eq3-mul'), out2=document.getElementById('eq3-alg-out');\n  function calcAlg(){\n    var K0 = 168.75, rev = revCb.checked, n = +mulSel.value;\n    var cA = 2*n, cB = 3*n;\n    var fmt = function(v){ return v===1?'':(v===1.5?'3/2':String(v)); };\n    var rxn = rev ? (fmt(cB)+'B ⇌ '+fmt(cA)+'A') : (fmt(cA)+'A ⇌ '+fmt(cB)+'B');\n    var kp = Math.pow(rev ? (1/K0) : K0, n);\n    var rule = (rev ? '(1/K)' : 'K') + (n===1 ? '' : (n===0.5 ? '<sup>1/2<\/sup>（开根号）' : '<sup>'+n+'<\/sup>'));\n    out2.innerHTML = '<div><strong>新反应式：<\/strong>'+rxn+'<\/div><div><strong>变换公式：<\/strong>K′ = '+rule+'<\/div><div><strong>计算结果：<\/strong>K′ = <strong style=\"color:var(--clay)\">'+(kp>=0.01?kp.toFixed(4):kp.toExponential(3))+'<\/strong><\/div>';\n  }\n  revCb.addEventListener('change',calcAlg); mulSel.addEventListener('change',calcAlg); calcAlg();\n})();<\/script>",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "将 $2.0\\text{ mol H}_2$ 和 $4.0\\text{ mol I}_2$ 放入 **$2.0\\text{ L}$** 容器，ICE 表 I 行应填？",
+     "options": [
+      "2.0, 4.0, 0",
+      "1.0, 2.0, 0",
+      "4.0, 8.0, 0",
+      "1.0, 2.0, 1.0"
+     ],
+     "answer": 1,
+     "explain": "算 $K_c$ 前必先除以体积 $2.0\\text{ L}$ 换算为 mol/L，且未提 HI 初始为 0。"
+    },
+    {
+     "type": "choice",
+     "q": "容器 A ($50\\text{ mL}$) 与 B ($100\\text{ mL}$) 均装 $5.0\\text{ g PbO}_2(s)$ 同温分解达平衡（15.39），哪杯剩余 $\\text{PbO}_2$ 更少？",
+     "options": [
+      "容器 A 更少",
+      "容器 B 更少",
+      "一样多",
+      "无法判断"
+     ],
+     "answer": 1,
+     "explain": "同温 $[\\text{O}_2]=K_c$ 相等，B 容积翻倍需生成两倍 mol $\\text{O}_2$，故消耗更多、剩余更少。"
+    }
+   ]
+  },
+  {
+   "id": "frq-template",
+   "title": "6 · 勒夏特列原理与 FRQ 答题模板",
+   "body_md": "> **核心**：平衡永远与外界干扰**对着干**（`counteract`）；看到 `According to Le Chatelier's principle` 用定性模板，不靠算 $Q$！\n\n### [老师] 课本 P651 必背原话（一字不差！）\n> *\"If a system at equilibrium is disturbed by a change (in concentration, pressure, or temperature), the system will shift its equilibrium position so as to counteract the effect of the disturbance.\"*\n\n### FRQ 完形填空模板\n> **According to Le Chatelier's principle, in order to counteract the disturbance of `[adding / removing X]`, the system shifts to the `[right / left]` to `[consume / produce]` X.**\n\n- **必背 4 词**：`Le Chatelier`（拼写）、`disturbance`、`counteract`、`consume`（加物质，禁写 decreasing）/ `produce`（移物质）。\n- **二次平衡设元**：先判方向定正负，按系数设 $x$（如 $2\\text{A}\\rightleftharpoons 3\\text{B}$ 抽走 A 至 20 → 左移 → A 为 $20+2x$、B 为 $75-3x$）。\n\n👇 **切换加/减物种，自动生成满分 FRQ 模板**：",
+   "viz_html": "<div id='lc-box' style='font-family:var(--sans)'>\n  <div style='font-weight:600;font-size:14px;color:var(--ink);margin-bottom:8px'>交互演练：2A(g) ⇌ 3B(g) 浓度扰动 & FRQ 模板生成器<\/div>\n  <div style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px'>\n    <button type='button' class='btn' data-act='addA' style='height:30px;padding:0 12px;font-size:12.5px'>① 添加 A（Add A）<\/button>\n    <button type='button' class='btn ghost' data-act='remA' style='height:30px;padding:0 12px;font-size:12.5px'>② 抽走 A（Remove A）<\/button>\n    <button type='button' class='btn ghost' data-act='addB' style='height:30px;padding:0 12px;font-size:12.5px'>③ 添加 B（Add B）<\/button>\n    <button type='button' class='btn ghost' data-act='remB' style='height:30px;padding:0 12px;font-size:12.5px'>④ 抽走 B（Remove B）<\/button>\n  <\/div>\n  <svg id='lc-svg' viewBox='0 0 600 130' style='width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page);margin-bottom:12px'><\/svg>\n  <div id='lc-tpl' style='padding:12px 14px;border-radius:10px;border:1px solid var(--clay-line);background:var(--clay-soft);font-size:14px;line-height:1.65;color:var(--ink)'><\/div>\n  <div id='lc-cmp' style='margin-top:8px;font-size:13px;color:var(--muted)'><\/div>\n<\/div>\n<script>(function(){\n  var cases = {\n    addA: { act:'adding A', side:'left', dir:'right', verb:'consume', target:'A', badge:'上帝之手：A 陡增 (50 → 150 M)', qtxt:'数学法对照：分母 [A]² 增大 ⇒ Q < K ⇒ 向右移动（结果一致）', aBar:150, bBar:75 },\n    remA: { act:'removing A', side:'left', dir:'left', verb:'produce more', target:'A', badge:'上帝之手：抽走 A (50 → 20 M)', qtxt:'数学法对照：分母 [A]² 减小 ⇒ Q > K ⇒ 向左移动（结果一致）', aBar:20, bBar:75 },\n    addB: { act:'adding B', side:'right', dir:'left', verb:'consume', target:'B', badge:'上帝之手：B 陡增 (75 → 150 M)', qtxt:'数学法对照：分子 [B]³ 增大 ⇒ Q > K ⇒ 向左移动（结果一致）', aBar:50, bBar:150 },\n    remB: { act:'removing B', side:'right', dir:'right', verb:'produce more', target:'B', badge:'上帝之手：抽走 B (75 → 30 M)', qtxt:'数学法对照：分子 [B]³ 减小 ⇒ Q < K ⇒ 向右移动（结果一致）', aBar:50, bBar:30 }\n  };\n  var svg = document.getElementById('lc-svg'), tpl = document.getElementById('lc-tpl'), cmp = document.getElementById('lc-cmp');\n  var btns = document.querySelectorAll('#lc-box button[data-act]');\n  function render(key){\n    var c = cases[key];\n    btns.forEach(function(b){ b.className = b.getAttribute('data-act')===key ? 'btn' : 'btn ghost'; });\n    var isR = c.dir === 'right';\n    var arrowX1 = isR ? 235 : 365, arrowX2 = isR ? 365 : 235;\n    var head = isR ? '355,60 368,68 355,76' : '245,60 232,68 245,76';\n    var col = isR ? 'var(--clay)' : 'var(--link)';\n    var hA = Math.max(12, Math.round((c.aBar/150)*66));\n    var hB = Math.max(12, Math.round((c.bBar/150)*66));\n    var s = '';\n    s += '<text x=\"300\" y=\"22\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"600\" fill=\"var(--ink)\">'+c.badge+'<\/text>';\n    s += '<rect x=\"85\" y=\"'+(102-hA)+'\" width=\"70\" height=\"'+hA+'\" rx=\"6\" fill=\"var(--clay-soft)\" stroke=\"var(--clay)\" stroke-width=\"1.6\"/>';\n    s += '<text x=\"120\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--clay)\">2A ('+c.aBar+' M)<\/text>';\n    s += '<rect x=\"445\" y=\"'+(102-hB)+'\" width=\"70\" height=\"'+hB+'\" rx=\"6\" fill=\"var(--note-soft)\" stroke=\"var(--link)\" stroke-width=\"1.6\"/>';\n    s += '<text x=\"480\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--link)\">3B ('+c.bBar+' M)<\/text>';\n    s += '<line x1=\"'+arrowX1+'\" y1=\"68\" x2=\"'+arrowX2+'\" y2=\"68\" stroke=\"'+col+'\" stroke-width=\"3.2\"/>';\n    s += '<polygon points=\"'+head+'\" fill=\"'+col+'\"/>';\n    s += '<text x=\"300\" y=\"56\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"600\" fill=\"'+col+'\">Shift to the '+c.dir+'<\/text>';\n    s += '<text x=\"300\" y=\"90\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"var(--muted)\">目的：'+c.verb+' '+c.target+'（抵消干扰）<\/text>';\n    svg.innerHTML = s;\n    tpl.innerHTML = '<div style=\"font-size:12px;font-weight:600;color:var(--clay);margin-bottom:4px\">AP 英文作答模板（可直接套用）：<\/div>'\n      + 'According to <strong>Le Chatelier&apos;s principle<\/strong>, in order to <strong>counteract the disturbance<\/strong> of '\n      + '<span style=\"text-decoration:underline;font-weight:600\">'+c.act+'<\/span>, the system must <strong>shift to the '\n      + '<span style=\"color:'+col+'\">'+c.dir+'<\/span><\/strong> in order to <strong>'+c.verb+' '+c.target+'<\/strong>.';\n    cmp.textContent = c.qtxt;\n  }\n  btns.forEach(function(b){ b.addEventListener('click', function(){ render(b.getAttribute('data-act')); }); });\n  render('addA');\n})();<\/script>",
+   "quiz": [
+    {
+     "type": "fill",
+     "q": "补全核心短语：“抵消外界干扰” = `________ the disturbance`（填一个英文动词）",
+     "answer": [
+      "counteract"
+     ],
+     "explain": "固定搭配 `counteract the effect of the disturbance`；加用 `consume`，减用 `produce`。"
+    }
+   ]
+  },
+  {
+   "id": "lc-full-disturbances",
+   "title": "7 · 压强、惰性气体、温度与催化剂",
+   "body_md": "> **核心**：压缩增压向**气少**侧；恒容惰性气体 & $\\Delta n_{\\text{gas}}=0$ 改压均 **`no effect`**；**温度是唯一改 $K$ 的因素**！\n\n| 扰动类型 | 移动方向 | $K$ 变吗？ | 核心机理与防坑 |\n|---|---|---|---|\n| **减 $V$ / 增 $P$** | 向**气体总 mol 更少**侧 | ❌ | 只数气体 $(g)$（含水蒸气）；$\\Delta n_{\\text{gas}}=0$ 则 **`no effect`** |\n| **增 $V$ / 减 $P$** | 向**气体总 mol 更多**侧 | ❌ | 由 $PV=nRT$，恒温 $P\\propto 1/V$、$P\\propto n$ |\n| **恒容充惰性气体** | **不移动（No shift）** | ❌ | $P_i = n_iRT/V$ 不变 $\\implies Q_p = K_p$（别被总压上升骗！） |\n| **加催化剂** | **不移动（更快达平衡）** | ❌ | 同等降低正逆 $E_a$，正逆速率同倍加快 |\n| **改温度 $T$** | 升温向吸热；降温向放热 | ✅ **唯一改 $K$** | 吸热升温 $K\\uparrow$；放热升温 $K\\downarrow$ |\n\n- **压缩体积 $Q_p$ 证明（$2\\text{A}\\rightleftharpoons 3\\text{B}$，$V\\to V/2$）**：各分压翻倍，$Q_p = \\dfrac{(2P_B)^3}{(2P_A)^2} = 2K_p > K_p \\implies$ **左移**。\n- **温度“草稿加 `heat` 法”**（禁写进正式方程式！）：吸热（$\\Delta H>0$）放左边，放热（$\\Delta H<0$）放右边，按增减物质判方向。\n- **T–P 产率图（15.44）**：沿同压曲线看 $T\\uparrow$ 升降判吸放热；画竖线固定 $T$ 比高低判压强。\n\n👇 **切换 ① 全因素判别器 与 ② $Q_p$ 证明沙盒（对比压缩 vs 惰性气体）**：",
+   "viz_html": "\n<div id=\"lc2-box\" style=\"font-family:var(--sans)\">\n  <div style=\"display:flex;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:8px;flex-wrap:wrap\">\n    <button type=\"button\" class=\"btn\" id=\"lc2-tab1\" style=\"height:28px;padding:0 12px;font-size:12px\">① Le Châtelier 全因素判别器<\/button>\n    <button type=\"button\" class=\"btn ghost\" id=\"lc2-tab2\" style=\"height:28px;padding:0 12px;font-size:12px\">② Qp 数学证明：压缩体积 vs 惰性气体<\/button>\n  <\/div>\n\n  <div id=\"lc2-p1\">\n    <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px\">\n      <div style=\"font-weight:600;font-size:14px;color:var(--ink)\">选择课堂 / 作业反应，测试 6 种外界扰动：<\/div>\n      <select id=\"lc2-rxn\" style=\"font:13px var(--sans);padding:5px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--page);color:var(--ink);max-width:100%\">\n        <option value=\"so3\">12-09 课堂题 1：2 SO₂(g) + O₂(g) ⇌ 2 SO₃(g) [放热 ΔH &lt; 0]<\/option>\n        <option value=\"wgs\">12-09 课堂题 2：CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g) [ΔH = -41 kJ]<\/option>\n        <option value=\"ab\">12-09 课堂模型：2 A(g) ⇌ 3 B(g) [吸热示例 ΔH &gt; 0]<\/option>\n        <option value=\"boud\">作业 15.76：2 CO(g) ⇌ C(s) + CO₂(g) [放热 ΔH &lt; 0]<\/option>\n        <option value=\"haber\">合成氨：N₂(g) + 3 H₂(g) ⇌ 2 NH₃(g) [放热 ΔH &lt; 0]<\/option>\n        <option value=\"pcl5\">PPT 例题：PCl₅(g) ⇌ PCl₃(g) + Cl₂(g) [吸热 ΔH &gt; 0]<\/option>\n      <\/select>\n    <\/div>\n    <div id=\"lc2-eqbar\" style=\"padding:10px 12px;border-radius:8px;background:var(--page);border:1px solid var(--line);margin-bottom:10px;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center\"><\/div>\n    <div style=\"display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px\" id=\"lc2-btns\">\n      <button type=\"button\" class=\"btn ghost\" data-d=\"p_up\" style=\"height:30px;padding:0 10px;font-size:12.5px\">加压 / 减小体积 (P↑ V↓)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-d=\"p_dn\" style=\"height:30px;padding:0 10px;font-size:12.5px\">减压 / 增大体积 (P↓ V↑)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-d=\"t_up\" style=\"height:30px;padding:0 10px;font-size:12.5px\">升高温度 (T↑)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-d=\"t_dn\" style=\"height:30px;padding:0 10px;font-size:12.5px\">降低温度 (T↓)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-d=\"inert\" style=\"height:30px;padding:0 10px;font-size:12.5px\">恒容充入惰性气体 (Noble Gas)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-d=\"cat\" style=\"height:30px;padding:0 10px;font-size:12.5px\">加入催化剂 (Catalyst)<\/button>\n    <\/div>\n    <div id=\"lc2-res\" style=\"padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--page);font-size:13.5px;line-height:1.65;color:var(--ink-2)\"><\/div>\n  <\/div>\n\n  <div id=\"lc2-p2\" style=\"display:none\">\n    <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px\">\n      <div style=\"font-weight:600;font-size:14px;color:var(--ink)\">2A(g) ⇌ 3B(g) 恒温实验：原平衡 P<sub>A<\/sub> = 2.0 atm, P<sub>B<\/sub> = 3.0 atm（K<sub>p<\/sub> = 3³/2² = 6.75）<\/div>\n      <div style=\"display:flex;gap:6px;flex-wrap:wrap\">\n        <button type=\"button\" class=\"btn ghost\" id=\"qp-pre-vol\" style=\"height:26px;padding:0 9px;font-size:12px\">课堂演示：体积减半<\/button>\n        <button type=\"button\" class=\"btn ghost\" id=\"qp-pre-ar\" style=\"height:26px;padding:0 9px;font-size:12px\">课堂演示：恒容加惰性气体<\/button>\n        <button type=\"button\" class=\"btn ghost\" id=\"qp-pre-rst\" style=\"height:26px;padding:0 9px;font-size:12px\">重置初始平衡<\/button>\n      <\/div>\n    <\/div>\n    <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;font-size:13px;color:var(--ink-2)\">\n      <label style=\"display:flex;flex-direction:column;gap:4px\">容器体积倍率 V / V₀：<strong id=\"qp-v-val\" style=\"color:var(--clay)\">1.00×<\/strong><input id=\"qp-v\" type=\"range\" min=\"0.5\" max=\"2.0\" step=\"0.1\" value=\"1.0\"><\/label>\n      <label style=\"display:flex;flex-direction:column;gap:4px\">恒容加塞惰性气体分压 P<sub>Ar<\/sub>：<strong id=\"qp-ar-val\" style=\"color:var(--link)\">0.0 atm<\/strong><input id=\"qp-ar\" type=\"range\" min=\"0\" max=\"10\" step=\"0.5\" value=\"0\"><\/label>\n    <\/div>\n    <svg id=\"qp-svg\" viewBox=\"0 0 600 135\" style=\"width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page);margin-bottom:10px\"><\/svg>\n    <div id=\"qp-out\" style=\"padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--page);font-size:13.2px;line-height:1.65;color:var(--ink-2)\"><\/div>\n  <\/div>\n<\/div>\n<script>(function(){\n  var t1=document.getElementById('lc2-tab1'), t2=document.getElementById('lc2-tab2');\n  var p1=document.getElementById('lc2-p1'), p2=document.getElementById('lc2-p2');\n  t1.addEventListener('click',function(){ p1.style.display=''; p2.style.display='none'; t1.className='btn'; t2.className='btn ghost'; });\n  t2.addEventListener('click',function(){ p1.style.display='none'; p2.style.display=''; t2.className='btn'; t1.className='btn ghost'; });\n\n  var RXNS = {\n    so3:   { eqL:'2 SO₂(g) + O₂(g)', eqR:'2 SO₃(g)', nL:3, nR:2, exo:true,  note:'纯气体反应：左 3 mol vs 右 2 mol，体积翻倍（减压）向左移！' },\n    wgs:   { eqL:'CO(g) + H₂O(g)', eqR:'CO₂(g) + H₂(g)', nL:2, nR:2, exo:true, note:'水蒸气 vapor 也算气体！左右均 2 mol 气体（Δn = 0），控压无效！' },\n    ab:    { eqL:'2 A(g)', eqR:'3 B(g)', nL:2, nR:3, exo:false, note:'课堂核心模型：正反应气体增多（增压方向），逆反应气体减少（减压方向）。' },\n    boud:  { eqL:'2 CO(g)', eqR:'C(s) + CO₂(g)', nL:2, nR:1, exo:true,  note:'注意 C(s) 是纯固体，不计入气体摩尔数！' },\n    haber: { eqL:'N₂(g) + 3 H₂(g)', eqR:'2 NH₃(g)', nL:4, nR:2, exo:true, note:'工业合成氨：加压有利于向右生成 NH₃。' },\n    pcl5:  { eqL:'PCl₅(g)', eqR:'PCl₃(g) + Cl₂(g)', nL:1, nR:2, exo:false, note:'ΔH° = +87.9 kJ（吸热，草稿 heat 写在左侧）。' }\n  };\n  var rxnEl = document.getElementById('lc2-rxn'), eqbar = document.getElementById('lc2-eqbar'), res = document.getElementById('lc2-res');\n  var curD = 'p_up';\n  function render1(){\n    var r = RXNS[rxnEl.value];\n    var eqHtml = r.exo\n      ? '<strong>' + r.eqL + ' ⇌ ' + r.eqR + ' + <span style=\"color:var(--clay)\">heat<\/span><\/strong>'\n      : '<strong>' + r.eqL + ' + <span style=\"color:var(--clay)\">heat<\/span> ⇌ ' + r.eqR + '<\/strong>';\n    eqbar.innerHTML = '<span>' + eqHtml + '<\/span><span style=\"font-size:12.5px;color:var(--muted)\">气体摩尔数：左 <b>' + r.nL + ' mol(g)<\/b> vs 右 <b>' + r.nR + ' mol(g)<\/b> ｜ ' + r.note + '<\/span>';\n\n    var shift = '', kchg = '', why = '', en = '', col = 'var(--ink)';\n    if(curD === 'p_up'){\n      if(r.nL === r.nR){\n        shift = '⏸ 不移动（No effect）'; kchg = 'K 不变'; col = 'var(--muted)';\n        why = '左右气体总摩尔数相等（' + r.nL + ' = ' + r.nR + '），既无自我减压方向也无自我增压方向，平衡完全不移动、维持第一次平衡。';\n        en = 'There are equal moles of gas on both sides (Δn = 0), so increasing pressure has no effect on the equilibrium position and K is unchanged.';\n      } else if(r.nL > r.nR){\n        shift = '→ 向右移动（Shift to the right）'; kchg = 'K 不变'; col = 'var(--ok)';\n        why = '恒温加压（减容）时，体系自我减压，向气体总摩尔数更少的一侧移动（左 ' + r.nL + ' mol → 右 ' + r.nR + ' mol）。';\n        en = 'At constant temperature, reducing the volume increases pressure; the system shifts to the right (fewer moles of gas: ' + r.nL + ' → ' + r.nR + ') to counteract the disturbance. K is unchanged.';\n      } else {\n        shift = '← 向左移动（Shift to the left）'; kchg = 'K 不变'; col = 'var(--clay)';\n        why = '恒温加压（减容）时，体系自我减压，向气体总摩尔数更少的一侧移动（右 ' + r.nR + ' mol → 左 ' + r.nL + ' mol）。';\n        en = 'At constant temperature, reducing the volume increases pressure; the system shifts to the left (fewer moles of gas: ' + r.nR + ' → ' + r.nL + ') to counteract the disturbance. K is unchanged.';\n      }\n    } else if(curD === 'p_dn'){\n      if(r.nL === r.nR){\n        shift = '⏸ 不移动（No effect）'; kchg = 'K 不变'; col = 'var(--muted)';\n        why = '左右气体总摩尔数相等（Δn = 0），扩大体积不引起平衡移动。';\n        en = 'Equal moles of gas on both sides (Δn = 0), so increasing volume has no effect and K is unchanged.';\n      } else if(r.nL > r.nR){\n        shift = '← 向左移动（Shift to the left）'; kchg = 'K 不变'; col = 'var(--clay)';\n        why = '恒温减压（扩大体积）时，体系自我增压，向气体总摩尔数更多的一侧移动（右 ' + r.nR + ' mol → 左 ' + r.nL + ' mol）。';\n        en = 'Increasing volume decreases pressure; the system shifts to the left (more moles of gas: ' + r.nR + ' → ' + r.nL + ') to counteract the disturbance. K remains unchanged.';\n      } else {\n        shift = '→ 向右移动（Shift to the right）'; kchg = 'K 不变'; col = 'var(--ok)';\n        why = '恒温减压（扩大体积）时，体系自我增压，向气体总摩尔数更多的一侧移动（左 ' + r.nL + ' mol → 右 ' + r.nR + ' mol）。';\n        en = 'Increasing volume decreases pressure; the system shifts to the right (more moles of gas: ' + r.nL + ' → ' + r.nR + '). K remains unchanged.';\n      }\n    } else if(curD === 't_up'){\n      if(r.exo){\n        shift = '← 向左移动（Shift to the left）'; kchg = '⚠ K 减小（K ↓）'; col = 'var(--bad)';\n        why = '放热反应草稿 heat 在右侧；升温相当于添加 heat，平衡向左（吸热方向）移动消耗多余热量，产物减少、反应物增多，K 变小！';\n        en = 'For an exothermic reaction, heat acts like a product. Heating shifts equilibrium to the left (endothermic direction), decreasing K.';\n      } else {\n        shift = '→ 向右移动（Shift to the right）'; kchg = '⚠ K 增大（K ↑）'; col = 'var(--ok)';\n        why = '吸热反应草稿 heat 在左侧；升温相当于添加 heat，平衡向右（吸热/自我降温方向）移动，产物增多、反应物减少，K 变大！';\n        en = 'For an endothermic reaction, heat acts like a reactant. Heating shifts equilibrium to the right, increasing K.';\n      }\n    } else if(curD === 't_dn'){\n      if(r.exo){\n        shift = '→ 向右移动（Shift to the right）'; kchg = '⚠ K 增大（K ↑）'; col = 'var(--ok)';\n        why = '放热反应草稿 heat 在右侧；降温相当于移走 heat，平衡向右移动释放热量补偿，产物产率提高，K 变大！';\n        en = 'For an exothermic reaction, cooling removes heat (a product), shifting equilibrium to the right and increasing K.';\n      } else {\n        shift = '← 向左移动（Shift to the left）'; kchg = '⚠ K 减小（K ↓）'; col = 'var(--bad)';\n        why = '吸热反应草稿 heat 在左侧；降温相当于移走 heat，平衡向左移动放热补偿，K 变小！';\n        en = 'For an endothermic reaction, cooling removes heat (a reactant), shifting equilibrium to the left and decreasing K.';\n      }\n    } else if(curD === 'inert'){\n      shift = '⏸ 不移动（No effect）'; kchg = 'K 不变'; col = 'var(--muted)';\n      why = '恒容加塞惰性气体（noble gas）虽使总压上升，但各反应组分 n、V、T 均不变，由 P_i = n_iRT/V 知各分压不变，Q_p 仍等于 K_p，平衡不移动！';\n      en = 'Adding a noble gas at constant volume raises total pressure but does not change the partial pressures of reacting gases (P_i = n_iRT/V), so Q_p = K_p (no effect).';\n    } else {\n      shift = '⏸ 不移动（No shift，更快达平衡）'; kchg = 'K 不变'; col = 'var(--link)';\n      why = '催化剂同等降低正、逆反应活化能 Ea，使正、逆反应速率同比例增大，只缩短到达平衡的时间，不改变平衡组成与 K。';\n      en = 'A catalyst lowers Ea for both forward and reverse reactions equally, reaching equilibrium faster with no shift and no change in K.';\n    }\n\n    var kCol = kchg.indexOf('⚠') >= 0 ? 'var(--warn)' : 'var(--muted)';\n    res.innerHTML =\n      '<div style=\"display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:6px\">' +\n        '<span style=\"font-weight:700;font-size:15px;color:' + col + '\">' + shift + '<\/span>' +\n        '<span style=\"font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid var(--line-2);color:' + kCol + '\">' + kchg + '<\/span>' +\n      '<\/div>' +\n      '<div><strong>原因：<\/strong>' + why + '<\/div>' +\n      '<div style=\"margin-top:6px;padding-top:6px;border-top:1px dashed var(--line-2);font-size:12.8px;color:var(--muted)\"><strong>AP 英文思路：<\/strong>' + en + '<\/div>';\n\n    document.querySelectorAll('#lc2-btns button').forEach(function(b){\n      var act = b.getAttribute('data-d') === curD;\n      b.style.borderColor = act ? 'var(--clay)' : 'var(--line-2)';\n      b.style.color = act ? 'var(--clay)' : 'var(--ink-2)';\n    });\n  }\n  document.querySelectorAll('#lc2-btns button').forEach(function(b){\n    b.addEventListener('click', function(){ curD = b.getAttribute('data-d'); render1(); });\n  });\n  rxnEl.addEventListener('change', render1);\n  render1();\n\n  var vS = document.getElementById('qp-v'), arS = document.getElementById('qp-ar');\n  var vVal = document.getElementById('qp-v-val'), arVal = document.getElementById('qp-ar-val');\n  var qpSvg = document.getElementById('qp-svg'), qpOut = document.getElementById('qp-out');\n  var PA0 = 2.0, PB0 = 3.0, KP = 6.75;\n  function render2(){\n    var vr = +vS.value, pAr = +arS.value;\n    vVal.textContent = vr.toFixed(2) + '×' + (vr===0.5?'（体积减半）':(vr===2.0?'（体积翻倍）':''));\n    arVal.textContent = pAr.toFixed(1) + ' atm';\n    var pa = PA0 / vr, pb = PB0 / vr, ptot = pa + pb + pAr;\n    var qp = (pb*pb*pb) / (pa*pa);\n    var ratio = qp / KP;\n    var maxP = 20;\n    function bar(x, y, label, val, col){\n      var w = Math.min(210, Math.round((val/maxP)*210));\n      return '<text x=\"'+x+'\" y=\"'+y+'\" font-size=\"11.5\" font-weight=\"600\" fill=\"var(--ink-2)\">'+label+'<\/text>'\n        + '<rect x=\"'+(x+95)+'\" y=\"'+(y-11)+'\" width=\"210\" height=\"14\" rx=\"4\" fill=\"var(--line)\"/>'\n        + '<rect x=\"'+(x+95)+'\" y=\"'+(y-11)+'\" width=\"'+w+'\" height=\"14\" rx=\"4\" fill=\"'+col+'\"/>'\n        + '<text x=\"'+(x+312)+'\" y=\"'+y+'\" font-size=\"11.5\" font-family=\"var(--mono)\" font-weight=\"700\" fill=\"'+col+'\">'+val.toFixed(2)+' atm<\/text>';\n    }\n    var boxW = Math.round(62 + 48 * vr);\n    var s = '';\n    s += '<text x=\"96\" y=\"20\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"var(--ink)\">容器体积 V = '+vr.toFixed(2)+' V₀<\/text>';\n    s += '<rect x=\"'+(96-boxW/2)+'\" y=\"30\" width=\"'+boxW+'\" height=\"86\" rx=\"8\" fill=\"var(--surface)\" stroke=\"var(--ink-2)\" stroke-width=\"1.5\"/>';\n    s += '<text x=\"96\" y=\"64\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"var(--clay)\" font-weight=\"600\">2A: '+pa.toFixed(2)+' atm<\/text>';\n    s += '<text x=\"96\" y=\"83\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"var(--link)\" font-weight=\"600\">3B: '+pb.toFixed(2)+' atm<\/text>';\n    if(pAr > 0) s += '<text x=\"96\" y=\"102\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\" font-weight=\"600\">+ Ar: '+pAr.toFixed(1)+' atm<\/text>';\n    s += '<line x1=\"200\" y1=\"14\" x2=\"200\" y2=\"122\" stroke=\"var(--line)\" stroke-width=\"1.2\"/>';\n    s += bar(214, 34, '总压 P_total', ptot, 'var(--ink-2)');\n    s += bar(214, 62, '分压 P_A', pa, 'var(--clay)');\n    s += bar(214, 90, '分压 P_B', pb, 'var(--link)');\n    s += bar(214, 118, '惰气 P_Ar', pAr, 'var(--muted)');\n    qpSvg.innerHTML = s;\n\n    var verdict, col;\n    if(Math.abs(qp - KP) < 0.02){\n      verdict = 'Q_p = K_p（6.75）→ 平衡不移动（No effect）！哪怕总压因加惰性气体涨到 ' + ptot.toFixed(2) + ' atm，分压完全没变。';\n      col = 'var(--ok)';\n    } else if(qp > KP){\n      verdict = 'Q_p = ' + qp.toFixed(2) + ' > K_p (6.75) → 平衡向左移动（2 mol 方向，自我减压）！分子 3 次方增幅大于分母 2 次方（Q_p = ' + ratio.toFixed(2) + ' × K_p）。';\n      col = 'var(--clay)';\n    } else {\n      verdict = 'Q_p = ' + qp.toFixed(2) + ' < K_p (6.75) → 平衡向右移动（3 mol 方向，自我增压）！分子 3 次方降幅大于分母 2 次方（Q_p = ' + ratio.toFixed(2) + ' × K_p）。';\n      col = 'var(--link)';\n    }\n    qpOut.innerHTML = '<div><strong>瞬时反应商：<\/strong><code>Q_p = (P_B)³ / (P_A)² = (' + pb.toFixed(2) + ')³ / (' + pa.toFixed(2) + ')² = ' + qp.toFixed(2) + '<\/code>（恒温 <code>K_p = 6.75<\/code>）<\/div>'\n      + '<div style=\"margin-top:5px;font-weight:700;color:' + col + '\">' + verdict + '<\/div>';\n  }\n  document.getElementById('qp-pre-vol').addEventListener('click',function(){ vS.value='0.5'; arS.value='0'; render2(); });\n  document.getElementById('qp-pre-ar').addEventListener('click',function(){ vS.value='1.0'; arS.value='5.0'; render2(); });\n  document.getElementById('qp-pre-rst').addEventListener('click',function(){ vS.value='1.0'; arS.value='0'; render2(); });\n  vS.addEventListener('input', render2);\n  arS.addEventListener('input', render2);\n  render2();\n})();<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "恒温对 $2\\text{A}(g) \\rightleftharpoons 3\\text{B}(g)$：① 恒容充 Ar 使总压翻倍；② 压缩体积至 $1/2$ 使总压翻倍。平衡分别如何移动？",
+     "options": [
+      "① 左移，② 左移",
+      "① 不移动，② 左移",
+      "① 右移，② 不移动",
+      "都不移动"
+     ],
+     "answer": 1,
+     "explain": "① 分压不变 $Q_p=K_p$，不移动；② 分压翻倍致 $Q_p=2K_p>K_p$（或向气少侧），左移。"
+    },
+    {
+     "type": "choice",
+     "q": "$\\text{CO}(g)+\\text{H}_2\\text{O}(g)\\rightleftharpoons\\text{CO}_2(g)+\\text{H}_2(g)$（$\\Delta H=-41\\text{ kJ}$），提高 $\\text{H}_2$ 平衡产率应？",
+     "options": [
+      "升温",
+      "降温（加压无效，因 $\\Delta n_{\\text{gas}}=0$）",
+      "加压",
+      "加催化剂"
+     ],
+     "answer": 1,
+     "explain": "放热反应降温右移；两边均 2 mol 气体，改压 `no effect`。"
+    }
+   ]
+  },
+  {
+   "id": "k-magnitude-kinetics",
+   "title": "8 · K 的大小含义与动力学 K = kf / kr",
+   "body_md": "> **核心**：$K>0$ 只管**转化限度**（与反应快慢无关）；升温永远使 **$k_f$ 和 $k_r$ 同时增大**！\n\n$$K_c = \\frac{k_f}{k_r}$$\n\n- **$K$ 的大小（15.48）**：$K>0$ 永不为负；$K\\gg 1$ 偏产物（单箭头完全反应 $K$ 极大，非趋近 0）；$K\\ll 1$ 偏反应物。\n- **限度 ≠ 速率（15.37）**：先达平衡（更快）不代表 $K$ 更大！看图比 $K$ 须用**平衡态粒子数**算。\n- **[老师] 15.80 深坑**：放热反应升温 $K_c\\downarrow$，**绝不是 $k_f$ 变小**！升温同时加大 $k_f, k_r$，只因逆向活化能更高（$E_{a,r}>E_{a,f}$），$k_r$ 增幅更大才使 $k_f/k_r$ 减小。\n\n👇 **拖动温度滑块验证 $k_f, k_r$ 与 $K_c$ 的同步变化**：",
+   "viz_html": "\n<div id=\"kin-box\" style=\"font-family:var(--sans)\">\n  <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px\">\n    <div style=\"font-weight:600;font-size:14px;color:var(--ink)\">交互拆坑（破解 15.80）：温度与催化剂如何同时影响 k_f、k_r 与 K_c = k_f / k_r<\/div>\n    <div style=\"display:flex;gap:6px;flex-wrap:wrap\">\n      <button type=\"button\" class=\"btn ghost\" data-mode=\"exo\" style=\"height:28px;padding:0 10px;font-size:12px\">放热反应 (ΔH &lt; 0)<\/button>\n      <button type=\"button\" class=\"btn ghost\" data-mode=\"endo\" style=\"height:28px;padding:0 10px;font-size:12px\">吸热反应 (ΔH &gt; 0)<\/button>\n      <button type=\"button\" class=\"btn ghost\" id=\"kin-cat\" style=\"height:28px;padding:0 10px;font-size:12px\">催化剂：关<\/button>\n    <\/div>\n  <\/div>\n  <label style=\"display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;color:var(--ink-2)\">\n    <span>拖动升高温度 T：<strong id=\"kin-tv\" style=\"color:var(--clay)\">300 K<\/strong><\/span>\n    <input id=\"kin-t\" type=\"range\" min=\"300\" max=\"650\" step=\"10\" value=\"300\" style=\"flex:1\">\n  <\/label>\n  <svg id=\"kin-svg\" viewBox=\"0 0 600 205\" style=\"width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--page)\"><\/svg>\n  <div id=\"kin-info\" style=\"margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--page);border:1px solid var(--line);font-size:13.2px;line-height:1.65;color:var(--ink-2)\"><\/div>\n<\/div>\n<script>(function(){\n  var mode = 'exo', cat = false;\n  var tEl = document.getElementById('kin-t'), tv = document.getElementById('kin-tv');\n  var svg = document.getElementById('kin-svg'), info = document.getElementById('kin-info'), catBtn = document.getElementById('kin-cat');\n  var R = 0.008314; // kJ/(mol*K)\n  function render(){\n    var T = +tEl.value;\n    tv.textContent = T + ' K';\n    // Energies in kJ/mol\n    var eaf0 = mode === 'exo' ? 32 : 52;\n    var ear0 = mode === 'exo' ? 52 : 32;\n    var drop = cat ? 12 : 0;\n    var eaf = eaf0 - drop, ear = ear0 - drop;\n    // Relative rate constants normalized to 300K without catalyst\n    var kf_base = Math.exp(-eaf0 / (R * 300)), kr_base = Math.exp(-ear0 / (R * 300));\n    var kf_rel = Math.exp(-eaf / (R * T)) / kf_base;\n    var kr_rel = Math.exp(-ear / (R * T)) / kr_base;\n    var K_ratio = kf_rel / kr_rel; // K(T) / K(300K)\n\n    var h = '';\n    // Left half: Energy diagram (x: 20..285)\n    var yR = mode === 'exo' ? 115 : 155;\n    var yP = mode === 'exo' ? 155 : 115;\n    var yPeak0 = 42, yPeak = cat ? 72 : 42;\n    h += '<text x=\"150\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--ink)\">势能曲线与正/逆活化能<\/text>';\n    h += '<line x1=\"36\" y1=\"30\" x2=\"36\" y2=\"180\" stroke=\"var(--ink-2)\" stroke-width=\"1.3\"/>';\n    h += '<line x1=\"36\" y1=\"180\" x2=\"275\" y2=\"180\" stroke=\"var(--ink-2)\" stroke-width=\"1.3\"/>';\n    if(cat){\n      h += '<path d=\"M50,'+yR+' C95,'+yR+' 110,'+yPeak0+' 155,'+yPeak0+' C200,'+yPeak0+' 215,'+yP+' 260,'+yP+'\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>';\n    }\n    h += '<path d=\"M50,'+yR+' C95,'+yR+' 110,'+yPeak+' 155,'+yPeak+' C200,'+yPeak+' 215,'+yP+' 260,'+yP+'\" fill=\"none\" stroke=\"var(--clay)\" stroke-width=\"2.6\"/>';\n    h += '<text x=\"54\" y=\"'+(yR-6)+'\" font-size=\"11\" font-weight=\"600\" fill=\"var(--ink-2)\">反应物<\/text>';\n    h += '<text x=\"256\" y=\"'+(yP-6)+'\" text-anchor=\"end\" font-size=\"11\" font-weight=\"600\" fill=\"var(--ink-2)\">生成物<\/text>';\n    // Ea arrows\n    h += '<line x1=\"122\" y1=\"'+yR+'\" x2=\"122\" y2=\"'+yPeak+'\" stroke=\"var(--link)\" stroke-width=\"1.8\" stroke-dasharray=\"3 2\"/>';\n    h += '<text x=\"116\" y=\"'+((yR+yPeak)/2+4)+'\" text-anchor=\"end\" font-size=\"11\" font-weight=\"600\" fill=\"var(--link)\">Ea,f='+eaf+'<\/text>';\n    h += '<line x1=\"188\" y1=\"'+yP+'\" x2=\"188\" y2=\"'+yPeak+'\" stroke=\"var(--warn)\" stroke-width=\"1.8\" stroke-dasharray=\"3 2\"/>';\n    h += '<text x=\"194\" y=\"'+((yP+yPeak)/2+4)+'\" font-size=\"11\" font-weight=\"600\" fill=\"var(--warn)\">Ea,r='+ear+'<\/text>';\n\n    // Right half: Log-scaled multiplier bars for kf, kr, and K ratio (x: 310..580)\n    h += '<line x1=\"296\" y1=\"16\" x2=\"296\" y2=\"190\" stroke=\"var(--line)\" stroke-width=\"1.2\"/>';\n    h += '<text x=\"445\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--ink)\">相对 300 K（无催化剂）的变化倍数<\/text>';\n    function bar(y, label, val, col, maxLog){\n      var pct = Math.min(1, Math.max(0.06, Math.log10(Math.max(1, val)) / maxLog));\n      var w = Math.round(pct * 220);\n      var txt = val >= 1000 ? val.toExponential(1) + '×' : val.toFixed(val < 10 ? 2 : 0) + '×';\n      return '<text x=\"314\" y=\"'+y+'\" font-size=\"12\" font-weight=\"600\" fill=\"var(--ink-2)\">'+label+'<\/text>'\n        + '<rect x=\"314\" y=\"'+(y+6)+'\" width=\"220\" height=\"16\" rx=\"5\" fill=\"var(--line)\"/>'\n        + '<rect x=\"314\" y=\"'+(y+6)+'\" width=\"'+w+'\" height=\"16\" rx=\"5\" fill=\"'+col+'\"/>'\n        + '<text x=\"542\" y=\"'+(y+19)+'\" font-size=\"12\" font-weight=\"700\" font-family=\"var(--mono)\" fill=\"'+col+'\">'+txt+'<\/text>';\n    }\n    h += bar(48, '正反应速率常数 k_f（升高 T 必然↑）', kf_rel, 'var(--link)', 5.5);\n    h += bar(98, '逆反应速率常数 k_r（升高 T 必然↑）', kr_rel, 'var(--warn)', 5.5);\n\n    // K_c ratio box\n    var kCol = K_ratio < 0.99 ? 'var(--bad)' : (K_ratio > 1.01 ? 'var(--ok)' : 'var(--muted)');\n    var kWord = K_ratio < 0.99 ? '变小 ↓' : (K_ratio > 1.01 ? '变大 ↑' : '保持不变 = 1.00×');\n    h += '<rect x=\"314\" y=\"142\" width=\"268\" height=\"44\" rx=\"8\" fill=\"var(--surface)\" stroke=\"'+kCol+'\" stroke-width=\"1.5\"/>';\n    h += '<text x=\"326\" y=\"160\" font-size=\"12\" fill=\"var(--muted)\">平衡常数比值 K_c(T) / K_c(300K) = (k_f 增幅) / (k_r 增幅)<\/text>';\n    h += '<text x=\"326\" y=\"178\" font-size=\"14\" font-weight=\"700\" font-family=\"var(--mono)\" fill=\"'+kCol+'\">'+K_ratio.toFixed(3)+'×  （K_c '+kWord+'）<\/text>';\n\n    svg.innerHTML = h;\n\n    var msg = '';\n    if(mode === 'exo'){\n      msg = '<strong>放热反应拆坑（15.80）：<\/strong>逆反应能垒更高（<code>E_a,r = ' + ear + ' &gt; E_a,f = ' + eaf + ' kJ/mol<\/code>）。升温时 <strong>k_f 和 k_r 都在变大<\/strong>，但 <strong>k_r 增大的倍数远大于 k_f<\/strong>，所以比值 <code>K_c = k_f / k_r<\/code> 变小！';\n    } else {\n      msg = '<strong>吸热反应对比：<\/strong>正反应能垒更高（<code>E_a,f = ' + eaf + ' &gt; E_a,r = ' + ear + ' kJ/mol<\/code>）。升温时 <strong>k_f 和 k_r 都在变大<\/strong>，但 <strong>k_f 增大的倍数大于 k_r<\/strong>，所以 <code>K_c = k_f / k_r<\/code> 变大！';\n    }\n    if(cat) msg += '<br><strong>催化剂开启：<\/strong>正逆能垒同降 12 kJ/mol，k_f 和 k_r 同倍放大，比值 K_c 完全不变！';\n    info.innerHTML = msg;\n\n    document.querySelectorAll('#kin-box button[data-mode]').forEach(function(b){\n      var act = b.getAttribute('data-mode') === mode;\n      b.style.borderColor = act ? 'var(--clay)' : 'var(--line-2)';\n      b.style.color = act ? 'var(--clay)' : 'var(--ink-2)';\n    });\n    catBtn.textContent = cat ? '催化剂：开 (Ea 同降)' : '催化剂：关';\n    catBtn.style.borderColor = cat ? 'var(--ok)' : 'var(--line-2)';\n    catBtn.style.color = cat ? 'var(--ok)' : 'var(--ink-2)';\n  }\n  document.querySelectorAll('#kin-box button[data-mode]').forEach(function(b){\n    b.addEventListener('click', function(){ mode = b.getAttribute('data-mode'); render(); });\n  });\n  catBtn.addEventListener('click', function(){ cat = !cat; render(); });\n  tEl.addEventListener('input', render);\n  render();\n})();<\/script>\n",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "判断（15.80）：“放热反应升温时，$k_f$ 减小导致 $K_c$ 减小。”",
+     "options": [
+      "True，升温抑制正反应",
+      "True，因 $k_f$ 变小且 $k_r$ 变大",
+      "False，升温使 $k_f, k_r$ 同时增大，但 $E_{a,r}>E_{a,f}$ 使 $k_r$ 增幅更大",
+      "False，升温使 $K_c$ 增大"
+     ],
+     "answer": 2,
+     "explain": "升温永远同时加速正逆反应，放热反应因逆向能垒更高导致 $k_r$ 增幅更大。"
+    }
+   ]
+  },
+  {
+   "id": "hw-sigfigs-final",
+   "title": "9 · Ch15 作业讲评、有效数字铁律与期末考说明（12-16 补充）",
+   "body_md": "> **核心**：$K$ 只与 $1$ 比较判自发性（不纠结系数次方）；**$K$ 常数不算有效数字**；算 $K$ 前必除体积化为 **mol/L**！\n\n### 高频错题与判据补充（Q34–Q79）\n- **粒子图平衡严谨性（Q34、Q35、Q37、Q43）**：达平衡后所有分子数不再变化的后续图（**图 4 和图 5 都要写**）均属平衡态；比较或求 $K$ **必须逐个计数代入计算**，不可肉眼估算。\n- **$K$ 的四档边界（Q45、Q47、Q48）**：\n  - **$K > 10^{10}$**：完全反应（单箭头 $\\to$，**极大而非趋近 0**！）；\n  - **$K > 1$**：正反应自发（spontaneous，`more products`）；\n  - **$K < 1$**：逆反应主导（not spontaneous，`more reactants`）；\n  - **$K < 10^{-10}$**：几乎不正向进行（预告下章难溶盐溶度积 **$K_{sp}$** —— 无分母、`product` 意为“乘积”）。\n- **考纲排除项**：$K_c$ 与 $K_p$ 换算公式（含 $PV=nRT$）**本次期末不考**；Q45(b) 反应速率跳过。\n\n### [老师] 有效数字与计算 4 条铁律（Q50、Q57、Q65、Q68、Q70）\n| 规则 | 考场执行标准 | 课堂典型错例 |\n|---|---|---|\n| **常数不算有效数字** | $K$、$\\pi$ 与查表常数不限制有效位数，以**实验测量数据**为准（无其他数据时才参考 $K$） | Q50 取 2 位得 $8.8$；Q70 开方得 $0.011$ |\n| **末尾零位数** | `1000`（无小数点）仅 **1 位**；`1000.0` 为 **5 位** | 避免把无小数点整千误当 4 位 |\n| **加减对齐小数位** | 减法可能使有效数字位数减少！ | Q57：$0.220-0.202=0.018$（变 2 位 → $K=64$）；Q68：$0.250-2(0.124)=0.002$ |\n| **校内摩尔质量 & 体积** | 相对原子量统一取**小数点后 1 位**（$\\mathrm{H_2}=2.0$，$\\mathrm{Br}=80.0$）；ICE 表必先除以容器体积化为 **mol/L** | Q57 忘除 $2\\text{ L}$ 仅因 $\\Delta n=0$ 侥幸对；Q65 别漏最后一步算单原子 $\\mathrm{Br}$ 质量 $0.250\\text{ g}$ |",
+   "quiz": [
+    {
+     "type": "choice",
+     "q": "关于化学平衡计算中的有效数字与单位（Ch15 作业讲评），下列说法正确的是？",
+     "options": [
+      "题干给定 $K_c = 1.6\\times 10^{-2}$ 且其他测量数据为 3 位有效数字时，最终结果必受 $K_c$ 限制只留 2 位",
+      "`1000` 与 `1000.0` 都具有 4 位有效数字",
+      "在 $2.0\\text{ L}$ 容器中计算 $2\\mathrm{A(g) \\rightleftharpoons 3B(g)}$ 的 $K_c$ 时，可先用摩尔数直接代入算完再除以 2",
+      "常数 $K$ 本身不限制有效数字；计算 $K_c$ 前必须先将摩尔数除以体积化为 $\\mathrm{mol/L}$"
+     ],
+     "answer": 3,
+     "explain": "平衡常数 $K$ 属常数不限制有效数字（仅无测量数据时参考）；`1000` 仅 1 位而 `1000.0` 为 5 位；当 $\\Delta n \\neq 0$ 时用 mol 直接算 $K_c$ 会彻底出错。"
+    },
+    {
+     "type": "choice",
+     "q": "Q48 判断：用单箭头 $\\to$ 表示的完全反应，其平衡常数 $K$ 满足？",
+     "options": [
+      "$K \\approx 0$",
+      "$K < 10^{-10}$",
+      "$K > 10^{10}$（极大）",
+      "$K = 1$"
+     ],
+     "answer": 2,
+     "explain": "单箭头完全反应几乎全部转化为产物（分子极大、分母极小），故 $K \\gg 1$（通常以 $10^{10}$ 为界）。"
+    }
+   ]
+  }
+ ],
+ "pitfalls": [
+  "平衡不是完全反应（反应物不清零）；ICE 表填 **mol/L**（先除体积），未知数设在 C 行，仅第 3 行代 $K$",
+  "审清 $K_c$ vs $K_p$（水溶液无 $K_p$；本次不考 $K_c/K_p$ 换算）；方程变换求 $K$ 用**乘除/幂次**，勿混同 Hess 加减",
+  "总压上升先辨原因：恒容加惰性气体、催化剂或 $\\Delta n_{\\text{gas}}=0$ 均 **`no effect`**；草稿可写 `heat`，正式式禁写",
+  "非均相容器容积翻倍（15.39）需生成更多 mol 气体 → 剩余固体**更少**；粒子图平衡须包含所有不再变化的后续图（15.34 图 4 & 图 5）",
+  "单箭头完全反应 $K > 10^{10}$（非趋近 0）；常数 $K$ 不限制有效数字；加减法须对齐小数位（Q57 得 $0.018$、Q68 得 $0.002$）；放热升温 $K_c\\downarrow$ 是 $k_r$ 增幅大于 $k_f$"
+ ],
+ "homework": [
+  "**期末考试范围**：仅考新学的 **Ch15、Ch16、Ch17**，采用**纯裸分不 curve**",
+  "**期末复习卷**：共 6 页，含 **44 道选择题（必涂卡，不涂卡不批）+ FRQ 平行题**；交卷时仅撕交涂卡页和 FRQ 页",
+  "背熟 P651 勒夏特列原话及 `disturbance / counteract / consume / produce`；自行核对 Ch15 作业 Q79 及后续答案"
+ ]
+}
+</script>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="目录">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+  </button>
+  <a class="brand" href="../index.html" title="返回全部课程目录"><span class="dot"></span><span id="brand-name"></span><span class="sep">/</span><span class="subj" id="brand-subj"></span></a>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="reset-btn" type="button">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg><span class="txt" id="reset-txt"></span>
+  </button>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="切换深浅色">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main><article class="article" id="article"></article></main>
+</div>
+
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('lesson-data').textContent);
+  const zh = D.lang !== 'en';
+  const T = zh ? {brand:'课堂笔记', kp:'本节考点', pit:'易错点与存疑', hw:'作业 · 通知 · 下节预告', quiz:'自测', chk:'自查清单', check:'提交', show:'看答案', right:'✓ 回答正确', wrong:'✗ 再想想', ans:'答案：', score:(a,b)=>`自测 ${a}/${b} 答对`, chkScore:(a,b)=>`清单 ${a}/${b} 完成`, doubt:'存疑', teacher:'老师强调', placeholder:'输入答案', reset:'重置进度', toc:'本页内容', g1:'本节内容', g2:'复习'}
+               : {brand:'Class notes', kp:'Key points', pit:'Pitfalls & open questions', hw:'Homework · Notices · Next class', quiz:'Self-check', chk:'Checklist', check:'Check', show:'Show answer', right:'✓ Correct', wrong:'✗ Not quite', ans:'Answer: ', score:(a,b)=>`Self-check ${a}/${b} correct`, chkScore:(a,b)=>`Checklist ${a}/${b} done`, doubt:'unclear', teacher:'teacher', placeholder:'your answer', reset:'Reset progress', toc:'On this page', g1:'This lesson', g2:'Review'};
+  const KEY = 'class-sum:' + (D.subject||'') + ':' + (D.date||'') + ':' + (D.title||'');
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  try{ const th = localStorage.getItem('class-sum:theme'); if(th) document.documentElement.dataset.theme = th; }catch(e){}
+
+  const ICON = {
+    tip:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>',
+    warn:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3l7.5 13h-15z"/><path d="M10 8.5v3.5M10 14.3v.2"/></svg>',
+    note:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.2"/></svg>',
+    check:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg>'
+  };
+
+  function md(src){
+    src = String(src||'');
+    const math = [];
+    src = src.replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\$\n]+?\$/g, m => { math.push(m); return '\u0000M' + (math.length-1) + '\u0000'; });
+    let html = window.marked ? marked.parse(src) : src.replace(/</g,'&lt;').replace(/\n/g,'<br>');
+    html = html.replace(/\u0000M(\d+)\u0000/g, (_,i) => math[+i].replace(/&/g,'&amp;').replace(/</g,'&lt;'));
+    return html.replace(/\[老师\]|\[Teacher\]/g, '<span class="tag">' + T.teacher + '</span>');
+  }
+  function mdInline(src){ const h = md(src).trim(); return h.startsWith('<p>') && h.endsWith('</p>') && h.indexOf('<p>',1)<0 ? h.slice(3,-4) : h; }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; };
+  const plain = s => { const d = el('div', null, mdInline(s)); return d.textContent; };
+  function callout(kind, title, innerHtml){ return el('div', 'callout ' + kind, ICON[kind] + '<div class="bd">' + (title ? '<div class="hd">' + title + '</div>' : '') + innerHtml + '</div>'); }
+
+  function buildQuiz(sec, si){
+    const wrap = el('div','quiz');
+    wrap.appendChild(el('div','quiz-hd', ICON.check + T.quiz));
+    sec.quiz.forEach((q, qi) => {
+      const qid = si + '.' + qi, box = el('div','q'); box.dataset.qid = qid;
+      box.appendChild(el('div','stem', md(q.q)));
+      const ans = Array.isArray(q.answer) ? q.answer : [q.answer];
+      let getVal;
+      if(q.type === 'choice'){
+        const multi = Array.isArray(q.answer) && q.answer.length > 1;
+        q.options.forEach((o, oi) => {
+          const lab = el('label'); const inp = document.createElement('input');
+          inp.type = multi ? 'checkbox' : 'radio'; inp.name = 'q'+qid; inp.value = oi;
+          lab.appendChild(inp); lab.appendChild(el('span', null, '<strong>' + String.fromCharCode(65+oi) + '.</strong> ' + mdInline(o))); box.appendChild(lab);
+        });
+        getVal = () => [...box.querySelectorAll('input:checked')].map(i => +i.value);
+        box._check = v => v.length === ans.length && ans.every(a => v.includes(+a));
+        box._fill = v => box.querySelectorAll('input').forEach(i => i.checked = v.includes(+i.value));
+      } else {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = T.placeholder; box.appendChild(inp);
+        const norm = s => String(s).toLowerCase().replace(/[\s，,。.;；]/g,'');
+        getVal = () => inp.value;
+        box._check = v => ans.some(a => norm(a) === norm(v));
+        box._fill = v => inp.value = v;
+        inp.addEventListener('keydown', e => { if(e.key === 'Enter') check(); });
+      }
+      const row = el('div','row');
+      const b1 = el('button', 'btn', T.check); b1.type = 'button';
+      const b2 = el('button', 'btn ghost', T.show); b2.type = 'button';
+      row.append(b1, b2); box.appendChild(row);
+      const verdict = el('div','verdict'); box.appendChild(verdict);
+      const ansText = q.type === 'choice' ? ans.map(a => String.fromCharCode(65 + +a)).join(', ') : ans[0];
+      box.appendChild(el('div','explain', '<p><strong>' + T.ans + '</strong>' + mdInline(String(ansText)) + '</p>' + (q.explain ? md(q.explain) : '')));
+      function apply(state){
+        box.classList.toggle('correct', state.ok === true);
+        box.classList.toggle('wrong', state.ok === false);
+        box.classList.toggle('revealed', !!state.revealed || state.ok !== undefined);
+        verdict.textContent = state.ok === true ? T.right : state.ok === false ? T.wrong : '';
+      }
+      function check(){
+        const v = getVal(); const ok = box._check(v);
+        const st = store.get(); st[qid] = {v, ok, revealed:true}; store.set(st); apply(st[qid]); score(); renderMath(box);
+      }
+      b1.addEventListener('click', check);
+      b2.addEventListener('click', () => { const st = store.get(); st[qid] = Object.assign(st[qid]||{}, {revealed:true}); store.set(st); apply(st[qid]); renderMath(box); });
+      const saved = store.get()[qid]; if(saved){ if(saved.v !== undefined) box._fill(saved.v); apply(saved); }
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
+  function buildChecklist(sec, si){
+    const wrap = el('div','chk');
+    const hd = el('div','chk-hd', '<span class="l">' + ICON.check + (sec.checklist_title || T.chk) + '</span><span class="cnt"></span>');
+    wrap.appendChild(hd);
+    const cnt = hd.querySelector('.cnt');
+    const total = sec.checklist.length;
+    function updCnt(){
+      const done = wrap.querySelectorAll('input:checked').length;
+      cnt.textContent = done + '/' + total;
+    }
+    sec.checklist.forEach((item, ci) => {
+      const cid = 'chk:' + si + '.' + ci;
+      const lab = el('label');
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      const saved = !!store.get()[cid];
+      inp.checked = saved;
+      lab.classList.toggle('done', saved);
+      lab.appendChild(inp);
+      lab.appendChild(el('span', null, mdInline(item)));
+      inp.addEventListener('change', () => {
+        const st = store.get(); st[cid] = inp.checked; store.set(st);
+        lab.classList.toggle('done', inp.checked);
+        updCnt(); score();
+      });
+      wrap.appendChild(lab);
+    });
+    updCnt();
+    return wrap;
+  }
+
+  function score(){
+    const qAll = document.querySelectorAll('.q').length;
+    const cAll = document.querySelectorAll('.chk input[type=checkbox]').length;
+    const p = document.getElementById('progress'); if(!p) return;
+    if(!qAll && !cAll){ p.style.display = 'none'; return; }
+    const st = store.get();
+    const qOk = Object.entries(st).filter(([k,v]) => !k.startsWith('chk:') && v && v.ok).length;
+    const cOk = Object.entries(st).filter(([k,v]) => k.startsWith('chk:') && v === true).length;
+    const parts = [];
+    if(qAll) parts.push(T.score(qOk, qAll));
+    if(cAll) parts.push(T.chkScore(cOk, cAll));
+    p.querySelector('.txt').textContent = parts.join(' · ');
+    const pct = (qOk + cOk) / (qAll + cAll);
+    p.querySelector('.bar>span').style.width = (100 * pct) + '%';
+  }
+  function renderMath(root){
+    if(window.renderMathInElement) renderMathInElement(root, {delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+      {left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}], throwOnError:false});
+  }
+  function runScripts(node){
+    node.querySelectorAll('script').forEach(old => { const s = document.createElement('script'); [...old.attributes].forEach(a => s.setAttribute(a.name, a.value)); s.textContent = old.textContent; old.replaceWith(s); });
+  }
+
+  function render(){
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.title = plain(D.title || '') || document.title;
+    document.getElementById('brand-name').textContent = T.brand;
+    document.getElementById('brand-subj').textContent = D.subject || '';
+    document.getElementById('reset-txt').textContent = T.reset;
+
+    const art = document.getElementById('article');
+    art.appendChild(el('div','crumbs', [D.subject, D.date].filter(Boolean).map(x => '<span>' + x + '</span>').join('<span class="chev">›</span>')));
+    art.appendChild(el('h1','title', mdInline(D.title || '')));
+    if(D.summary) art.appendChild(el('p','lede', mdInline(D.summary)));
+    if(D.key_points && D.key_points.length){
+      art.appendChild(callout('tip', T.kp, '<ul>' + D.key_points.map(k => '<li>' + mdInline(k) + '</li>').join('') + '</ul>'));
+    }
+
+    const lessonNav = [], reviewNav = [];
+    (D.sections||[]).forEach((sec, si) => {
+      const id = sec.id || ('s' + (si+1));
+      const h = el('h2', null, mdInline(sec.title)); h.id = id; art.appendChild(h);
+      const body = el('div', 'body', md(sec.body_md));
+      body.querySelectorAll('blockquote').forEach(bq => { const c = callout('note', '', bq.innerHTML); bq.replaceWith(c); });
+      art.appendChild(body);
+      if(sec.viz_html) art.appendChild(el('div','viz', sec.viz_html));
+      if(sec.checklist && sec.checklist.length) art.appendChild(buildChecklist(sec, si));
+      if(sec.quiz && sec.quiz.length) art.appendChild(buildQuiz(sec, si));
+      lessonNav.push([id, sec.title]);
+    });
+    if((D.pitfalls && D.pitfalls.length) || (D.homework && D.homework.length)) art.appendChild(el('hr'));
+    if(D.pitfalls && D.pitfalls.length){
+      const h = el('h2', null, T.pit); h.id = 'pitfalls'; art.appendChild(h);
+      const items = D.pitfalls.map(p => { const doubt = /^\s*[?？]/.test(p); return '<li>' + (doubt ? '<span class="tag doubt">' + T.doubt + '</span>' : '') + mdInline(p.replace(/^\s*[?？]\s*/, '')) + '</li>'; }).join('');
+      art.appendChild(callout('warn', '', '<ul>' + items + '</ul>'));
+      reviewNav.push(['pitfalls', T.pit]);
+    }
+    if(D.homework && D.homework.length){
+      const h = el('h2', null, T.hw); h.id = 'homework'; art.appendChild(h);
+      art.appendChild(el('ul', null, D.homework.map(x => '<li>' + mdInline(x) + '</li>').join('')));
+      reviewNav.push(['homework', T.hw]);
+    }
+
+    const sb = document.getElementById('sidebar');
+    const group = (label, items) => items.length ? '<div class="side-group"><div class="side-label">' + label + '</div><ul class="side-list">' + items.map(([id,t]) => '<li><a href="#' + id + '">' + mdInline(t) + '</a></li>').join('') + '</ul></div>' : '';
+    sb.innerHTML = group(T.g1, lessonNav) + group(T.g2, reviewNav) + '<div class="progress" id="progress"><span class="txt"></span><div class="bar"><span></span></div></div>';
+
+    runScripts(art); renderMath(document.body); score();
+
+    const links = [...document.querySelectorAll('.side-list a')];
+    const heads = [...art.querySelectorAll('h2[id]')];
+    function spy(){
+      let cur = heads[0] && heads[0].id;
+      for(const h of heads){ if(h.getBoundingClientRect().top < 120) cur = h.id; }
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    }
+    addEventListener('scroll', spy, {passive:true}); spy();
+    document.querySelectorAll('.side-list a').forEach(a => a.addEventListener('click', () => sb.classList.remove('open')));
+  }
+
+  document.getElementById('menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next;
+    try{ localStorage.setItem('class-sum:theme', next); }catch(e){}
+  });
+  document.getElementById('reset-btn').addEventListener('click', () => { store.set({}); location.reload(); });
+  window.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

@@ -299,7 +299,7 @@
     const sel = $("up-unit-in");
     const c = studyCourses().find((x) => x.id === courseId);
     sel.innerHTML = `<option value="">${esc(t("选 Unit", "Pick a unit"))}</option>` +
-      (c ? c.units.map((u) => `<option value="${u.n}">Unit ${u.n} · ${esc(u.title)}</option>`).join("") : "");
+      (c ? c.units.map((u) => `<option value="${u.n}">Unit ${u.n}${u.chapters ? ` (${esc(u.chapters)})` : ""} · ${esc(u.title)}</option>`).join("") : "");
     sel.disabled = !c;
     if (!c) sel.innerHTML = '<option value="">—</option>';
     if (c && unit && c.units.some((u) => String(u.n) === String(unit))) sel.value = String(unit);
