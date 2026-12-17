@@ -1,0 +1,964 @@
+<!--
+---
+title: 【交互复习】墨卷 · 高一语文《诗经》《短歌行》《世说新语》
+summary: 水墨交互复习卷：涵盖《诗经》《短歌行》《世说新语》三篇原文精读（标红读音、重章叠句、比喻/借代/用典/比兴高亮），内置选择题、匹配题、连线题、闪卡与简答自测。
+curriculum: 通用
+subject: Chinese
+tags: 语文, 高一, 交互复习, 诗经, 短歌行, 世说新语
+---
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>墨卷 · 高一语文小测复习</title>
+<style>
+:root{
+  --paper:#efe6d2; --paper2:#f6f0e2; --ink:#1d1b18; --ink2:#45413a; --wash:#8b8576; --mist:#d9d1bf;
+  --seal:#a8321f; --seal2:#c45a3e; --qing:#3f5d63; --gold:#9a7b3c;
+  --kai:"STKaiti","Kaiti SC","KaiTi","楷体","BiauKai",serif;
+  --song:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:var(--song);font-size:16px;line-height:1.85;background:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(ellipse at 20% 0%,#f7f1e3 0,transparent 60%),radial-gradient(ellipse at 90% 100%,#e6dcc5 0,transparent 55%);}
+::selection{background:rgba(168,50,31,.2)}
+button{font-family:inherit;cursor:pointer}
+.kai{font-family:var(--kai)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:min(62vh,520px);min-height:360px;overflow:hidden}
+.hero svg.scape{position:absolute;inset:0;width:100%;height:100%}
+.hero .title{position:absolute;right:9%;top:9%;z-index:2;writing-mode:vertical-rl;font-family:var(--kai);display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.hero .title h1{margin:0;white-space:nowrap;font-size:clamp(40px,min(7vw,9vh),80px);letter-spacing:.14em;font-weight:400;line-height:1;text-shadow:0 0 10px #efe6d2,0 0 22px #efe6d2,0 0 36px rgba(239,230,210,.9);position:relative;z-index:2}
+.hero .title p{margin:0;white-space:nowrap;font-size:clamp(12px,min(1.6vw,2.6vh),19px);letter-spacing:.3em;color:var(--ink2);margin-top:2.6em}
+.seal{display:inline-flex;align-items:center;justify-content:center;background:var(--seal);color:#f8eadb;font-family:var(--kai);border-radius:4px;
+  box-shadow:inset 0 0 0 2px rgba(248,234,219,.5),inset 0 0 6px rgba(0,0,0,.25);filter:url(#rough)}
+.hero .seal{writing-mode:vertical-rl;white-space:nowrap;width:46px;height:auto;padding:10px 0;font-size:19px;letter-spacing:.15em;margin-top:.6em}
+.hero .poemline{position:absolute;left:6%;bottom:12%;font-family:var(--kai);font-size:clamp(12px,min(1.5vw,2.4vh),18px);color:var(--ink2);letter-spacing:.3em;writing-mode:vertical-rl;opacity:.75}
+@keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.mist{animation:drift 22s ease-in-out infinite alternate}
+.mist2{animation:drift 30s ease-in-out infinite alternate-reverse}
+@keyframes fly{0%{transform:translate(0,0)}100%{transform:translate(-120px,-30px)}}
+.birds{animation:fly 26s linear infinite alternate}
+
+/* ---------- nav ---------- */
+nav.tabs{position:sticky;top:0;z-index:20;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:10px 12px;
+  background:linear-gradient(var(--paper) 70%,rgba(239,230,210,0));}
+nav.tabs button{background:none;border:none;font-family:var(--kai);font-size:19px;color:var(--ink2);padding:6px 16px;position:relative;letter-spacing:.12em}
+nav.tabs button::after{content:"";position:absolute;left:18%;right:18%;bottom:2px;height:7px;border-radius:50%;
+  background:var(--ink);opacity:0;transform:scaleX(.3);transition:.35s;filter:url(#rough)}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on::after{opacity:.85;transform:scaleX(1)}
+nav.tabs button .n{font-size:13px;color:var(--seal);margin-right:4px}
+
+/* ---------- layout ---------- */
+main{max-width:1120px;margin:0 auto;padding:8px 22px 80px}
+.panel{display:none;animation:fade .5s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.scroll{display:grid;grid-template-columns:86px 1fr;gap:26px;margin-top:18px}
+.vtitle{writing-mode:vertical-rl;font-family:var(--kai);font-size:40px;letter-spacing:.25em;line-height:1.2;position:sticky;top:72px;align-self:start;
+  border-left:1px solid rgba(29,27,24,.25);padding-left:14px;height:max-content}
+.vtitle small{display:block;font-size:15px;letter-spacing:.35em;color:var(--wash);margin-top:14px}
+.vtitle .seal{writing-mode:vertical-rl;font-size:13px;padding:8px 5px;margin-top:16px;letter-spacing:.1em}
+@media(max-width:760px){.scroll{grid-template-columns:1fr}.vtitle{writing-mode:horizontal-tb;position:static;border-left:none;border-bottom:1px solid rgba(29,27,24,.25);padding:0 0 8px;font-size:32px}
+  .vtitle small{display:inline;margin:0 0 0 10px}.vtitle .seal{writing-mode:horizontal-tb;margin:0 0 0 10px;vertical-align:middle}}
+
+.card{position:relative;background:rgba(250,246,236,.55);border-radius:3px;padding:22px 26px 20px 30px;margin-bottom:22px;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 24px -16px rgba(60,45,20,.45);}
+.card::before{content:"";position:absolute;left:10px;top:20px;bottom:20px;width:5px;border-radius:3px;background:var(--ink);opacity:.8;filter:url(#rough)}
+.card h3{font-family:var(--kai);font-weight:400;font-size:24px;margin:0 0 10px;letter-spacing:.08em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h3 .no{font-size:13px;color:var(--paper2);background:var(--ink);border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--song)}
+.tag{display:inline-block;font-size:12px;font-family:var(--song);padding:0 8px;border:1px solid var(--seal);color:var(--seal);border-radius:2px;letter-spacing:.05em;line-height:20px}
+.tag.ink{border-color:var(--ink2);color:var(--ink2)}
+.tag.qing{border-color:var(--qing);color:var(--qing)}
+.key{background:linear-gradient(transparent 58%,rgba(168,50,31,.18) 58%);padding:0 2px}
+.muted{color:var(--wash)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.note{font-size:14px;color:var(--ink2);border-left:2px solid var(--seal);padding:4px 0 4px 12px;margin:12px 0 0;background:rgba(168,50,31,.04)}
+.note b{color:var(--seal);font-weight:600}
+ul.ink{list-style:none;padding:0;margin:6px 0}
+ul.ink li{position:relative;padding-left:22px;margin:4px 0}
+ul.ink li::before{content:"";position:absolute;left:4px;top:.75em;width:9px;height:9px;border-radius:50%;background:var(--ink);filter:url(#rough);opacity:.8}
+
+/* stat seals */
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px}
+.stat{display:flex;align-items:center;gap:10px}
+.stat .big{font-family:var(--kai);font-size:38px;line-height:1;color:var(--seal)}
+.stat .lb{font-size:14px;color:var(--ink2);line-height:1.4}
+
+/* tiles (六义 / 魏晋风度) */
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:8px}
+.tiles.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(3,1fr)}.tiles.four{grid-template-columns:repeat(2,1fr)}}
+.tile{perspective:800px;height:150px;border:none;background:none;padding:0}
+.tile .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.tile.flip .in{transform:rotateY(180deg)}
+.tile .f,.tile .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.tile .f{background:var(--ink);color:var(--paper2);font-family:var(--kai);font-size:46px;filter:url(#rough)}
+.tile .f small{font-size:12px;opacity:.7;font-family:var(--song);margin-top:4px}
+.tile .b{background:var(--paper2);transform:rotateY(180deg);border:1px solid rgba(29,27,24,.3);font-size:13.5px;line-height:1.55;text-align:left;justify-content:flex-start;color:var(--ink)}
+.tile .b strong{font-family:var(--kai);font-size:18px;align-self:flex-start;color:var(--seal)}
+
+/* poem */
+.poem{font-family:var(--kai);font-size:23px;letter-spacing:.12em;line-height:2.1;text-align:center;margin:10px 0}
+.poem .ln{display:block}
+.poem ruby rt{font-family:var(--song);font-size:12px;color:var(--seal);letter-spacing:0;opacity:0;transition:.3s}
+.poem.showpy ruby rt{opacity:1}
+.poem ruby{ruby-position:over}
+.poem .v{transition:.3s;border-radius:2px;padding:0 2px}
+.poem.hl .v{background:var(--ink);color:var(--paper2)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.btn{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:4px 14px;border-radius:2px;font-size:14px;transition:.2s;letter-spacing:.05em}
+.btn:hover{background:rgba(29,27,24,.07)}
+.btn.on,.btn.solid{background:var(--ink);color:var(--paper2)}
+.btn.red{border-color:var(--seal);color:var(--seal)}
+.btn.red.on,.btn.red.solid{background:var(--seal);color:#fff4ea}
+
+/* compare */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.vs>div{padding:12px 14px;border:1px dashed rgba(29,27,24,.35);border-radius:3px;font-size:15px}
+.vs .mid{border:none;display:flex;align-items:center;font-family:var(--kai);font-size:26px;color:var(--seal)}
+@media(max-width:760px){.vs{grid-template-columns:1fr}.vs .mid{justify-content:center}}
+
+/* 三重忧 */
+.worries{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.worry{display:flex;align-items:center;gap:14px;border:none;background:rgba(29,27,24,.05);padding:10px 14px;border-radius:3px;text-align:left;font-size:15px;transition:.3s;color:var(--ink)}
+.worry .lv{font-family:var(--kai);font-size:26px;width:58px;flex:none;color:var(--wash);transition:.3s}
+.worry .tx b{font-family:var(--kai);font-size:19px;font-weight:400}
+.worry .tx span{display:block;max-height:0;overflow:hidden;transition:max-height .45s;color:var(--ink2);font-size:14px}
+.worry.open .tx span{max-height:160px}
+.worry.open{background:rgba(29,27,24,.09)}
+.worry.open .lv{color:var(--seal)}
+.worry:nth-child(2){margin-left:22px}.worry:nth-child(3){margin-left:44px;background:rgba(168,50,31,.07)}
+.worry:nth-child(3).open{background:rgba(168,50,31,.13)}
+
+/* 短歌行 interactive */
+.dgx{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+@media(max-width:860px){.dgx{grid-template-columns:1fr}}
+.dgx .lines{font-family:var(--kai);font-size:21px;letter-spacing:.1em}
+.dgx .l{display:block;padding:2px 10px;border-radius:3px;cursor:pointer;transition:.25s;position:relative;border-left:3px solid transparent}
+.dgx .l:hover{background:rgba(29,27,24,.06)}
+.dgx .l.sel{background:rgba(29,27,24,.1);border-left-color:var(--ink)}
+.dgx .l.dim{opacity:.28}
+.dgx .l .mk{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;font-family:var(--song);letter-spacing:0}
+.gloss{position:sticky;top:80px;align-self:start;min-height:220px;padding:18px 20px;border:1px solid rgba(29,27,24,.25);border-radius:3px;background:rgba(246,240,226,.7)}
+.gloss .q{font-family:var(--kai);font-size:22px;letter-spacing:.08em;margin-bottom:8px}
+.gloss .empty{color:var(--wash);font-size:14px}
+
+/* stories */
+.story{border-top:1px solid rgba(29,27,24,.18);padding:14px 0 8px}
+.story:first-of-type{border-top:none;padding-top:0}
+.story h4{margin:0 0 4px;font-family:var(--kai);font-weight:400;font-size:21px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.story .yuan{display:none;font-family:var(--kai);font-size:16.5px;color:var(--ink2);background:rgba(29,27,24,.04);padding:10px 14px;margin:8px 0;border-radius:3px;line-height:1.9}
+.story.open .yuan{display:block}
+
+/* 题型 bars */
+.tx-bars{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.bar{display:grid;grid-template-columns:120px 1fr 70px;align-items:center;gap:12px;font-size:15px}
+.bar .tr{height:18px;position:relative}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:9px 40px 30px 9px;filter:url(#rough);width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.bar .fill.red{background:var(--seal)}
+.bar .pt{font-family:var(--kai);font-size:20px;text-align:right}
+@media(max-width:560px){.bar{grid-template-columns:86px 1fr 52px}}
+
+/* practice */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0 18px}
+.sub{display:none}.sub.on{display:block;animation:fade .4s}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 16px;border:1px solid rgba(29,27,24,.3);background:rgba(250,246,236,.6);border-radius:3px;font-size:16px;transition:.2s;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--ink);background:rgba(250,246,236,.95)}
+.opt .ab{font-family:var(--kai);font-size:18px;margin-right:10px;color:var(--wash)}
+.opt.right{border-color:var(--qing);background:rgba(63,93,99,.12)}
+.opt.right .ab{color:var(--qing)}
+.opt.wrong{border-color:var(--seal);background:rgba(168,50,31,.09)}
+.opt.wrong .ab{color:var(--seal)}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--wash);margin-bottom:4px}
+.progress{height:3px;background:rgba(29,27,24,.12);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.qtext{font-size:19px;margin:6px 0 4px}
+.expl{margin-top:12px;font-size:14.5px;padding:10px 14px;background:rgba(29,27,24,.05);border-radius:3px;display:none}
+.expl.show{display:block}
+.result{text-align:center;padding:10px 0}
+.result .stamp{width:120px;height:120px;font-size:40px;margin:10px auto;transform:rotate(-8deg);animation:stamp .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{transform:scale(2.2) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.wronglist{text-align:left;font-size:14.5px;margin-top:14px}
+.wronglist div{padding:8px 0;border-top:1px dashed rgba(29,27,24,.25)}
+
+/* sort */
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:8px;border:1px dashed rgba(29,27,24,.3);border-radius:3px;margin-bottom:14px}
+.chip{border:1px solid var(--ink2);background:var(--paper2);padding:4px 12px;border-radius:2px;font-family:var(--kai);font-size:16px;transition:.2s;color:var(--ink)}
+.chip.pick{background:var(--ink);color:var(--paper2);transform:translateY(-2px)}
+.chip.ok{border-color:var(--qing);background:rgba(63,93,99,.15)}
+.chip.bad{border-color:var(--seal);background:rgba(168,50,31,.12);text-decoration:line-through}
+.buckets{display:grid;gap:12px}
+.bucket{border:1px solid rgba(29,27,24,.3);border-radius:3px;min-height:120px;padding:8px;cursor:pointer;transition:.2s;background:rgba(250,246,236,.4)}
+.bucket:hover{background:rgba(250,246,236,.9)}
+.bucket .bh{font-family:var(--kai);font-size:22px;text-align:center;border-bottom:1px solid rgba(29,27,24,.15);margin-bottom:8px}
+.bucket .bh small{display:block;font-size:12px;font-family:var(--song);color:var(--wash)}
+.bucket .chip{display:block;width:100%;margin:5px 0;text-align:left}
+
+/* lianxian */
+.lx{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:110px;row-gap:10px}
+@media(max-width:640px){.lx{column-gap:46px}}
+.lx svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lx .it{position:relative;border:1px solid rgba(29,27,24,.35);background:rgba(250,246,236,.7);border-radius:3px;padding:8px 12px;font-size:14.5px;text-align:left;min-height:48px;display:flex;align-items:center;transition:.2s;color:var(--ink)}
+.lx .it.L{font-family:var(--kai);font-size:19px;justify-content:center}
+.lx .it .dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);filter:url(#rough)}
+.lx .it.L .dot{left:100%}.lx .it.R .dot{left:0}
+.lx .it.pick{background:var(--ink);color:var(--paper2)}
+.lx .it.ok{border-color:var(--qing)}
+.lx .it.bad{border-color:var(--seal)}
+.lx .col{display:flex;flex-direction:column;gap:10px}
+
+/* flash */
+.fc-wrap{display:flex;flex-direction:column;align-items:center}
+.fc{width:min(560px,100%);height:280px;perspective:1200px;border:none;background:none;padding:0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:4px;padding:26px 30px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.fc .f{background:var(--paper2);border:1px solid rgba(29,27,24,.3);box-shadow:0 14px 30px -18px rgba(60,45,20,.6)}
+.fc .f .qq{font-family:var(--kai);font-size:25px;line-height:1.6}
+.fc .f .hint{position:absolute;bottom:14px;font-size:12px;color:var(--wash)}
+.fc .b{background:var(--ink);color:var(--paper2);transform:rotateY(180deg);font-size:16.5px;line-height:1.8}
+.fc .b b{color:#e9a48f;font-weight:400;font-family:var(--kai);font-size:19px}
+.fc .cat{position:absolute;top:12px;left:14px}
+.fc-ctl{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.fc-count{font-family:var(--kai);font-size:18px;min-width:80px;text-align:center}
+
+/* 简答 */
+.sa{border-top:1px solid rgba(29,27,24,.18);padding:14px 0}
+.sa:first-child{border-top:none}
+.sa .ans{display:none;margin-top:8px}
+.sa.open .ans{display:block;animation:fade .4s}
+.sa .qq{font-family:var(--kai);font-size:20px}
+.check{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:15px;cursor:pointer}
+.check input{accent-color:var(--seal);margin-top:.5em}
+
+footer{text-align:center;color:var(--wash);font-size:13px;padding:30px 0 50px;font-family:var(--kai);letter-spacing:.2em}
+.divider{height:60px;margin:10px 0 0;opacity:.5}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="brush" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018 .06" numOctaves="4" seed="8"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>
+    <filter id="brushSoft" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".012 .04" numOctaves="3" seed="2"/><feDisplacementMap in="SourceGraphic" scale="22"/><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="blurFar"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1b18" stop-opacity=".95"/><stop offset=".55" stop-color="#2e2b26" stop-opacity=".7"/><stop offset="1" stop-color="#efe6d2" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b463e" stop-opacity=".75"/><stop offset=".7" stop-color="#8b8576" stop-opacity=".25"/><stop offset="1" stop-color="#efe6d2" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b8576" stop-opacity=".5"/><stop offset="1" stop-color="#efe6d2" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gMist" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6f0e2" stop-opacity=".95"/><stop offset="1" stop-color="#f6f0e2" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<header class="hero">
+  <svg class="scape" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="300" cy="120" r="40" fill="#a8321f" opacity=".82" filter="url(#rough)"/>
+    <g filter="url(#blurFar)">
+      <path fill="url(#gFar)" d="M0,300 C80,240 140,205 200,232 C260,175 320,140 380,205 C440,160 500,118 560,190 C640,150 700,172 760,212 C840,128 900,108 960,190 C1040,158 1120,200 1200,178 L1200,460 L0,460Z"/>
+    </g>
+    <ellipse class="mist2" cx="640" cy="270" rx="520" ry="50" fill="url(#gMist)"/>
+    <g filter="url(#brushSoft)">
+      <path fill="url(#gMid)" d="M-20,350 C60,300 110,262 170,300 C220,250 262,185 322,262 C372,300 412,282 462,320 C520,270 560,232 612,286 C662,330 712,300 770,330 C830,280 880,240 930,296 C980,340 1060,300 1220,330 L1220,460 L-20,460Z"/>
+    </g>
+    <ellipse class="mist" cx="560" cy="350" rx="560" ry="46" fill="url(#gMist)"/>
+    <g filter="url(#brush)">
+      <path fill="url(#gNear)" d="M-20,460 L-20,190 C20,160 50,112 86,134 C112,92 148,70 172,124 C196,160 214,150 236,196 C262,238 300,290 352,330 C400,366 460,392 540,460Z"/>
+      <path fill="url(#gNear)" d="M1220,460 L1220,150 C1180,122 1146,82 1110,116 C1084,138 1064,128 1040,176 C1010,226 980,262 934,306 C890,346 820,384 730,460Z"/>
+    </g>
+    <g fill="none" stroke="#1d1b18" stroke-width="2.2" stroke-linecap="round" opacity=".75">
+      <path d="M150,128 l-6,-14 M162,120 l2,-18 M176,130 l8,-12" />
+    </g>
+    <g class="birds" fill="none" stroke="#1d1b18" stroke-width="2" stroke-linecap="round" opacity=".8">
+      <path d="M700,140 q8,-8 14,0 q6,-8 14,0"/><path d="M742,120 q6,-6 11,0 q5,-6 11,0"/><path d="M670,165 q5,-5 9,0 q4,-5 9,0"/>
+    </g>
+    <g transform="translate(600 402)" opacity=".85">
+      <path d="M-34,0 Q0,12 34,0 L28,6 Q0,14 -28,6Z" fill="#1d1b18"/>
+      <path d="M2,-1 L2,-22" stroke="#1d1b18" stroke-width="1.5"/>
+      <circle cx="-6" cy="-6" r="4" fill="#1d1b18"/><path d="M-12,-3 l12,0 l-6,-8z" fill="#1d1b18"/>
+      <path d="M-90,14 q40,-4 80,2 M30,16 q50,-4 90,0" stroke="#8b8576" stroke-width="1" fill="none" opacity=".6"/>
+    </g>
+  </svg>
+  <div class="title">
+    <h1>墨卷三篇</h1>
+    <p>诗经 · 短歌行 · 世说新语</p>
+    <span class="seal">高一语文小测</span>
+  </div>
+  <div class="poemline">山不厌高　海不厌深</div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-p="home" class="on"><span class="n">序</span>题型</button>
+  <button data-p="shi"><span class="n">壹</span>诗经</button>
+  <button data-p="dgx"><span class="n">贰</span>短歌行</button>
+  <button data-p="ssxy"><span class="n">叁</span>世说新语</button>
+  <button data-p="lian"><span class="n">练</span>习题</button>
+</nav>
+
+<main>
+
+<!-- ============ 序 ============ -->
+<section class="panel on" id="home">
+  <div class="scroll">
+    <div class="vtitle">卷首<small>题型与勘误</small></div>
+    <div>
+      <div class="card">
+        <h3><span class="no">一</span>小测题型 <span class="tag">满分 100 + 附加 10</span></h3>
+        <div class="tx-bars">
+          <div class="bar"><span>选择题 21 道</span><div class="tr"><i class="fill" data-w="63"></i></div><span class="pt">63 分</span></div>
+          <div class="bar"><span>匹配题 6 道</span><div class="tr"><i class="fill" data-w="18"></i></div><span class="pt">18 分</span></div>
+          <div class="bar"><span>连线题 6 道</span><div class="tr"><i class="fill" data-w="18"></i></div><span class="pt">18 分</span></div>
+          <div class="bar"><span>填空题 1 道</span><div class="tr"><i class="fill" data-w="1"></i></div><span class="pt">1 分</span></div>
+          <div class="bar"><span>附加·简答</span><div class="tr"><i class="fill red" data-w="10"></i></div><span class="pt" style="color:var(--seal)">10 分</span></div>
+        </div>
+        <p class="note">33 道客观题 × 3 分 = 99 分，填空 1 分凑满 100。连线题主要考<b>文学术语的定义</b>。共 8 套卷子、每人不同——靠理解，别靠背选项。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">二</span>复习路线</h3>
+        <div class="grid3">
+          <div><b class="kai" style="font-size:19px">壹 · 诗经·芣苢</b><ul class="ink"><li>编纂时段、文学地位</li><li>六义：风雅颂 / 赋比兴</li><li>《芣苢》内容、读音、音韵美</li></ul></div>
+          <div><b class="kai" style="font-size:19px">贰 · 曹操《短歌行》</b><ul class="ink"><li>建安文学特点与代表</li><li>乐府旧题、歌行体</li><li>三重忧、修辞、诗句理解</li></ul></div>
+          <div><b class="kai" style="font-size:19px">叁 · 世说新语</b><ul class="ink"><li>笔记小说、名士教科书</li><li>竹林七贤</li><li>四个选段、魏晋风度</li></ul></div>
+        </div>
+        <div class="btnrow" style="margin-top:14px"><button class="btn solid" data-go="lian">直接去刷题 →</button></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">三</span>录音勘误 <span class="tag">转写 / 口误</span></h3>
+        <p class="muted" style="margin:0 0 6px;font-size:14px">课堂录音是语音转文字，有些字词被识别错了，本页已按正确写法整理：</p>
+        <ul class="ink" style="font-size:15px">
+          <li>“葑采” → <span class="key">《芣苢》(fú yǐ)</span>；“可以成一子” → 古人认为芣苢<span class="key">“可以宜子”</span>（有助受孕）。</li>
+          <li>“多、啰、节、斜” → <span class="key">掇 duō、捋 luō、袺 jié、襭 xié</span>。</li>
+          <li>“丰年多黍多鱼” → <span class="key">丰年多黍多稌(tú)</span>，出自《周颂·丰年》。</li>
+          <li>“撒盐空中差合理” → <span class="key">撒盐空中差可拟</span>。</li>
+          <li>东床快婿：派门生来选婿的是<span class="key">郗太傅（郗鉴）</span>，录音听成了“谢太傅”。</li>
+          <li>“玄心洞鉴” → 冯友兰原文为<span class="key">玄心、洞见、妙赏、深情</span>。</li>
+        </ul>
+        <p class="note"><b>与课堂说法不同、需留意的两处：</b>① 王子猷是<b>王徽之</b>（王羲之第五子）；王献之字子敬，是他弟弟，课上说“原名王献之”有误。② “天命玄鸟，降而生商”出自《商颂·玄鸟》，玄鸟是<b>商族</b>图腾（课上说西周）。两处都不影响它属于“颂”。另外，魏晋名士崇尚的“老庄”严格说是<b>道家 / 玄学</b>，不是宗教意义上的道教。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 壹 诗经 ============ -->
+<section class="panel" id="shi">
+  <div class="scroll">
+    <div class="vtitle">诗经<small>周南 · 芣苢</small><span class="seal">壹</span></div>
+    <div>
+      <div class="card">
+        <h3><span class="no">1</span>收录编纂时段 · 文学地位</h3>
+        <div class="stats">
+          <div class="stat"><span class="big">西周→春秋</span><span class="lb">西周初年至春秋中叶<br>约 <b>500</b> 年</span></div>
+          <div class="stat"><span class="big">305</span><span class="lb">篇<br>取整称《诗三百》</span></div>
+        </div>
+        <div class="grid2">
+          <div><span class="tag">地位 ①</span> 中国<span class="key">第一部诗歌总集</span>。</div>
+          <div><span class="tag">地位 ②</span> 中国<span class="key">现实主义文学的开端</span>——写的都是现实社会中真实发生的事。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">2</span>《诗经》六义 <span class="tag ink">点击翻牌</span></h3>
+        <p style="margin:0 0 4px">“<b>风、雅、颂</b>”按<span class="key">音乐 / 内容</span>分类；“<b>赋、比、兴</b>”是<span class="key">表现手法</span>。</p>
+        <div class="tiles" id="liuyi"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">3</span>风雅颂代表作 <span class="tag ink">点击分类筛选</span></h3>
+        <div class="btnrow" id="fyFilter" style="justify-content:flex-start">
+          <button class="btn on" data-f="all">全部</button><button class="btn" data-f="风">风</button><button class="btn" data-f="雅">雅</button><button class="btn" data-f="颂">颂</button>
+        </div>
+        <div id="fyList"></div>
+        <p class="note"><b>识别技巧：</b>出现生僻字、神灵名、祈求丰收 → 多半是“颂”；写恋爱、农作、婚嫁、骂人 → “风”；天子宴饮宾客 → “雅”。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">4</span>《芣苢》原诗 · 读音</h3>
+        <div class="poem" id="fuyi">
+          <span class="ln">采采<ruby>芣<rt>fú</rt></ruby><ruby>苢<rt>yǐ</rt></ruby>，薄言<span class="v">采</span>之。采采芣苢，薄言<span class="v">有</span>之。</span>
+          <span class="ln">采采芣苢，薄言<span class="v"><ruby>掇<rt>duō</rt></ruby></span>之。采采芣苢，薄言<span class="v"><ruby>捋<rt>luō</rt></ruby></span>之。</span>
+          <span class="ln">采采芣苢，薄言<span class="v"><ruby>袺<rt>jié</rt></ruby></span>之。采采芣苢，薄言<span class="v"><ruby>襭<rt>xié</rt></ruby></span>之。</span>
+        </div>
+        <div class="btnrow">
+          <button class="btn red" id="pyBtn">显示 6 个标红字读音</button>
+          <button class="btn" id="hlBtn">高亮“重章叠句”中变换的字</button>
+        </div>
+        <div class="grid3" style="margin-top:10px;font-size:14.5px">
+          <div><b class="kai">芣苢</b> fú yǐ（二声、三声）：车前草</div>
+          <div><b class="kai">掇</b> duō：拾取　<b class="kai">捋</b> luō：成把地抹取</div>
+          <div><b class="kai">袺</b> jié：手提衣襟兜着　<b class="kai">襭</b> xié：衣襟掖在腰带里兜着</div>
+        </div>
+        <p class="note">动作次序：<b>采 → 有 → 掇 → 捋 → 袺 → 襭</b>，从开始采到采得满满兜回，劳动场面层层推进。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">5</span>《芣苢》主要内容与主旨</h3>
+        <p style="margin-top:0">一句话记：<span class="key">描绘了在广阔的原野中，劳动妇女边采芣苢边唱歌的场景。</span></p>
+        <ul class="ink" style="font-size:15px">
+          <li>为什么是妇女采？——男子在打猎或当兵。</li>
+          <li>为什么采芣苢？——古人认为芣苢“可以宜子”，有助受孕。</li>
+          <li>为什么要受孕？——周代宗法社会中，女性怀孕生子才能确立在家族中的地位。</li>
+        </ul>
+        <div class="vs" style="margin-top:10px">
+          <div><span class="tag ink">教科书解读</span><br>表达劳动妇女劳动时的愉快情绪和对劳动的热爱。</div>
+          <div class="mid">→</div>
+          <div><span class="tag">课堂解读（考这个）</span><br>她们未必发自内心热爱劳动，而是为了维护尊严、巩固家族地位；诗表达的是<b>劳动的热情与吃苦耐劳的坚韧</b>，赞美这种精神品质。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">6</span>《芣苢》的音韵美如何产生</h3>
+        <div class="grid2">
+          <div><span class="tag">第一</span> <b class="kai" style="font-size:19px">四言句</b><br>每小句四个字，读来短促。</div>
+          <div><span class="tag">第二</span> <b class="kai" style="font-size:19px">重章叠句</b><br>章与章、句与句重叠，只变换一两个字。</div>
+        </div>
+        <p class="note">合起来：重复感强、节奏鲜明、略显短促 → 产生<b>循环往复的音乐美</b>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 贰 短歌行 ============ -->
+<section class="panel" id="dgx">
+  <div class="scroll">
+    <div class="vtitle">短歌行<small>曹操</small><span class="seal">贰</span></div>
+    <div>
+      <div class="card">
+        <h3><span class="no">1</span>建安文学的特点</h3>
+        <p style="margin-top:0">继承《诗经》的<span class="key">现实主义传统</span>，写当时发生的事。三国乱世，于是内容有三：</p>
+        <div class="grid3">
+          <div style="text-align:center"><div class="kai" style="font-size:30px">乱</div>表现社会动乱</div>
+          <div style="text-align:center"><div class="kai" style="font-size:30px">统</div>希望国家统一</div>
+          <div style="text-align:center"><div class="kai" style="font-size:30px">志</div>抒发建功立业的抱负</div>
+        </div>
+        <p class="note">风格：<b>慷慨悲凉、雄健深沉</b>（即“建安风骨”）。这种悲凉不是抑郁绝望，而是带着一统天下宏愿的悲凉——读来让人心潮澎湃。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">2</span>建安文学代表人物</h3>
+        <div class="grid2">
+          <div><span class="tag">三曹</span><div class="kai" style="font-size:22px;margin-top:4px">曹操 · 曹丕 · 曹植</div><span class="muted" style="font-size:14px">曹操及其两个儿子</span></div>
+          <div><span class="tag">建安七子 · 记两人</span>
+            <div style="margin-top:4px;font-size:15px"><b class="kai" style="font-size:21px;color:var(--seal)">孔融</b> “让梨”的孔融<br><b class="kai" style="font-size:21px;color:var(--seal)">王粲</b> 字仲宣，葬礼上众人学驴叫</div>
+            <div class="muted" style="font-size:13px;margin-top:4px">（完整七人：孔融、陈琳、王粲、徐干、阮瑀、应玚、刘桢）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">3</span>“短歌行”的艺术特点</h3>
+        <div class="grid3" style="font-size:15px">
+          <div><span class="tag">乐府</span><br>西汉设立的机构，官员到民间<b>采集歌谣</b>并配乐；曲调名就成了乐府诗的题目。</div>
+          <div><span class="tag">乐府旧题</span><br>一个曲调可配多首歌词。《短歌行》《长歌行》都是<b>曲调名</b>，并非曹操发明。</div>
+          <div><span class="tag">歌行体</span><br>乐府旧题中的一小部分：《短歌行》《长歌行》《长恨歌》《琵琶行》都属歌行体。</div>
+        </div>
+        <div class="vs" style="margin-top:14px">
+          <div style="text-align:center"><b class="kai" style="font-size:22px">短歌</b><br>忧愁苦闷</div>
+          <div class="mid">≠</div>
+          <div style="text-align:center"><b class="kai" style="font-size:22px">长歌</b><br>热烈奔放</div>
+        </div>
+        <p class="note"><b>易错：</b>长歌、短歌的区别<b>不在篇幅长短</b>，而在<b>情感风格</b>不同。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">4</span>创作背景 · 主旨 · 三重忧 <span class="tag ink">点击逐层展开</span></h3>
+        <p style="margin-top:0"><b>背景：</b>写于<span class="key">赤壁之战前</span>。曹操将与孙刘联军交战，为鼓舞士气设宴，当众吟唱此诗。<br><b>主旨：</b>抒发内心的忧愁。</p>
+        <div class="worries">
+          <button class="worry"><span class="lv">一重</span><span class="tx"><b>忧叹人生短暂</b><span>此时曹操已 54 岁，古人寿命短。“对酒当歌，人生几何！譬如朝露，去日苦多。”</span></span></button>
+          <button class="worry"><span class="lv">二重</span><span class="tx"><b>求贤不得之忧</b><span>天下贤才没有都来投靠他。“青青子衿，悠悠我心”“明明如月，何时可掇”。</span></span></button>
+          <button class="worry"><span class="lv">三重</span><span class="tx"><b>功业未就之忧（最深层）</b><span>一统天下的功业尚未实现：“周公吐哺，天下归心”。正因有此忧，前两重才说得通——怕的是有生之年完不成统一；求贤是为了提高成就功业的可能。</span></span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">5</span>原诗 · 修辞 · 诗句理解 <span class="tag ink">点句看释义</span></h3>
+        <div class="btnrow" id="rhFilter" style="justify-content:flex-start">
+          <button class="btn on" data-r="all">全部</button>
+          <button class="btn" data-r="比喻">比喻</button><button class="btn" data-r="借代">借代</button>
+          <button class="btn" data-r="用典">用典 ×4</button><button class="btn red" data-r="比兴">比兴 ×2</button>
+        </div>
+        <div class="dgx">
+          <div class="lines" id="dgxLines"></div>
+          <div class="gloss" id="gloss"><div class="empty">← 点击左侧任意一句，查看释义、修辞与对应的“忧”。</div></div>
+        </div>
+        <p class="note"><b>修辞总表：</b>比喻 1（譬如朝露）· 借代 1（杜康）· 用典 4（子衿 / 鹿鸣 / 山海《管子》/ 周公吐哺）· 比兴 2（明明如月 / 月明星稀）。“比兴”源自《诗经》，是“比”与“兴”的结合。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 叁 世说新语 ============ -->
+<section class="panel" id="ssxy">
+  <div class="scroll">
+    <div class="vtitle">世说新语<small>刘义庆</small><span class="seal">叁</span></div>
+    <div>
+      <div class="card">
+        <h3><span class="no">1</span>《世说新语》的文学地位</h3>
+        <ul class="ink">
+          <li>写的是<span class="key">魏晋士大夫的言谈与轶事</span>（“魏晋”含三国：三曹、建安七子、竹林七贤都被收录）。</li>
+          <li><span class="key">笔记小说的代表作</span>。重点在“笔记”：记录真实发生的言行，而非凭空虚构。</li>
+          <li>鲁迅称之为<span class="key">“名士的教科书”</span>——想当名士就读这本书。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">2</span>竹林七贤</h3>
+        <div class="grid3" style="text-align:center">
+          <div><div class="kai" style="font-size:34px">嵇康</div></div>
+          <div><div class="kai" style="font-size:34px">阮籍</div></div>
+          <div><div class="kai" style="font-size:34px">山涛</div></div>
+        </div>
+        <p class="muted" style="text-align:center;font-size:13px;margin:4px 0">（另四人：向秀、刘伶、王戎、阮咸——只需记前三位）</p>
+        <p class="note">得名：常在竹林之下<b>喝酒纵歌、肆意酣畅</b>。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">3</span>四个选段 <span class="tag ink">点“原文”展开</span></h3>
+        <div id="stories"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="no">4</span>魏晋风度 <span class="tag ink">理解即可 · 点击翻牌</span></h3>
+        <div class="tiles four" id="fengdu"></div>
+        <p class="note"><b>一句话版：</b>畏惧早死，追求长生（服五石散、炼丹、饮酒）；高谈老庄，研习玄理；崇尚道家的自然自由，轻视儒家礼教。<b>既纵情享乐又满怀哲思，潇洒超然</b>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 练 ============ -->
+<section class="panel" id="lian">
+  <div class="scroll">
+    <div class="vtitle">习题<small>选择 · 匹配 · 连线</small><span class="seal">练</span></div>
+    <div>
+      <div class="subtabs" id="subtabs">
+        <button class="btn on" data-s="quiz">选择题</button>
+        <button class="btn" data-s="sort">匹配题</button>
+        <button class="btn" data-s="line">连线题</button>
+        <button class="btn" data-s="flash">闪卡</button>
+        <button class="btn" data-s="short">附加简答</button>
+      </div>
+
+      <div class="sub on" id="s-quiz"><div class="card" id="quizBox"></div></div>
+
+      <div class="sub" id="s-sort"><div class="card">
+        <h3>匹配题 · 归类 <span class="tag ink">先点条目，再点类别</span></h3>
+        <div class="btnrow" id="sortSet" style="justify-content:flex-start"></div>
+        <div class="chips" id="pool"></div>
+        <div class="buckets" id="buckets"></div>
+        <div class="btnrow" style="margin-top:14px"><button class="btn solid" id="sortCheck">核对</button><button class="btn" id="sortReset">重来</button></div>
+        <p id="sortMsg" style="text-align:center;font-family:var(--kai);font-size:19px;margin:8px 0 0"></p>
+      </div></div>
+
+      <div class="sub" id="s-line"><div class="card">
+        <h3>连线题 · 文学术语 <span class="tag ink">点左边术语，再点右边定义</span></h3>
+        <div class="lx" id="lx"><svg id="lxSvg"></svg><div class="col" id="lxL"></div><div class="col" id="lxR"></div></div>
+        <div class="btnrow" style="margin-top:16px"><button class="btn solid" id="lxCheck">核对</button><button class="btn" id="lxNew">换一组</button></div>
+        <p id="lxMsg" style="text-align:center;font-family:var(--kai);font-size:19px;margin:8px 0 0"></p>
+      </div></div>
+
+      <div class="sub" id="s-flash"><div class="card">
+        <h3>闪卡 <span class="tag ink">点卡片翻面</span></h3>
+        <div class="btnrow" id="fcFilter"><button class="btn on" data-c="all">全部</button><button class="btn" data-c="诗经">诗经</button><button class="btn" data-c="短歌行">短歌行</button><button class="btn" data-c="世说新语">世说新语</button></div>
+        <div class="fc-wrap">
+          <button class="fc" id="fc"><div class="in"><div class="f"><span class="cat tag" id="fcCat"></span><div class="qq" id="fcQ"></div><div class="hint">点击翻面</div></div><div class="b" id="fcA"></div></div></button>
+          <div class="fc-ctl">
+            <button class="btn" id="fcPrev">← 上一张</button>
+            <span class="fc-count" id="fcCount"></span>
+            <button class="btn" id="fcNext">下一张 →</button>
+            <button class="btn red" id="fcShuf">洗牌</button>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="sub" id="s-short"><div class="card" id="shortBox">
+        <h3>附加题 · 简答（10 分） <span class="tag ink">先自己答，再展开对照要点</span></h3>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>山不厌高 · 海不厌深 · 祝小测顺利</footer>
+
+<script>
+/* ================= data ================= */
+const LIUYI=[
+ ['风','国风','各地民间流行的乐歌，写百姓日常：农作、恋爱、婚嫁，甚至骂人。'],
+ ['雅','宫廷','宫廷乐歌，天子举行宴会时演奏。'],
+ ['颂','祭祀','祭祀的乐歌，与神灵沟通、祈求丰收与好运。'],
+ ['赋','铺陈','平铺直叙，想说什么就直白地说出来。'],
+ ['比','比喻','修辞手法即比喻，以彼物比此物。'],
+ ['兴','起兴','先言他物以引起所咏之词——先说不相关的，再说真正想说的。']
+];
+const WORKS=[
+ ['风','关关雎鸠，在河之洲。窈窕淑女，君子好逑。','《周南·关雎》','君子追求淑女——恋爱'],
+ ['风','蒹葭苍苍，白露为霜。所谓伊人，在水一方。','《秦风·蒹葭》','追寻意中人——恋爱'],
+ ['风','采采芣苢，薄言采之。','《周南·芣苢》','妇女采车前草——农作 / 劳动'],
+ ['风','桃之夭夭，灼灼其华。之子于归，宜室宜家。','《周南·桃夭》','以桃花比新娘——婚嫁'],
+ ['风','相鼠有皮，人而无仪。人而无仪，不死何为？','《鄘风·相鼠》','讽刺无礼之人——骂人；可见当时风气开放'],
+ ['雅','呦呦鹿鸣，食野之苹。我有嘉宾，鼓瑟吹笙。','《小雅·鹿鸣》（篇名不用记）','周天子宴请宾客（宫殿小，在开阔的野外宴饮）；曹操《短歌行》直接化用'],
+ ['颂','丰年多黍多稌','《周颂·丰年》','祈求神明降下丰收之年'],
+ ['颂','天命玄鸟，降而生商','《商颂·玄鸟》','出现神鸟“玄鸟”，祭祀者与神沟通']
+];
+const DGX=[
+ {t:'对酒当歌，人生几何！',r:[],w:1,g:'面对美酒应当高歌，人生能有多长呢？'},
+ {t:'譬如朝露，去日苦多。',r:['比喻'],w:1,g:'人生就像早晨的露水转瞬即逝，逝去的日子已经太多。把人生比作朝露，写人生短暂。'},
+ {t:'慨当以慷，忧思难忘。',r:[],w:0,g:'宴上歌声慷慨激昂，心中的忧思却难以忘怀。'},
+ {t:'何以解忧？唯有杜康。',r:['借代'],w:0,g:'用什么来排解忧愁？只有美酒。杜康是传说中酿酒的人，这里以人代酒——借代：用相关事物指代另一事物。'},
+ {t:'青青子衿，悠悠我心。',r:['用典'],w:2,g:'出自《诗经·郑风·子衿》，原写姑娘思念恋人；曹操借来表达对贤才的思念。（用典①）'},
+ {t:'但为君故，沉吟至今。',r:[],w:2,g:'只因为你们（贤才）的缘故，我沉吟思念直到今天。'},
+ {t:'呦呦鹿鸣，食野之苹。',r:['用典'],w:2,g:'出自《诗经·小雅·鹿鸣》，原写周天子宴请宾客。（用典②）'},
+ {t:'我有嘉宾，鼓瑟吹笙。',r:['用典'],w:2,g:'同上：贤才若来投靠，我会以嘉宾之礼、优厚待遇相待。'},
+ {t:'明明如月，何时可掇？',r:['比兴'],w:2,g:'比兴①：表面写想摘取明月，实则把贤才比作明月——何时才能得到他们？（掇 duō：拾取）'},
+ {t:'忧从中来，不可断绝。',r:[],w:2,g:'忧愁从心中涌出，无法断绝。'},
+ {t:'越陌度阡，枉用相存。',r:[],w:0,g:'贤士们穿过纵横的田间小路，屈驾前来探望。'},
+ {t:'契阔谈讌，心念旧恩。',r:[],w:0,g:'久别重逢，宴饮畅谈，心中追念往日情谊。'},
+ {t:'月明星稀，乌鹊南飞。',r:['比兴'],w:2,g:'比兴②（与下句连读）：表面写月夜乌鹊南飞，绕树三圈却找不到可栖的枝头；实则写人才徘徊，不知该投靠哪位主公。'},
+ {t:'绕树三匝，何枝可依？',r:['比兴'],w:2,g:'比兴②（与上句连读）：乌鹊绕树三匝、何枝可依，喻天下人才无所依托、不知投奔谁——曹操借此暗示：来我这里吧。（匝 zā：圈）'},
+ {t:'山不厌高，海不厌深。',r:['用典'],w:3,g:'化用《管子》：山不嫌高、海不嫌深，比喻自己广纳贤才，多多益善。（用典③）'},
+ {t:'周公吐哺，天下归心。',r:['用典'],w:3,g:'用周公“一饭三吐哺”接待贤士的典故，表达求贤若渴与一统天下的志向——全诗最深层的“功业未就之忧”。（用典④）'}
+];
+const WNAME=['—','第一重忧：人生短暂','第二重忧：求贤不得','第三重忧：功业未就'];
+const STORIES=[
+ {h:'咏雪',who:'谢道韫',y:'谢太傅寒雪日内集，与儿女讲论文义。俄而雪骤，公欣然曰：“白雪纷纷何所似？”兄子胡儿曰：“撒盐空中差可拟。”兄女曰：“未若柳絮因风起。”公大笑乐。即公大兄无奕女，左将军王凝之妻也。',
+  p:['魏晋时期<b>女性地位提高、才华显露</b>（谢道韫、蔡文姬等才女），“男尊女卑”有所改善。','人们开始具有<b>文学审美</b>：知道“撒盐”不美，“柳絮”意象更有文学性。']},
+ {h:'东床快婿 / 东床坦腹',who:'王羲之（逸少）',y:'郗太傅在京口，遣门生与王丞相书，求女婿。丞相语郗信：“君往东厢，任意选之。”门生归，白郗曰：“王家诸郎，亦皆可嘉，闻来觅婿，咸自矜持。唯有一郎，在东床上坦腹卧，如不闻。”郗公云：“正此好！”访之，乃是逸少，因嫁女与焉。',
+  p:['面对来选婿的门生，王羲之不好好穿衣、袒腹躺在床上。','名士<b>不受礼教约束</b>，保持个性独立，追求“<b>自然</b>”——随心所欲，不在意他人眼光。']},
+ {h:'王子猷雪夜访戴',who:'王子猷（王徽之，王羲之之子）',y:'王子猷居山阴，夜大雪，眠觉，开室，命酌酒。四望皎然，因起彷徨，咏左思《招隐诗》。忽忆戴安道，时戴在剡，即便夜乘小船就之。经宿方至，造门不前而返。人问其故，王曰：“吾本乘兴而行，兴尽而返，何必见戴？”',
+  p:['“吾本乘兴而行，兴尽而返，何必见戴？”','人生态度：<b>结果不重要，重在过程与体验</b>，及时行乐、享受当下。']},
+ {h:'驴鸣送葬',who:'王粲（王仲宣）、魏文帝曹丕',y:'王仲宣好驴鸣。既葬，文帝临其丧，顾语同游曰：“王好驴鸣，可各作一声以送之。”赴客皆一作驴鸣。',
+  p:['王粲生前爱听驴叫，葬礼上曹丕带众人各学一声驴鸣相送。','对<b>礼教规约的态度</b>：连帝王都可以一起“胡闹”；也体现名士<b>真挚的深情</b>。']}
+];
+const FENGDU=[
+ ['玄心','追求自由，不大受世俗功名得失影响。表现：涌现王羲之、顾恺之等文学艺术家，却少有著名政客。'],
+ ['洞见','对人生有一套独特的思考，知道自己真正想要什么。'],
+ ['妙赏','对美与趣味有审美感知力：追求外表之美；对文学有审美力（谢道韫咏雪）。'],
+ ['深情','对人世万物有真挚充沛的感情，不受礼教压抑（王粲葬礼学驴鸣）。']
+];
+
+/* quiz: a = correct option text first in o[] (shuffled at runtime) */
+const QUIZ=[
+ ['诗经','《诗经》收录作品的时间段是？',['西周初年至春秋中叶，约五百年','夏代至商代','春秋末年至战国','秦代至西汉'],'从西周到春秋，约 500 年。'],
+ ['诗经','《诗经》在中国文学史上的地位是？',['中国第一部诗歌总集','中国第一部文人诗集','中国第一部纪传体史书','中国第一部浪漫主义诗集'],'第一部诗歌总集，也是现实主义文学的开端。'],
+ ['诗经','《诗经》开创了中国文学的哪一传统？',['现实主义','浪漫主义','象征主义','志怪传统'],'它记录的是现实社会中真实发生的事。'],
+ ['诗经','《诗经》共收录诗歌多少篇？',['305 篇','300 篇','311 篇','350 篇'],'305 篇，取整数又称《诗三百》。'],
+ ['诗经','“六义”中的“风”指的是？',['各地民间流行的乐歌','宫廷宴会的乐歌','宗庙祭祀的乐歌','平铺直叙的写法'],'风即国风，写百姓日常生活。'],
+ ['诗经','“六义”中的“雅”指的是？',['宫廷乐歌，天子宴会时演奏','民间歌谣','祭祀乐歌','比喻手法'],'雅是宫廷音乐。'],
+ ['诗经','“六义”中的“颂”指的是？',['祭祀的乐歌','宫廷宴饮的乐歌','民间情歌','先言他物的手法'],'颂用于祭祀，与神灵沟通。'],
+ ['诗经','“先言他物以引起所咏之词”说的是哪一种手法？',['兴','赋','比','颂'],'兴：先说不相关的，再说真正想说的。'],
+ ['诗经','“赋”作为表现手法，含义是？',['平铺直叙，直接说出','以彼物比此物','先言他物引起所咏之词','借用前人典故'],'赋 = 铺陈直叙。'],
+ ['诗经','“桃之夭夭，灼灼其华。之子于归，宜室宜家”写的是什么场景？',['婚嫁','农作','祭祀','宴饮宾客'],'把新娘比作桃花，写结婚时的场景，属“风”。'],
+ ['诗经','“呦呦鹿鸣，食野之苹。我有嘉宾，鼓瑟吹笙”属于？',['雅','风','颂','赋'],'写周天子宴请宾客，属“雅”。'],
+ ['诗经','“天命玄鸟，降而生商”属于？',['颂','风','雅','比'],'出现神灵名“玄鸟”，是祭祀乐歌，属“颂”。'],
+ ['诗经','“相鼠有皮，人而无仪，不死何为”属于“风”，它说明了？',['当时文明风气比较开放，诗中甚至有骂人的作品','这是天子宴会上的乐歌','这是祭祀时与神灵沟通','这首诗使用了用典手法'],'西周到春秋整体风气开放。'],
+ ['诗经','“芣苢”的正确读音是？',['fú yǐ','fēng cǎi','fǒu yí','fú tái'],'二声、三声。芣苢即车前草。'],
+ ['诗经','“薄言袺之”中“袺”的读音是？',['jié','jí','xié','jiē'],'袺 jié：手提衣襟兜东西。'],
+ ['诗经','“薄言襭之”中“襭”的读音是？',['xié','jié','xiá','yè'],'襭 xié：把衣襟掖在腰带上兜东西。'],
+ ['诗经','下列对《芣苢》音韵美成因的概括，正确的是？',['四言句短促，加上重章叠句','句式长短参差，多用典故','押仄声韵，多用比兴','五言句为主，对仗工整'],'四言 + 重章叠句 → 循环往复的音乐美。'],
+ ['诗经','“重章叠句”指的是？',['章与章、句与句重叠，只变换一两个字','每句诗都用四个字','用前人诗句入诗','先写景再抒情'],'《芣苢》三章几乎相同，只换动词。'],
+ ['诗经','按课堂解读，《芣苢》主要赞美的是？',['劳动的热情与吃苦耐劳的坚韧','妇女对爱情的向往','天子宴饮的盛况','祭祀神明的虔诚'],'课堂认为教科书“热爱劳动”的解读有些偏颇。'],
+ ['诗经','劳动妇女为什么要采芣苢？',['古人认为芣苢可以宜子，而宗法社会中女性受孕才能确立家族地位','芣苢是祭祀必需的贡品','男子不愿采摘这种植物','芣苢可以酿酒'],'芣苢“宜子”；男子在打猎或当兵。'],
+ ['短歌行','建安文学的语言风格是？',['慷慨悲凉、雄健深沉','清新婉约、柔美细腻','绮丽华美、雕琢辞藻','平淡自然、恬静闲适'],'即“建安风骨”。'],
+ ['短歌行','建安文学的悲凉与一般悲凉的区别在于？',['带着一统天下的宏愿，读来心潮澎湃','充满抑郁绝望','只写个人儿女情长','只写神仙鬼怪'],'不是抑郁的悲凉。'],
+ ['短歌行','“三曹”指的是？',['曹操、曹丕、曹植','曹操、曹丕、曹叡','曹操、曹洪、曹仁','曹丕、曹植、曹冲'],'曹操及其两个儿子。'],
+ ['短歌行','下列人物属于“建安七子”的是？',['王粲','嵇康','阮籍','山涛'],'嵇康、阮籍、山涛是竹林七贤。建安七子需记：孔融、王粲。'],
+ ['短歌行','下列人物属于“建安七子”的是？',['孔融','王羲之','谢道韫','王徽之'],'孔融即“让梨”的孔融。'],
+ ['短歌行','《短歌行》这一题目来源于？',['汉乐府旧题（曲调名）','曹操首创','《诗经》篇名','唐代近体诗'],'乐府诗题即曲调的名字。'],
+ ['短歌行','“乐府”最初是？',['西汉设立的采集民间音乐的机构','东汉的一部诗集','唐代的诗歌流派','魏晋的书院'],'官员到民间采集歌谣并配乐。'],
+ ['短歌行','按课堂讲法，“长歌”与“短歌”的区别在于？',['情感风格不同：短歌忧愁苦闷，长歌热烈奔放','篇幅长短不同','作者身份不同','押韵方式不同'],'易错点：不在篇幅。'],
+ ['短歌行','下列作品不属于“歌行体”的是？',['《关雎》','《长恨歌》','《琵琶行》','《短歌行》'],'《关雎》是《诗经》作品。'],
+ ['短歌行','曹操《短歌行》的创作背景是？',['赤壁之战前，为鼓舞士气在宴会上吟唱','官渡之战后庆功','晚年退隐时所作','称帝时的祭祀乐歌'],'即将与孙刘联军交战。'],
+ ['短歌行','《短歌行》中最深层次的忧虑是？',['功业未就之忧','人生短暂之忧','求贤不得之忧','家族衰落之忧'],'即“周公吐哺，天下归心”所表达的。'],
+ ['短歌行','“譬如朝露，去日苦多”运用的修辞是？',['比喻','借代','用典','比兴'],'把人生比作早晨的露水。'],
+ ['短歌行','“何以解忧？唯有杜康”运用的修辞是？',['借代','比喻','比兴','夸张'],'杜康（酿酒人）指代酒。'],
+ ['短歌行','“月明星稀，乌鹊南飞。绕树三匝，何枝可依”运用的主要手法是？',['比兴','借代','用典','对比'],'表面写乌鹊，实写人才不知投靠谁。'],
+ ['短歌行','“明明如月，何时可掇”中的“明月”比喻？',['贤才','曹操自己','汉献帝','故乡'],'比兴：采摘明月 = 得到人才。'],
+ ['短歌行','按课堂总结，《短歌行》中用典一共几处？',['四处','两处','三处','五处'],'子衿、鹿鸣、山海（《管子》）、周公吐哺。'],
+ ['短歌行','“山不厌高，海不厌深”出自？',['《管子》','《诗经》','《论语》','《史记》'],'表现曹操广纳人才的渴望。'],
+ ['短歌行','曹操引用“青青子衿，悠悠我心”是为了表达？',['对贤才的思念','对恋人的思念','对故乡的思念','对亡友的悼念'],'原诗写姑娘思念爱人，曹操借以思贤。'],
+ ['世说新语','《世说新语》记载的主要内容是？',['魏晋士大夫的言谈与轶事','先秦诸子的思想','唐代传奇故事','神仙鬼怪故事'],'魏晋包括三国。'],
+ ['世说新语','《世说新语》是哪类作品的代表作？',['笔记小说','志怪小说','章回小说','传奇小说'],'侧重“笔记”，记录真实言行。'],
+ ['世说新语','鲁迅称《世说新语》为？',['“名士的教科书”','“史家之绝唱”','“无韵之离骚”','“小说之祖”'],'想当名士就读这本书。'],
+ ['世说新语','下列三人都属于“竹林七贤”的一组是？',['嵇康、阮籍、山涛','孔融、王粲、阮籍','曹丕、曹植、嵇康','王羲之、谢安、山涛'],'因常在竹林下饮酒纵歌而得名。'],
+ ['世说新语','“未若柳絮因风起”的作者是？',['谢道韫','蔡文姬','李清照','王羲之'],'咏雪的才女谢道韫。'],
+ ['世说新语','“咏雪”故事体现了？',['女性地位提高、才华显露，以及当时人的文学审美','名士不受礼教约束、袒腹而卧','重过程不重结果','对礼教的戏谑'],'“撒盐”不美，“柳絮”更具文学性。'],
+ ['世说新语','成语“东床快婿”的主人公是？',['王羲之','王献之','谢安','曹植'],'坦腹东床，不拘礼法。'],
+ ['世说新语','“吾本乘兴而行，兴尽而返，何必见戴？”体现了魏晋名士怎样的人生态度？',['结果不重要，重在过程与体验','重视友情胜过一切','追求功名利禄','遵守礼法规矩'],'及时行乐，享受当下。'],
+ ['世说新语','在王粲葬礼上带领众人学驴叫的是？',['魏文帝曹丕','曹操','嵇康','谢安'],'王仲宣好驴鸣。'],
+ ['世说新语','“王仲宣”就是？',['王粲','王羲之','王徽之','王戎'],'建安七子之一。'],
+ ['世说新语','冯友兰概括魏晋风度的八个字是？',['玄心、洞见、妙赏、深情','温柔敦厚、思无邪','慷慨悲凉、雄健深沉','文以载道、经世致用'],'理解即可，不用死记。'],
+ ['世说新语','魏晋风度中的“妙赏”指的是？',['对美与趣味的审美感知力','追求自由、不受功名影响','对人生有独到思考','对万物有真挚感情'],'例：追求外表美、谢道韫的文学审美。'],
+ ['世说新语','魏晋名士推崇的思想主要是？',['老庄（道家 / 玄学）','儒家礼教','法家','墨家'],'他们对儒家教义嗤之以鼻。']
+];
+
+const SORTS={
+ '风雅颂':{b:[['风','民间乐歌'],['雅','宫廷乐歌'],['颂','祭祀乐歌']],i:WORKS.map(w=>[w[1].split('。')[0].split('，').slice(0,2).join('，'),w[0]])},
+ '短歌行修辞':{b:[['比喻',''],['借代',''],['用典',''],['比兴','']],i:[['譬如朝露，去日苦多','比喻'],['何以解忧？唯有杜康','借代'],['青青子衿，悠悠我心','用典'],['呦呦鹿鸣，食野之苹','用典'],['明明如月，何时可掇','比兴'],['月明星稀，乌鹊南飞','比兴'],['山不厌高，海不厌深','用典'],['周公吐哺，天下归心','用典']]},
+ '人物归属':{b:[['三曹',''],['建安七子',''],['竹林七贤','']],i:[['曹操','三曹'],['曹丕','三曹'],['曹植','三曹'],['孔融','建安七子'],['王粲','建安七子'],['嵇康','竹林七贤'],['阮籍','竹林七贤'],['山涛','竹林七贤']]},
+ '选段与体现':{b:[['女性才华 · 文学审美',''],['不拘礼教 · 追求自然',''],['重过程 · 及时行乐',''],['真情 · 戏谑礼教','']],i:[['未若柳絮因风起','女性才华 · 文学审美'],['东床坦腹','不拘礼教 · 追求自然'],['乘兴而行，兴尽而返','重过程 · 及时行乐'],['王仲宣好驴鸣','真情 · 戏谑礼教']]}
+};
+const TERMS=[
+ ['赋','平铺直叙，想说什么就直接说出来'],
+ ['比','以彼物比此物，即比喻'],
+ ['兴','先言他物以引起所咏之词'],
+ ['风','各地民间流行的乐歌'],
+ ['雅','宫廷乐歌，天子宴会时演奏'],
+ ['颂','祭祀用的乐歌'],
+ ['重章叠句','章与章、句与句重叠，只变换一两个字'],
+ ['借代','用一个相关的事物去指代另一个事物'],
+ ['用典','引用前人诗文或历史故事入诗'],
+ ['比兴','“比”与“兴”的结合，借物起兴又暗含比喻'],
+ ['乐府','西汉设立的采集民间歌谣并配乐的机构'],
+ ['歌行体','乐府旧题中的一类，如《短歌行》《琵琶行》'],
+ ['笔记小说','记录真实人物言行轶事，侧重“笔记”而非虚构'],
+ ['建安风骨','慷慨悲凉、雄健深沉的建安文学风格'],
+ ['魏晋风度','玄心、洞见、妙赏、深情']
+];
+const FLASH=[
+ ['诗经','《诗经》收录的时段？','西周初年至春秋中叶，约 <b>500 年</b>'],
+ ['诗经','《诗经》的两点文学地位？','① 中国<b>第一部诗歌总集</b><br>② <b>现实主义文学的开端</b>'],
+ ['诗经','《诗经》多少篇？又称？','<b>305 篇</b>，又称《诗三百》'],
+ ['诗经','“六义”是哪六个？','风、雅、颂（分类）<br>赋、比、兴（手法）'],
+ ['诗经','风 / 雅 / 颂 分别是？','风：民间乐歌<br>雅：宫廷乐歌<br>颂：祭祀乐歌'],
+ ['诗经','“兴”的定义？','<b>先言他物以引起所咏之词</b>'],
+ ['诗经','“雅”的代表作只需记哪首？','<b>呦呦鹿鸣，食野之苹；我有嘉宾，鼓瑟吹笙</b><br>周天子宴请宾客'],
+ ['诗经','“颂”的两首代表作？','<b>丰年多黍多稌</b>（祈求丰年）<br><b>天命玄鸟，降而生商</b>（神鸟玄鸟）'],
+ ['诗经','《芣苢》一句话主要内容？','广阔原野中，<b>劳动妇女边采芣苢边唱歌</b>的场景'],
+ ['诗经','《芣苢》6 个读音','芣 fú　苢 yǐ　掇 duō<br>捋 luō　袺 jié　襭 xié'],
+ ['诗经','《芣苢》音韵美怎么来？','① <b>四言句</b>，短促<br>② <b>重章叠句</b> → 循环往复的音乐美'],
+ ['诗经','《芣苢》主旨（课堂版）','表达<b>劳动的热情与吃苦耐劳的坚韧</b>，赞美这种精神品质（采芣苢是为宜子、巩固家族地位）'],
+ ['短歌行','建安文学内容三点？','表现社会动乱 · 希望国家统一 · 抒发建功立业的抱负'],
+ ['短歌行','建安文学风格？','<b>慷慨悲凉、雄健深沉</b>（悲而不哀，令人心潮澎湃）'],
+ ['短歌行','建安代表人物？','<b>三曹</b>：曹操、曹丕、曹植<br><b>建安七子</b>记：孔融、王粲'],
+ ['短歌行','乐府是什么？','<b>西汉</b>设立的机构，到民间采集歌谣并配乐，曲调名成为诗题'],
+ ['短歌行','长歌 vs 短歌？','短歌：<b>忧愁苦闷</b>　长歌：<b>热烈奔放</b><br>区别在情感，不在篇幅'],
+ ['短歌行','歌行体举例？','《短歌行》《长歌行》《长恨歌》《琵琶行》'],
+ ['短歌行','《短歌行》创作背景？','<b>赤壁之战前</b>，宴会上为鼓舞士气吟唱'],
+ ['短歌行','曹操的三重忧？','① 人生短暂<br>② 求贤不得<br>③ <b>功业未就（最深层）</b>'],
+ ['短歌行','《短歌行》用典四处？','青青子衿 · 呦呦鹿鸣 · 山不厌高海不厌深（《管子》）· 周公吐哺'],
+ ['短歌行','《短歌行》比兴两处？','① 明明如月，何时可掇<br>② 月明星稀，乌鹊南飞，绕树三匝，何枝可依'],
+ ['短歌行','“唯有杜康”是什么修辞？','<b>借代</b>：酿酒人杜康 → 酒'],
+ ['世说新语','《世说新语》写什么？','<b>魏晋士大夫的言谈与轶事</b>'],
+ ['世说新语','《世说新语》的文体地位？','<b>笔记小说</b>的代表作；鲁迅称“<b>名士的教科书</b>”'],
+ ['世说新语','竹林七贤记哪三位？','<b>嵇康、阮籍、山涛</b>'],
+ ['世说新语','咏雪故事体现什么？','女性地位提高、才华显露；人们有了<b>文学审美</b>'],
+ ['世说新语','东床坦腹体现什么？','不受礼教约束，保持个性独立，追求<b>自然</b>'],
+ ['世说新语','雪夜访戴体现什么？','<b>重过程、重体验</b>，及时行乐，享受当下'],
+ ['世说新语','驴鸣送葬体现什么？','对礼教规约的态度——连帝王（曹丕）也一起“胡闹”；真挚深情'],
+ ['世说新语','魏晋风度八字？','<b>玄心、洞见、妙赏、深情</b>']
+];
+const SHORT=[
+ {q:'曹操《短歌行》表达了哪几重忧思？其中最深层的是什么？请结合诗句分析。',
+  k:['第一重：人生短暂之忧——“对酒当歌，人生几何！譬如朝露，去日苦多”（比喻）。','第二重：求贤不得之忧——“青青子衿，悠悠我心”“明明如月，何时可掇”“绕树三匝，何枝可依”。','第三重（最深层）：功业未就之忧——“周公吐哺，天下归心”。','逻辑关系：因为要一统天下，才怕有生之年来不及、才渴求人才；前两重忧都服务于第三重。','背景加分：赤壁之战前宴会上为鼓舞士气而作；建安文学“慷慨悲凉”的风格。']},
+ {q:'《诗经·芣苢》的音韵美是如何产生的？这首诗表达了怎样的情感？',
+  k:['四言句：每句四字，短促有力。','重章叠句：三章几乎相同，只变换“采、有、掇、捋、袺、襭”等字，节奏鲜明，产生循环往复的音乐美。','内容：广阔原野中劳动妇女边采芣苢边唱歌。','深层：芣苢“宜子”，宗法社会中女性受孕才能确立家族地位。','情感：劳动的热情与吃苦耐劳的坚韧，作者赞美这种精神品质（而非单纯“热爱劳动”）。']},
+ {q:'结合《世说新语》选段，谈谈你对“魏晋风度”的理解。',
+  k:['玄心：追求自由，不受功名得失影响（多艺术家、少政客）。','洞见：对人生有独到思考——王子猷“乘兴而行，兴尽而返”。','妙赏：审美感知力——谢道韫“未若柳絮因风起”；追求外表之美。','深情：真挚充沛的情感——王粲葬礼众人学驴鸣。','不拘礼教、追求自然——王羲之东床坦腹；崇尚老庄玄理，既纵情享乐又满怀哲思。']},
+ {q:'什么是建安文学？它有哪些特点和代表人物？',
+  k:['继承《诗经》的现实主义传统。','内容：表现社会动乱、希望国家统一、抒发建功立业的抱负。','风格：慷慨悲凉、雄健深沉；悲而不哀，带着一统天下的宏愿。','代表：三曹（曹操、曹丕、曹植）；建安七子（孔融、王粲等）。','举例：曹操《短歌行》中的“周公吐哺，天下归心”。']}
+];
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('mojuan_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mojuan_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ================= tabs ================= */
+function showPanel(id){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id===id));
+  if(id==='home') animateBars();
+  if(id==='lian') setTimeout(drawLines,50);
+  const nav=$('#tabs'); const top=nav.getBoundingClientRect().top+window.scrollY;
+  if(window.scrollY>top) window.scrollTo({top:top,behavior:'smooth'});
+}
+$$('#tabs button').forEach(b=>b.onclick=()=>showPanel(b.dataset.p));
+$$('[data-go]').forEach(b=>b.onclick=()=>showPanel(b.dataset.go));
+function animateBars(){ $$('.bar .fill').forEach(f=>{f.style.width='0';requestAnimationFrame(()=>setTimeout(()=>f.style.width=(+f.dataset.w/63*100)+'%',60))}) }
+animateBars();
+
+/* ================= 诗经 ================= */
+$('#liuyi').innerHTML=LIUYI.map(([c,s,d])=>`<button class="tile"><div class="in"><div class="f">${c}<small>${s}</small></div><div class="b"><strong>${c}</strong>${d}</div></div></button>`).join('');
+$('#fengdu').innerHTML=FENGDU.map(([c,d])=>`<button class="tile"><div class="in"><div class="f" style="font-size:36px">${c}</div><div class="b"><strong>${c}</strong>${d}</div></div></button>`).join('');
+$$('.tile').forEach(t=>t.onclick=()=>t.classList.toggle('flip'));
+
+function renderWorks(f){
+  $('#fyList').innerHTML=WORKS.filter(w=>f==='all'||w[0]===f).map(w=>`
+   <div style="display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px dashed rgba(29,27,24,.2)">
+     <span class="seal" style="width:34px;height:34px;flex:none;font-size:19px">${w[0]}</span>
+     <div><div class="kai" style="font-size:19px;letter-spacing:.06em">${w[1]}</div>
+     <div style="font-size:14px" class="muted">${w[2]}　·　<span style="color:var(--ink2)">${w[3]}</span></div></div></div>`).join('');
+}
+renderWorks('all');
+$$('#fyFilter .btn').forEach(b=>b.onclick=()=>{$$('#fyFilter .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderWorks(b.dataset.f)});
+$('#pyBtn').onclick=e=>{$('#fuyi').classList.toggle('showpy');e.target.classList.toggle('on')};
+$('#hlBtn').onclick=e=>{$('#fuyi').classList.toggle('hl');e.target.classList.toggle('on')};
+
+/* ================= 短歌行 ================= */
+$$('.worry').forEach(w=>w.onclick=()=>w.classList.toggle('open'));
+$('#dgxLines').innerHTML=DGX.map((l,i)=>`<span class="l" data-i="${i}">${l.t}${l.r.length?`<span class="mk tag ${l.r[0]==='比兴'?'':'ink'}">${l.r[0]}</span>`:''}</span>`).join('');
+$$('#dgxLines .l').forEach(el=>el.onclick=()=>{
+  $$('#dgxLines .l').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+  const d=DGX[+el.dataset.i];
+  $('#gloss').innerHTML=`<div class="q">${d.t}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${d.r.map(r=>`<span class="tag">${r}</span>`).join('')}${d.w?`<span class="tag qing">${WNAME[d.w]}</span>`:''}</div>
+   <div style="font-size:15.5px">${d.g}</div>`;
+});
+$$('#rhFilter .btn').forEach(b=>b.onclick=()=>{
+  $$('#rhFilter .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const r=b.dataset.r;
+  $$('#dgxLines .l').forEach(el=>{const d=DGX[+el.dataset.i];el.classList.toggle('dim',r!=='all'&&!d.r.includes(r))});
+});
+
+/* ================= 世说新语 ================= */
+$('#stories').innerHTML=STORIES.map((s,i)=>`<div class="story"><h4>${['一','二','三','四'][i]}、${s.h} <span class="tag ink">${s.who}</span> <button class="btn" style="padding:0 10px;font-size:13px" data-y>原文</button></h4>
+ <div class="yuan">${s.y}</div><ul class="ink" style="font-size:15px">${s.p.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
+$$('[data-y]').forEach(b=>b.onclick=()=>{const s=b.closest('.story');s.classList.toggle('open');b.classList.toggle('on')});
+
+/* ================= practice subtabs ================= */
+$$('#subtabs .btn').forEach(b=>b.onclick=()=>{
+  $$('#subtabs .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $$('.sub').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
+  if(b.dataset.s==='line') setTimeout(drawLines,30);
+});
+
+/* ================= quiz ================= */
+let Q={list:[],i:0,score:0,wrong:[],scope:'all',n:21};
+function quizSetup(){
+  const best=store.get('best',null);
+  $('#quizBox').innerHTML=`<h3>选择题 <span class="tag">每题 3 分</span></h3>
+   <p style="margin:0 0 10px">题库共 ${QUIZ.length} 题。选范围和题量后开始，答完会给出错题回顾。${best?`<br><span class="muted" style="font-size:14px">上次模拟最佳：${best}</span>`:''}</p>
+   <div style="margin:10px 0 4px" class="kai">范围</div>
+   <div class="btnrow" id="qScope" style="justify-content:flex-start">${['all','诗经','短歌行','世说新语'].map(s=>`<button class="btn ${s===Q.scope?'on':''}" data-v="${s}">${s==='all'?'全部':s}</button>`).join('')}</div>
+   <div style="margin:10px 0 4px" class="kai">题量</div>
+   <div class="btnrow" id="qN" style="justify-content:flex-start">${[[21,'模拟 21 题'],[10,'快速 10 题'],[999,'全部']].map(([v,t])=>`<button class="btn ${v===Q.n?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>
+   <div class="btnrow" style="margin-top:18px"><button class="btn solid" id="qStart" style="padding:8px 30px;font-size:16px">开始答题</button></div>`;
+  $$('#qScope .btn').forEach(b=>b.onclick=()=>{Q.scope=b.dataset.v;quizSetup()});
+  $$('#qN .btn').forEach(b=>b.onclick=()=>{Q.n=+b.dataset.v;quizSetup()});
+  $('#qStart').onclick=()=>startQuiz(shuffle(QUIZ.filter(q=>Q.scope==='all'||q[0]===Q.scope)).slice(0,Q.n));
+}
+function startQuiz(list){Q.list=list.map(q=>({c:q[0],q:q[1],a:q[2][0],o:shuffle(q[2]),e:q[3]}));Q.i=0;Q.score=0;Q.wrong=[];renderQ()}
+function renderQ(){
+  const q=Q.list[Q.i],N=Q.list.length;
+  $('#quizBox').innerHTML=`<div class="qhead"><span>第 ${Q.i+1} / ${N} 题　<span class="tag ink">${q.c}</span></span><span>已得 ${Q.score*3} 分</span></div>
+   <div class="progress"><i style="width:${Q.i/N*100}%"></i></div>
+   <div class="qtext">${q.q}</div>
+   ${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="ab">${'ABCD'[k]}</span>${o}</button>`).join('')}
+   <div class="expl" id="expl"></div>
+   <div class="btnrow" style="justify-content:flex-end;margin-top:10px"><button class="btn solid" id="qNext" style="display:none">${Q.i+1<N?'下一题 →':'查看成绩'}</button></div>`;
+  $$('.opt').forEach(b=>b.onclick=()=>{
+    const pick=q.o[+b.dataset.k],ok=pick===q.a;
+    $$('.opt').forEach(x=>{x.disabled=true;if(q.o[+x.dataset.k]===q.a)x.classList.add('right')});
+    if(!ok){b.classList.add('wrong');Q.wrong.push({...q,pick})}else Q.score++;
+    $('#expl').innerHTML=`<b style="color:${ok?'var(--qing)':'var(--seal)'}">${ok?'答对了。':'答错了，正确答案：'+q.a}</b>　${q.e}`;
+    $('#expl').classList.add('show');$('#qNext').style.display='inline-block';
+  });
+  $('#qNext').onclick=()=>{Q.i++;Q.i<N?renderQ():renderResult()};
+}
+function renderResult(){
+  const N=Q.list.length,pct=Q.score/N,grade=pct>=.95?'甲上':pct>=.85?'甲':pct>=.7?'乙':pct>=.5?'丙':'丁';
+  if(N>=21){const s=`${Q.score}/${N}（${grade}）`;store.set('best',s)}
+  $('#quizBox').innerHTML=`<div class="result"><div class="kai" style="font-size:22px">答对 ${Q.score} / ${N} 题 · 计 ${Q.score*3} 分</div>
+   <div class="seal stamp">${grade}</div>
+   ${Q.wrong.length?`<div class="wronglist"><div class="kai" style="font-size:19px;border:none">错题回顾</div>${Q.wrong.map(w=>`<div><b>${w.q}</b><br><span style="color:var(--seal)">你选：${w.pick}</span>　<span style="color:var(--qing)">正确：${w.a}</span><br><span class="muted">${w.e}</span></div>`).join('')}</div>`:'<p class="kai" style="font-size:19px">全对，稳了。</p>'}
+   <div class="btnrow" style="margin-top:16px">${Q.wrong.length?'<button class="btn red solid" id="qRetry">只练错题</button>':''}<button class="btn solid" id="qAgain">再来一组</button><button class="btn" id="qBack">换范围</button></div></div>`;
+  if(Q.wrong.length) $('#qRetry').onclick=()=>startQuiz(QUIZ.filter(q=>Q.wrong.some(w=>w.q===q[1])));
+  $('#qAgain').onclick=()=>startQuiz(shuffle(QUIZ.filter(q=>Q.scope==='all'||q[0]===Q.scope)).slice(0,Q.n));
+  $('#qBack').onclick=quizSetup;
+}
+quizSetup();
+
+/* ================= sort (匹配) ================= */
+let S={set:'风雅颂',place:{},pick:null};
+$('#sortSet').innerHTML=Object.keys(SORTS).map(k=>`<button class="btn" data-k="${k}">${k}</button>`).join('');
+$$('#sortSet .btn').forEach(b=>b.onclick=()=>{S.set=b.dataset.k;S.place={};S.pick=null;renderSort()});
+function renderSort(){
+  $$('#sortSet .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===S.set));
+  const d=SORTS[S.set];
+  if(!S.order||S.orderSet!==S.set){S.order=shuffle(d.i.map((_,i)=>i));S.orderSet=S.set}
+  const chip=i=>`<button class="chip ${S.pick===i?'pick':''}" data-i="${i}">${d.i[i][0]}</button>`;
+  $('#pool').innerHTML=S.order.filter(i=>S.place[i]==null).map(chip).join('')||'<span class="muted" style="font-size:14px;padding:4px">全部放好了，点“核对”。</span>';
+  $('#buckets').style.gridTemplateColumns=`repeat(${Math.min(d.b.length,window.innerWidth<640?2:4)},1fr)`;
+  $('#buckets').innerHTML=d.b.map(([n,s])=>`<div class="bucket" data-b="${n}"><div class="bh">${n}${s?`<small>${s}</small>`:''}</div>${S.order.filter(i=>S.place[i]===n).map(chip).join('')}</div>`).join('');
+  $$('#pool .chip,#buckets .chip').forEach(c=>c.onclick=e=>{e.stopPropagation();const i=+c.dataset.i;
+    if(S.place[i]!=null&&S.pick==null){delete S.place[i];S.pick=i}else S.pick=S.pick===i?null:i;renderSort()});
+  $$('.bucket').forEach(b=>b.onclick=()=>{if(S.pick==null)return;S.place[S.pick]=b.dataset.b;S.pick=null;renderSort()});
+  $('#sortMsg').textContent='';
+}
+$('#sortCheck').onclick=()=>{const d=SORTS[S.set];let ok=0;
+  $$('#buckets .chip').forEach(c=>{const i=+c.dataset.i,r=d.i[i][1]===S.place[i];c.classList.add(r?'ok':'bad');if(r)ok++});
+  const left=d.i.length-Object.keys(S.place).length;
+  $('#sortMsg').innerHTML=`对 ${ok} / ${d.i.length}${left?`（还有 ${left} 个没放）`:''}${ok===d.i.length?'　<span style="color:var(--seal)">全对！</span>':'　划线的点一下可以拿回重放'}`;
+};
+$('#sortReset').onclick=()=>{S.place={};S.pick=null;S.order=null;renderSort()};
+renderSort();
+
+/* ================= 连线 ================= */
+let L={set:[],right:[],pairs:{},pick:null,checked:false};
+function newLines(){L.set=shuffle(TERMS).slice(0,6);L.right=shuffle(L.set.map((_,i)=>i));L.pairs={};L.pick=null;L.checked=false;renderLines()}
+function renderLines(){
+  $('#lxL').innerHTML=L.set.map((t,i)=>`<button class="it L ${L.pick===i?'pick':''}" data-i="${i}">${t[0]}<span class="dot"></span></button>`).join('');
+  $('#lxR').innerHTML=L.right.map(j=>`<button class="it R" data-j="${j}"><span class="dot"></span>${L.set[j][1]}</button>`).join('');
+  $$('#lxL .it').forEach(b=>b.onclick=()=>{if(L.checked)return;const i=+b.dataset.i;L.pick=L.pick===i?null:i;renderLines()});
+  $$('#lxR .it').forEach(b=>b.onclick=()=>{if(L.checked||L.pick==null)return;const j=+b.dataset.j;
+    for(const k in L.pairs) if(L.pairs[k]===j) delete L.pairs[k];
+    L.pairs[L.pick]=j;L.pick=null;renderLines()});
+  $('#lxMsg').textContent='';
+  drawLines();
+}
+function drawLines(){
+  const box=$('#lx'),svg=$('#lxSvg');if(!box||!box.offsetParent)return;
+  const br=box.getBoundingClientRect();let h='';
+  for(const i in L.pairs){
+    const a=$(`#lxL .it[data-i="${i}"] .dot`),b=$(`#lxR .it[data-j="${L.pairs[i]}"] .dot`);if(!a||!b)continue;
+    const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+    const x1=ra.left+ra.width/2-br.left,y1=ra.top+ra.height/2-br.top,x2=rb.left+rb.width/2-br.left,y2=rb.top+rb.height/2-br.top;
+    const mx=(x1+x2)/2;let col='#1d1b18',dash='';
+    if(L.checked){const ok=+i===L.pairs[i];col=ok?'#3f5d63':'#a8321f';dash=ok?'':'stroke-dasharray="6 5"'}
+    h+=`<path d="M${x1},${y1} C${mx},${y1+(y2-y1)*.1} ${mx},${y2-(y2-y1)*.1} ${x2},${y2}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" ${dash} filter="url(#rough)" opacity=".85"/>`;
+  }
+  svg.innerHTML=h;
+}
+$('#lxCheck').onclick=()=>{L.checked=true;let ok=0;
+  $$('#lxL .it').forEach(b=>{const i=+b.dataset.i;const r=L.pairs[i]===i;b.classList.add(r?'ok':'bad');if(r)ok++});
+  drawLines();
+  const miss=L.set.map((t,i)=>L.pairs[i]===i?'':`<div style="font-size:14px;font-family:var(--song)"><b>${t[0]}</b>：${t[1]}</div>`).join('');
+  $('#lxMsg').innerHTML=`连对 ${ok} / 6${ok===6?'　<span style="color:var(--seal)">全对！</span>':''}${miss?`<div style="text-align:left;margin-top:8px">${miss}</div>`:''}`;
+};
+$('#lxNew').onclick=newLines;
+window.addEventListener('resize',()=>{drawLines();renderSort()});
+newLines();
+
+/* ================= flash ================= */
+let F={deck:[],i:0,cat:'all'};
+function buildDeck(){F.deck=FLASH.filter(f=>F.cat==='all'||f[0]===F.cat);F.i=0;showCard()}
+function showCard(){const c=F.deck[F.i];$('#fc').classList.remove('flip');
+  setTimeout(()=>{$('#fcCat').textContent=c[0];$('#fcQ').innerHTML=c[1];$('#fcA').innerHTML=c[2]},$('#fc').classList.contains('flip')?250:0);
+  $('#fcCount').textContent=`${F.i+1} / ${F.deck.length}`}
+$('#fc').onclick=()=>$('#fc').classList.toggle('flip');
+$('#fcPrev').onclick=()=>{F.i=(F.i-1+F.deck.length)%F.deck.length;showCard()};
+$('#fcNext').onclick=()=>{F.i=(F.i+1)%F.deck.length;showCard()};
+$('#fcShuf').onclick=()=>{F.deck=shuffle(F.deck);F.i=0;showCard()};
+$$('#fcFilter .btn').forEach(b=>b.onclick=()=>{$$('#fcFilter .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');F.cat=b.dataset.c;buildDeck()});
+document.addEventListener('keydown',e=>{if(!$('#s-flash').classList.contains('on')||!$('#lian').classList.contains('on'))return;
+  if(e.key==='ArrowRight')$('#fcNext').click();else if(e.key==='ArrowLeft')$('#fcPrev').click();else if(e.key===' '){e.preventDefault();$('#fc').click()}});
+buildDeck();
+
+/* ================= 简答 ================= */
+$('#shortBox').insertAdjacentHTML('beforeend',SHORT.map((s,i)=>`<div class="sa"><div class="qq">${i+1}. ${s.q}</div>
+ <div class="btnrow" style="justify-content:flex-start;margin-top:6px"><button class="btn red" data-sa>展开答题要点</button></div>
+ <div class="ans">${s.k.map(k=>`<label class="check"><input type="checkbox"><span>${k}</span></label>`).join('')}<p class="muted" style="font-size:13px;margin:6px 0 0">勾选你答到的点，看看覆盖了几成。</p></div></div>`).join(''));
+$$('[data-sa]').forEach(b=>b.onclick=()=>{const s=b.closest('.sa');s.classList.toggle('open');b.textContent=s.classList.contains('open')?'收起要点':'展开答题要点'});
+</script>
+</body>
+</html>
