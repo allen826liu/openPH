@@ -243,7 +243,7 @@
         <li class="pl-unit">
           <div class="pl-unit-head">
             <span class="pl-unit-n">U${u.n}</span>
-            <span class="pl-unit-title">${esc(u.title)}</span>
+            <span class="pl-unit-title">${esc(u.title)}${u.chapters ? `<span class="pl-unit-ch">${esc(u.chapters)}</span>` : ""}</span>
             ${sheet ? `<button type="button" class="pl-link" data-open-sheet="${esc(sheet.id)}">${t("速查卡", "Cheat sheet")} →</button>` : ""}
           </div>
           ${res.length ? `<ul class="pl-res-list">${res.map((r) => resourceHTML(r, t, lang)).join("")}</ul>` : ""}
@@ -292,7 +292,8 @@
             : `<p class="pl-empty">${state.teacherOnly ? t("这门课还没有老师推荐的资料。老师可以通过投稿表单推荐。", "No teacher picks for this course yet.") : t("没有符合筛选条件的资料。", "Nothing matches these filters.")}</p>`}
         </div>
         <div class="pl-block">
-          <div class="lib-label">${t("按 Unit", "By unit")}</div>
+          <div class="lib-label">${c.textbook ? t("按 Unit / 教材章节", "By unit & textbook chapter") : t("按 Unit", "By unit")}</div>
+          ${c.textbook ? `<p class="pl-sub pl-textbook">${esc(text(c.textbook, lang))}</p>` : ""}
           ${unitsHTML}
         </div>
         <p class="pl-sub">${t("目前收录的是公开学习资源，链接都指向原网站；老师推荐的资料会单独标注。", "These are public study resources linking to their original sites; teacher picks are marked separately.")}</p>

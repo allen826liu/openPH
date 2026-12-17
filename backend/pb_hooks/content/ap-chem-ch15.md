@@ -1,11 +1,11 @@
 ---
-title: AP Chemistry Ch15 化学平衡 复习笔记
+title: AP Chemistry Unit 7 · Ch15 化学平衡 复习笔记
 summary: 动态平衡、Kc/Kp 表达式与方程变换、Q 判方向、ICE 表与有效数字规则、勒夏特列原理：30 秒速览 + 知识点 + 例题与自测。
 curriculum: AP
 subject: Chemistry
 course: ap-chem
 unit: 7
-tags: 笔记, 复习
+tags: Ch15, 笔记, 复习
 ---
 
 # AP Chemistry · Ch15 化学平衡 复习笔记
