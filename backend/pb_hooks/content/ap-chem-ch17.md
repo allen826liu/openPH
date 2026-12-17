@@ -1,5 +1,5 @@
 ---
-title: AP Chemistry Unit 8 · Ch17 同离子效应与缓冲溶液 复习笔记
+title: 【复习笔记】AP Chemistry Unit 8 · Ch17 同离子效应与缓冲溶液
 summary: 同离子效应整体 ICE 建模、缓冲溶液组成判定、Henderson-Hasselbalch 方程与 5% 红线、缓冲抗酸抗碱单箭头中和式：30 秒速览 + 知识点 + 例题与自测。
 curriculum: AP
 subject: Chemistry
