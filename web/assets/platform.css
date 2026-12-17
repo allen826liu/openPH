@@ -490,7 +490,7 @@ html.viewer-lock, html.viewer-lock body { overflow: hidden; }
 }
 .viewer-backdrop.open .viewer { transform: none; }
 .viewer-backdrop.is-max { padding: 0; }
-.viewer-backdrop.is-max .viewer { border-radius: 0; border: 0; }
+.viewer-backdrop.is-max .viewer { width: 100%; border-radius: 0; border: 0; }
 
 .viewer-bar {
   display: flex; align-items: center; gap: 16px;
@@ -533,6 +533,17 @@ html.viewer-lock, html.viewer-lock body { overflow: hidden; }
 .viewer-icon:hover { background: var(--bg-surface); }
 .viewer-icon svg { width: 18px; height: 18px; }
 .viewer-icon[hidden] { display: none; }
+
+/* Fullscreen / expanded reader: slim single-row top bar to maximize reading area */
+.viewer-backdrop.is-max .viewer-bar { padding: 5px 10px 5px 16px; gap: 10px; }
+.viewer-backdrop.is-max .viewer-tags,
+.viewer-backdrop.is-max .viewer-meta { display: none; }
+.viewer-backdrop.is-max .viewer-title { font-size: 14px; line-height: 1.3; }
+.viewer-backdrop.is-max .viewer-actions { gap: 4px; }
+.viewer-backdrop.is-max .viewer-custom { gap: 6px; margin-right: 4px; }
+.viewer-backdrop.is-max .viewer-custom .btn { height: 26px; padding: 0 10px; font-size: 12px; }
+.viewer-backdrop.is-max .viewer-icon { width: 26px; height: 26px; border-radius: 6px; }
+.viewer-backdrop.is-max .viewer-icon svg { width: 15px; height: 15px; }
 
 .viewer-body { flex: 1; min-height: 0; position: relative; background: var(--bg-surface); }
 .viewer-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
