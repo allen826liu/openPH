@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title data-zh="我的借阅证 · OpenPH" data-en="My library card · OpenPH">我的借阅证 · OpenPH</title>
+  <title data-zh="我的主页 · OpenPH" data-en="My profile · OpenPH">我的主页 · OpenPH</title>
   <script>
     (function(){
       var t = localStorage.getItem("openph_v2_theme");
@@ -20,10 +20,9 @@
   <header class="site-header">
     <div class="wrap header-in">
       <a class="brand" href="index.html" aria-label="OpenPH">
-        <span class="brand-mark" aria-hidden="true">PH</span>
-        <span>OpenPH</span>
+        <img class="brand-mark" src="assets/img/mascot.webp" width="52" height="52" alt="">
+        <span class="wordmark">OpenPH</span>
       </a>
-      <a class="nav-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-zh="图书馆" data-en="Library">图书馆</span></a>
 
       <nav class="nav-links" aria-label="Sections">
         <a href="study.html" data-zh="资料" data-en="Study">资料</a>
@@ -35,6 +34,7 @@
       <div class="header-actions">
         <button class="icon-btn kbd-trigger" type="button" data-open-cmd aria-label="Search">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span data-zh="搜索" data-en="Search">搜索</span>
           <span class="kbd">⌘K</span>
         </button>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"></button>
@@ -48,25 +48,25 @@
     <div class="wrap">
       <!-- Shown when visiting me.html signed out (and no ?u=) -->
       <section class="gate" id="me-gate" hidden>
-        <h2 data-zh="先办一张借阅证" data-en="Get a reader card first">先办一张借阅证</h2>
+        <h2 data-zh="登录后查看你的主页" data-en="Sign in to see your profile">登录后查看你的主页</h2>
         <p data-zh="用邮箱登录后，这里会显示你的头像、昵称和上传记录。没有账号会自动注册。" data-en="Sign in with your email to see your avatar, name and uploads. New emails are registered automatically.">用邮箱登录后，这里会显示你的头像、昵称和上传记录。没有账号会自动注册。</p>
         <button type="button" class="btn btn-primary" data-open-auth data-zh="登录 / 注册" data-en="Sign in / Sign up">登录 / 注册</button>
       </section>
 
       <div class="reader-layout" id="me-profile">
-        <!-- Reader card -->
-        <aside class="reader-card" aria-label="Reader card">
+        <!-- Profile card -->
+        <aside class="reader-card" aria-label="Profile">
           <div class="reader-card-band">
-            <span data-zh="借阅证" data-en="Reader card">借阅证</span>
+            <span data-zh="个人主页" data-en="Profile">个人主页</span>
             <span class="card-no" id="me-card-no">No. —</span>
           </div>
           <div class="reader-card-body">
-            <span class="avatar avatar-xl" id="me-avatar" style="--c1:#c9d8ef;--c2:#e8eef8;--band:9px;--cover-ink:#1d2a44"></span>
+            <span class="avatar avatar-xl" id="me-avatar" style="--cover:var(--pastel-sky)"></span>
             <h1 class="reader-name" id="me-name">…</h1>
             <div class="reader-tags" id="me-tags"></div>
             <p class="reader-bio" id="me-bio"></p>
             <dl class="reader-fields">
-              <div><dt data-zh="办证日期" data-en="Joined">办证日期</dt><dd id="me-joined">—</dd></div>
+              <div><dt data-zh="加入日期" data-en="Joined">加入日期</dt><dd id="me-joined">—</dd></div>
               <div><dt data-zh="最近上传" data-en="Last upload">最近上传</dt><dd id="me-last">—</dd></div>
             </dl>
           </div>
@@ -80,9 +80,9 @@
         <div class="lib-main">
           <div class="ledger-stats" id="me-stats">
             <div class="ledger-stat"><span class="ledger-num" data-stat="total">—</span><span class="ledger-label" data-zh="上传总数" data-en="Uploads">上传总数</span></div>
-            <div class="ledger-stat"><span class="ledger-num" data-stat="approved">—</span><span class="ledger-label" data-zh="已上架" data-en="Live">已上架</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="approved">—</span><span class="ledger-label" data-zh="已发布" data-en="Live">已发布</span></div>
             <div class="ledger-stat"><span class="ledger-num" data-stat="pending">—</span><span class="ledger-label" data-zh="审核中" data-en="In review">审核中</span></div>
-            <div class="ledger-stat"><span class="ledger-num" data-stat="views">—</span><span class="ledger-label" data-zh="被翻阅" data-en="Views">被翻阅</span></div>
+            <div class="ledger-stat"><span class="ledger-num" data-stat="views">—</span><span class="ledger-label" data-zh="被查看" data-en="Views">被查看</span></div>
           </div>
 
           <div class="ledger-head">
@@ -90,7 +90,7 @@
             <!-- Own profile only; other people's profiles show approved items only, no tabs -->
             <div class="segmented seg-sm" id="me-status-tabs" role="tablist" aria-label="Status" hidden style="display:none">
               <button type="button" class="active" data-status="all" data-zh="全部" data-en="All">全部</button>
-              <button type="button" data-status="approved" data-zh="已上架" data-en="Live">已上架</button>
+              <button type="button" data-status="approved" data-zh="已发布" data-en="Live">已发布</button>
               <button type="button" data-status="pending" data-zh="审核中" data-en="In review">审核中</button>
               <button type="button" data-status="rejected" data-zh="未通过" data-en="Rejected">未通过</button>
             </div>
@@ -118,7 +118,7 @@
   <div class="modal-backdrop" id="profile-modal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
       <div class="modal-head">
-        <h2 id="profile-modal-title" data-zh="编辑借阅证" data-en="Edit reader card">编辑借阅证</h2>
+        <h2 id="profile-modal-title" data-zh="编辑资料" data-en="Edit profile">编辑资料</h2>
         <button type="button" class="modal-close" data-close-profile aria-label="Close">×</button>
       </div>
       <form id="profile-form">
@@ -162,7 +162,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-in">
-      <span>OpenPH · <span data-zh="仅收录原创笔记与合法公开资源" data-en="Student notes & legal public links only">仅收录原创笔记与合法公开资源</span></span>
+      <span class="footer-brand"><img class="brand-mark" src="assets/img/mascot.webp" width="40" height="40" alt=""><span>OpenPH · <span data-zh="仅收录原创笔记与合法公开资源" data-en="Student notes & legal public links only">仅收录原创笔记与合法公开资源</span></span></span>
       <div class="footer-links">
         <a href="study.html" data-zh="资料" data-en="Study">资料</a>
         <a href="clubs.html" data-zh="社团" data-en="Clubs">社团</a>
@@ -174,8 +174,8 @@
 
   <nav class="mobile-dock" aria-label="Mobile navigation">
     <a href="index.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h3v15"/><path d="M9 4h4v15"/><path d="M14.5 5.2l3.6-1 3 13.5-3.6 1z"/><path d="M3 20h18"/></svg>
-      <span data-zh="图书馆" data-en="Library">图书馆</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5V14h5v6.5"/></svg>
+      <span data-zh="首页" data-en="Home">首页</span>
     </a>
     <a href="study.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>

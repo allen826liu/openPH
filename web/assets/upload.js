@@ -74,7 +74,7 @@
       drop.classList.add("has-file");
       drop.innerHTML = `
         <div class="file-chip">
-          <span class="mini-cover" style="${window.OpenPH.coverStyle(kind)}" aria-hidden="true">${esc(KINDS[kind].abbr)}</span>
+          <span class="tile" style="${window.OpenPH.coverStyle(kind)}" aria-hidden="true">${esc(KINDS[kind].abbr)}</span>
           <div>
             <div class="file-chip-name">${esc(chosenFile.name)}</div>
             <div class="file-chip-size">${esc(fmtSize(chosenFile.size))}</div>
@@ -142,7 +142,7 @@
     const cover = $("up-preview-cover");
     if (subject) cover.outerHTML = window.OpenPH.subjectCover(subject, "study-cover").replace("<span ", '<span id="up-preview-cover" ');
     else {
-      cover.className = "mini-cover";
+      cover.className = "tile";
       cover.removeAttribute("style");
       cover.textContent = KINDS[kind].abbr;
       setCover(cover, kind);
@@ -157,7 +157,7 @@
     const u = me();
     const live = u && u.campus && currentKind() !== "html";
     $("up-outcome").textContent = live
-      ? t("你是校内认证账号，提交后直接上架。", "You're verified — this goes live right away.")
+      ? t("你是校内认证账号，提交后直接发布。", "You're verified — this goes live right away.")
       : t("提交后先审核，一般 1～2 天。", "This is reviewed first, usually within 1–2 days.");
   }
 
@@ -205,7 +205,7 @@
     const pa = $("up-private-aside");
     pa.hidden = !priv;
     pa.style.display = priv ? "" : "none";
-    $("up-submit").textContent = priv ? t("存起来", "Save it") : t("放上书架", "Shelve it");
+    $("up-submit").textContent = priv ? t("存起来", "Save it") : t("发布", "Publish");
     if (bound) renderTags();
     try {
       const url = new URL(window.location.href);
@@ -418,7 +418,7 @@
       const rec = await window.OpenPHApi.createMaterial(fd);
       window.OpenPH.track("upload:submit");
       window.OpenPH.showToast(rec && rec.status === "approved"
-        ? t("已上架", "It's on the shelf")
+        ? t("已发布", "It's published")
         : t("已提交，等待审核", "Submitted — waiting for review"));
       setTimeout(() => { window.location.href = "me.html"; }, 700);
     } catch (err) {

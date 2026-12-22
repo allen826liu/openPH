@@ -381,7 +381,7 @@
         <button type="button" class="acct-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${t("账号：", "Account: ")}${name}">${avatarHTML(u)}<span class="acct-name">${name}</span></button>
         <div class="acct-menu" role="menu" hidden>
           <div class="acct-menu-head"><strong>${name}</strong><span>${u.campus ? t("校内认证", "Verified PH") : t("普通账号", "Standard account")}</span></div>
-          <a href="me.html" role="menuitem">${t("我的借阅证", "My reader card")}</a>
+          <a href="me.html" role="menuitem">${t("我的主页", "My profile")}</a>
           <a href="upload.html" role="menuitem">${t("上传资料", "Upload")}</a>
           ${u.role === "moderator" ? `<a href="review.html" role="menuitem" class="acct-review">${t("审核台", "Review desk")}<span class="acct-count" data-review-count hidden></span></a><a href="stats.html" role="menuitem">${t("使用统计", "Usage stats")}</a><a href="admins.html" role="menuitem">${t("管理审核员", "Moderators")}</a>` : ""}
           <button type="button" class="danger" role="menuitem" data-logout>${t("退出登录", "Sign out")}</button>
@@ -511,7 +511,7 @@
             placeholder="you@example.com" autocomplete="email" value="${esc(prefill)}">
         </div>
         <ul class="auth-rules" id="auth-rules">
-          <li>${t("PH 校内邮箱：", "PH school email: ")}<b id="auth-campus-domain">${t("学校发的邮箱", "the one the school gave you")}</b>${t("。登录后是校内认证账号，上传的资料直接上架。", ". You get a verified account and your uploads go live right away.")}</li>
+          <li>${t("PH 校内邮箱：", "PH school email: ")}<b id="auth-campus-domain">${t("学校发的邮箱", "the one the school gave you")}</b>${t("。登录后是校内认证账号，上传的资料直接发布。", ". You get a verified account and your uploads go live right away.")}</li>
           <li>${t("其他邮箱（QQ、163、Gmail 等）也能登录，上传的资料要先审核。", "Other emails (QQ, 163, Gmail…) work too; their uploads are reviewed first.")}</li>
         </ul>
         <div class="form-error" id="auth-error" hidden></div>
@@ -664,7 +664,7 @@
     const { title, sub, body } = authEls();
     clearResendTimer();
     title.textContent = t("给自己起个昵称", "Pick a display name");
-    sub.textContent = t("昵称会显示在你上传的资料旁边，之后可以在借阅证里修改。", "It's shown next to what you upload. You can change it later on your reader card.");
+    sub.textContent = t("昵称会显示在你上传的资料旁边，之后可以在我的主页里修改。", "It's shown next to what you upload. You can change it later on your page.");
     body.innerHTML = `
       <form id="auth-name-form" novalidate>
         <div class="form-group">
@@ -672,7 +672,7 @@
           <input class="input-field" id="auth-name-input" maxlength="24" required autocomplete="nickname">
         </div>
         <ul class="auth-rules" id="auth-rules">
-          <li>${t("PH 校内邮箱：", "PH school email: ")}<b id="auth-campus-domain">${t("学校发的邮箱", "the one the school gave you")}</b>${t("。登录后是校内认证账号，上传的资料直接上架。", ". You get a verified account and your uploads go live right away.")}</li>
+          <li>${t("PH 校内邮箱：", "PH school email: ")}<b id="auth-campus-domain">${t("学校发的邮箱", "the one the school gave you")}</b>${t("。登录后是校内认证账号，上传的资料直接发布。", ". You get a verified account and your uploads go live right away.")}</li>
           <li>${t("其他邮箱（QQ、163、Gmail 等）也能登录，上传的资料要先审核。", "Other emails (QQ, 163, Gmail…) work too; their uploads are reviewed first.")}</li>
         </ul>
         <div class="form-error" id="auth-error" hidden></div>
@@ -798,7 +798,7 @@
         const href = item.href ? item.href : (item.workbenchTab ? `tools.html?tool=${item.workbenchTab}#workbench` : "tools.html");
         html += `<a class="sr-item" href="${href}" data-sr-tool="${item.workbenchTab || ""}">
           <div class="sr-item-l">
-            <span class="mini-cover" style="${coverStyle(item.id)}" aria-hidden="true">${item.glyph}</span>
+            <span class="tile" style="${coverStyle(item.id)}" aria-hidden="true">${item.glyph}</span>
             <div style="min-width:0">
               <div class="sr-item-title">${copy.name}</div>
               <div class="sr-item-sub">${copy.desc}</div>
@@ -839,7 +839,7 @@
         const copy = item[state.lang];
         html += `<a class="sr-item" href="study.html?open=${item.id}">
           <div class="sr-item-l">
-            <span class="mini-cover" style="${coverStyle(item.id)}" aria-hidden="true">${item.glyph}</span>
+            <span class="tile" style="${coverStyle(item.id)}" aria-hidden="true">${item.glyph}</span>
             <div style="min-width:0">
               <div class="sr-item-title">${copy.title}</div>
               <div class="sr-item-sub">${item.curriculum} · ${item.subject} · ${item.sourceLabel[state.lang]}</div>
@@ -1293,61 +1293,37 @@
     });
   }
 
-  /* ---------- Library covers (tools & resources drawn as books) ---------- */
-  const COVER_RECIPES = [
-    { c1: "#9DBCEB", c2: "#D7DFDC", c3: "#EEF2F1", band: "12.5%", ink: "rgba(20,20,20,0.5)" },
-    { c1: "#E07C55", c2: "#E8838A", c3: "#F4B9A8", band: "14%", ink: "rgba(255,255,255,0.92)" },
-    { c1: "#E9BC7A", c2: "#EADCC6", c3: "#F2C98C", band: "50%", ink: "rgba(20,20,20,0.5)" },
-    { c1: "#C3B2EE", c2: "#E7DCF7", c3: "#A89AE6", band: "6.25%", ink: "rgba(255,255,255,0.92)" },
-    { c1: "#6FA58F", c2: "#CFE2D7", c3: "#F2E28A", band: "20%", ink: "rgba(20,20,20,0.5)" },
-    { c1: "#F2E28A", c2: "#EFB3C0", c3: "#FBF3CF", band: "16.66%", ink: "rgba(20,20,20,0.5)" },
-    { c1: "#4A8FD6", c2: "#BED3EC", c3: "#E8F0F9", band: "10%", ink: "rgba(255,255,255,0.92)" }
-  ];
-  const COVER_BY_ID = {
-    "gpa-planner": 4,
-    "final-target": 3,
-    "ap-estimator": 2,
-    "ddl-board": 1,
-    "mistake-log": 0,
-    "sec-study": 0,
-    "sec-clubs": 5,
-    "sec-tools": 4,
-    "sec-board": 1
-  };
-  function coverRecipe(id) {
-    let i = COVER_BY_ID[id];
-    if (i === undefined) {
-      let h = 0;
-      for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-      i = h % COVER_RECIPES.length;
-    }
-    return COVER_RECIPES[i];
-  }
+  /* ---------- Pastel tiles ----------
+     Avatars, tools and uploads without a subject get a colour picked from their id, so it stays the same. */
+  const PASTELS = ["sky", "peach", "butter", "lavender", "mint", "pink"];
+  const TOOL_COLOR = { "gpa-planner": "mint", "final-target": "sky", "ap-estimator": "lavender", "ddl-board": "peach", "mistake-log": "butter" };
   function coverStyle(id) {
-    const r = coverRecipe(id);
-    return `--c1:${r.c1};--c2:${r.c2};--c3:${r.c3};--band:${r.band};--cover-ink:${r.ink}`;
+    if (TOOL_COLOR[id]) return `--cover:var(--pastel-${TOOL_COLOR[id]})`;
+    let h = 0;
+    for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return `--cover:var(--pastel-${PASTELS[h % PASTELS.length]})`;
   }
 
-  /* ---------- Subject covers ----------
+  /* ---------- Subject tiles ----------
      One colour and one short name per subject, so a resource's subject reads at a glance.
      Subjects are typed freely by uploaders ("AP Chemistry", "Chem", "化学"), so match loosely. */
   const SUBJECTS = [
-    [/chem|化学/i, "化学", "Chem", "#2F7D62"],
-    [/phys|物理/i, "物理", "Phys", "#2F64B0"],
-    [/environ|环境/i, "环境", "Env", "#5E7F2E"],
-    [/bio|生物/i, "生物", "Bio", "#4E8A3A"],
-    [/stat|统计/i, "统计", "Stats", "#8A4F9E"],
-    [/calc|math|微积分|数学/i, "数学", "Math", "#5B4BA8"],
-    [/comput|\bcs[ap]?\b|编程|计算机/i, "CS", "CS", "#3A4048"],
-    [/english|literature|英语|英文|文学/i, "英语", "Eng", "#C2503A"],
-    [/econ|micro|macro|经济/i, "经济", "Econ", "#B07A14"],
-    [/psych|心理/i, "心理", "Psych", "#B84E75"],
-    [/hist|历史/i, "历史", "Hist", "#8A5A3B"],
-    [/gov|polit|政治/i, "政治", "Gov", "#27466B"],
-    [/geo|地理/i, "地理", "Geo", "#2E7F8F"],
-    [/chinese|语文|中文/i, "语文", "Chinese", "#9C3535"],
-    [/spanish|french|german|japanese|latin|语言/i, "语言", "Lang", "#9C3535"],
-    [/\bart\b|drawing|design|music|艺术|美术|音乐/i, "艺术", "Arts", "#C9702A"]
+    [/chem|化学/i, "化学", "Chem", "mint"],
+    [/phys|物理/i, "物理", "Phys", "sky"],
+    [/environ|环境/i, "环境", "Env", "mint"],
+    [/bio|生物/i, "生物", "Bio", "mint"],
+    [/stat|统计/i, "统计", "Stats", "lavender"],
+    [/calc|math|微积分|数学/i, "数学", "Math", "lavender"],
+    [/comput|\bcs[ap]?\b|编程|计算机/i, "CS", "CS", "sky"],
+    [/english|literature|英语|英文|文学/i, "英语", "Eng", "peach"],
+    [/econ|micro|macro|经济/i, "经济", "Econ", "butter"],
+    [/psych|心理/i, "心理", "Psych", "pink"],
+    [/hist|历史/i, "历史", "Hist", "peach"],
+    [/gov|polit|政治/i, "政治", "Gov", "butter"],
+    [/geo|地理/i, "地理", "Geo", "sky"],
+    [/chinese|语文|中文/i, "语文", "Chinese", "peach"],
+    [/spanish|french|german|japanese|latin|语言/i, "语言", "Lang", "peach"],
+    [/\bart\b|drawing|design|music|艺术|美术|音乐/i, "艺术", "Arts", "pink"]
   ];
 
   function subjectInfo(subject) {
@@ -1355,14 +1331,14 @@
     const hit = SUBJECTS.find(([re]) => re.test(s));
     if (hit) return { zh: hit[1], en: hit[2], color: hit[3] };
     const short = Array.from(s).slice(0, 2).join("") || "?";
-    return { zh: short, en: short, color: "#76746E" };
+    return { zh: short, en: short, color: "gray" };
   }
 
-  // A small book: the subject's colour, its name in big type, the English short name under it
+  // A pastel tile: the subject's colour, its name, the English short name under it
   function subjectCover(subject, cls = "") {
     const i = subjectInfo(subject);
     const en = state.lang === "en";
-    return `<span class="subj-cover ${cls}" style="--sc:${i.color}" aria-hidden="true"><b>${esc(en ? i.en : i.zh)}</b>${en || i.zh === i.en ? "" : `<i>${esc(i.en)}</i>`}</span>`;
+    return `<span class="tile ${cls}" style="--cover:var(--pastel-${i.color})" aria-hidden="true"><b>${esc(en ? i.en : i.zh)}</b>${en || i.zh === i.en ? "" : `<i>${esc(i.en)}</i>`}</span>`;
   }
 
   /* ---------- Anonymous usage stats ---------- */
@@ -1534,7 +1510,6 @@
     navigateTo,
     syncSegmented,
     watchScrollFade,
-    coverRecipe,
     coverStyle,
     subjectInfo,
     subjectCover,

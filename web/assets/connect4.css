@@ -4,10 +4,10 @@
    ========================================================================== */
 
 :root {
-  --c4-frame: #274B66;
-  --c4-frame-2: #1E3B52;
-  --c4-frame-border: #172E40;
-  --c4-hole: #F3F1EB;
+  --c4-frame: #B1D6F5;
+  --c4-frame-2: #9CC8EC;
+  --c4-frame-border: #86B6DE;
+  --c4-hole: #FCF9F2;
   --c4-red-1: #F06D58;
   --c4-red-2: #C93E2B;
   --c4-yellow-1: #F7D154;
@@ -88,7 +88,7 @@
   border-radius: 16px;
   background: linear-gradient(180deg, var(--c4-frame), var(--c4-frame-2));
   border: 2px solid var(--c4-frame-border);
-  box-shadow: 0 12px 28px rgba(20, 20, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .c4-col {
@@ -145,7 +145,7 @@
 }
 
 .c4-disc.is-win {
-  box-shadow: 0 0 0 3px #5FD4A4, 0 0 12px rgba(95, 212, 164, 0.65);
+  box-shadow: 0 0 0 4px var(--on-color);
 }
 
 @keyframes c4-drop {

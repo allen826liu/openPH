@@ -130,7 +130,7 @@
 
     return `
       <article class="review-item ${state ? "is-done" : ""}" data-id="${esc(m.id)}">
-        <button type="button" class="review-cover mini-cover" style="${O().coverStyle(m.id)}" data-preview="${esc(m.id)}" aria-label="${esc(t("预览", "Preview"))}">${esc(t(kind.zh, kind.en))}</button>
+        <button type="button" class="review-cover tile" style="${O().coverStyle(m.id)}" data-preview="${esc(m.id)}" aria-label="${esc(t("预览", "Preview"))}">${esc(t(kind.zh, kind.en))}</button>
         <div class="review-main">
           <button type="button" class="review-title" data-preview="${esc(m.id)}">${esc(m.title)}</button>
           <div class="review-meta">${meta}</div>
@@ -151,7 +151,7 @@
     const ok = m.status === "approved";
     return `
       <article class="review-item review-row" data-id="${esc(m.id)}">
-        <span class="review-cover mini-cover" style="${O().coverStyle(m.id)}" aria-hidden="true">${esc(t(kind.zh, kind.en))}</span>
+        <span class="review-cover tile" style="${O().coverStyle(m.id)}" aria-hidden="true">${esc(t(kind.zh, kind.en))}</span>
         <div class="review-main">
           <button type="button" class="review-title" data-preview="${esc(m.id)}">${esc(m.title)}</button>
           <div class="review-meta">
@@ -215,7 +215,7 @@
       if (!ok) return render();
       done.set(id, "approved");
       if (rejectOpen === id) rejectOpen = null;
-      O().showToast(t("已通过，资料已上架", "Approved — it's live now"));
+      O().showToast(t("已通过，资料已发布", "Approved — it's live now"));
       render();
     });
   }

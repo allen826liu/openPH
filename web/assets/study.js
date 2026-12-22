@@ -26,7 +26,7 @@
 
   // PH runs AP only; anything filed under another curriculum shows up as "General"
   const CURRICULA = ["AP", "general"];
-  const CURR_DOT = { AP: "var(--bk-coral)", general: "var(--bk-gray)" };
+  const CURR_DOT = { AP: "var(--accent)", general: "var(--pastel-gray)" };
   const KIND_LABEL = {
     pdf: { zh: "PDF", en: "PDF" },
     image: { zh: "图片", en: "Image" },
@@ -162,7 +162,7 @@
         <p class="study-card-note">${esc(copy.note)}</p>
         <div class="study-card-foot">
           <div class="study-card-meta">
-            <span class="lib-label"><span class="book-dot" style="--dot:${CURR_DOT[r.curriculum] || "var(--bk-gray)"}"></span>${esc(currLabel(r.curriculum))}${r.subject ? " · " + esc(r.subject) : ""}</span>
+            <span class="lib-label"><span class="dot" style="--dot:${CURR_DOT[r.curriculum] || "var(--pastel-gray)"}"></span>${esc(currLabel(r.curriculum))}${r.subject ? " · " + esc(r.subject) : ""}</span>
             <i>${label}</i>
           </div>
           <div class="res-actions">
@@ -315,7 +315,7 @@
     const t = window.OpenPH.t;
     const saved = window.OpenPH.state.bookmarks.includes(res.id);
     const actions = [];
-    // Moderators can take any uploaded item off the shelf (status → removed). The server checks the role.
+    // Moderators can take any uploaded item down (status → removed). The server checks the role.
     if (res.backend && window.OpenPHApi && window.OpenPHApi.isModerator()) {
       actions.push({ label: t("下架", "Take down"), cls: "btn btn-sm btn-reject-sm", onClick: () => takeDown(res) });
     }
@@ -344,7 +344,7 @@
           action: { label: O.t("撤销", "Undo"), onClick: () => {
             api.reviewMaterial(res.id, "approved")
               .then(() => loadBackend())
-              .then(() => { renderAll(); O.showToast(O.t("已恢复上架", "Back on the shelf")); })
+              .then(() => { renderAll(); O.showToast(O.t("已恢复发布", "Published again")); })
               .catch((err) => O.showToast(api.friendlyError(err)));
           } }
         });

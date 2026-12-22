@@ -20,7 +20,7 @@
     "page:clubs": ["社团页", "Clubs"],
     "page:board": ["意见页", "Feedback"],
     "page:impact": ["Impact 页", "Impact"],
-    "page:me": ["我的借阅证", "Reader card"],
+    "page:me": ["我的主页", "My page"],
     "page:upload": ["上传页", "Upload"],
     "page:review": ["审核台", "Review desk"],
     "page:stats": ["统计页", "Stats"],

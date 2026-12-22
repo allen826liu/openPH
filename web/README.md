@@ -9,6 +9,16 @@ Standalone, zero-dependency static preview of **OpenPH** — designed for side-b
 - `board.html` — Campus Pain-Point Wish Board (frictionless public voting with anti-spam guard + strict verified-vote counting + login-gated submission)
 - `impact.html` — English Admissions-Grade Impact Report (placeholder sample dataset clearly labeled)
 
+## Design
+
+Warm paper background, yellow for section entrances and whatever is selected, pastel cards for tools, large round corners. All colours, radii and shadows are variables at the top of `assets/styles.css`; use those instead of writing new hex values.
+
+- Text on yellow or on a pastel always uses `--on-color`, in light and dark mode.
+- One black pill (`.btn-primary`) for the main action; everything else is a bordered pill.
+- Latin text is Arimo (self-hosted), Chinese is the system sans. Weights are 400 and 700 only. Comic Neue is only for the pink notice board on the home page.
+- A new home page section is one entry in `SECTIONS` in `assets/home.js`.
+- The logo is `assets/img/mascot.webp`; favicon and share image are made from it.
+
 ## Local Preview
 
 ```bash

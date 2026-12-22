@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpenPH — Reader card (me.html)
+   OpenPH — My page (me.html)
    me.html = my own profile · me.html?u=<userId> = someone else's
    ========================================================================== */
 
@@ -19,7 +19,7 @@
     markdown: { zh: "Markdown", en: "Markdown" }
   };
   const STAMP = {
-    approved: { cls: "stamp-approved", zh: "已上架", en: "LIVE" },
+    approved: { cls: "stamp-approved", zh: "已发布", en: "LIVE" },
     pending: { cls: "stamp-pending", zh: "审核中", en: "IN REVIEW" },
     rejected: { cls: "stamp-rejected", zh: "未通过", en: "REJECTED" },
     removed: { cls: "stamp-removed", zh: "已撤下", en: "REMOVED" }
@@ -136,14 +136,14 @@
       `<span>${esc(t(kind.zh, kind.en))}</span>`,
       `<span>${esc(dateOnly(m.created))}</span>`
     ];
-    if (m.status === "approved") meta.push(`<span>${esc(t(`${m.views || 0} 次翻阅`, `${m.views || 0} views`))}</span>`);
+    if (m.status === "approved") meta.push(`<span>${esc(t(`${m.views || 0} 次查看`, `${m.views || 0} views`))}</span>`);
     const note = m.status === "rejected" && m.reject_reason
       ? `<div class="history-note"><span>${t("未通过：", "Rejected: ")}</span>${esc(m.reject_reason)}</div>`
       : "";
     const canRemove = isSelf && (m.status === "approved" || m.status === "pending");
     return `
       <div class="history-row">
-        <span class="mini-cover" style="${O().coverStyle(m.id)}" aria-hidden="true">${cover}</span>
+        <span class="tile" style="${O().coverStyle(m.id)}" aria-hidden="true">${cover}</span>
         <div class="history-main">
           ${title}
           <div class="history-meta">${meta.join("")}</div>
@@ -170,7 +170,7 @@
     const list = isSelf && statusFilter !== "all" ? items.filter((m) => m.status === statusFilter) : items;
     if (!list.length) {
       const msg = !isSelf
-        ? t("这位读者还没有上架的资料。", "Nothing shelved by this reader yet.")
+        ? t("这位同学还没有发布的资料。", "Nothing published by this student yet.")
         : items.length
           ? t("这一类里还没有资料。", "Nothing in this status.")
           : t("还没有上传过资料。", "You haven't uploaded anything yet.");
@@ -194,7 +194,7 @@
     const cover = esc((m.subject || kind.zh).slice(0, 2));
     return `
       <div class="history-row">
-        <span class="mini-cover" style="${O().coverStyle(m.id)}" aria-hidden="true">${cover}</span>
+        <span class="tile" style="${O().coverStyle(m.id)}" aria-hidden="true">${cover}</span>
         <div class="history-main">
           <button type="button" class="history-title" data-open-private="${esc(m.id)}">${esc(m.title)}</button>
           <div class="history-meta">${meta.join("")}</div>

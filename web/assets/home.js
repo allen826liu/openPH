@@ -1,61 +1,87 @@
 /* ==========================================================================
-   OpenPH — Home: one book cover per section, then a front desk
-   (upcoming deadlines + tools you can open straight away).
+   OpenPH — Home: search, one yellow entrance per section, upcoming deadlines,
+   tools you can open straight away, and the feedback board.
    To add a section later, append one entry to SECTIONS.
    ========================================================================== */
 
 (function () {
   "use strict";
 
+  const DDL_BOARD = "tools.html?tool=ddl#workbench";
+
+  const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const ICON = {
+    book: svg(`<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>`),
+    people: svg(`<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/>`),
+    grid: svg(`<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>`),
+    speech: svg(`<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>`),
+    calculator: svg(`<rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01"/>`),
+    target: svg(`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>`),
+    chart: svg(`<path d="M4 20h16"/><path d="M7 16v-4M12 16V5M17 16V9"/>`),
+    calendar: svg(`<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>`),
+    pencil: svg(`<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19 4 20z"/><path d="M14.5 6l3.5 3.5"/>`),
+    gamepad: svg(`<rect x="2.5" y="6.5" width="19" height="12" rx="6"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 14h.01"/>`),
+    plus: svg(`<path d="M12 5v14M5 12h14"/>`),
+    up: svg(`<path d="M12 19V5M6 11l6-6 6 6"/>`),
+    out: svg(`<path d="M7 17L17 7M8 7h9v9"/>`)
+  };
+
   const SECTIONS = [
     {
-      id: "sec-study",
+      id: "study",
       href: "study.html",
+      icon: ICON.book,
       zh: "学习资料", en: "Study",
-      color: "var(--bk-blue)",
       desc: ["考前手册、讲义和公式速查卡", "Exam briefs, notes and formula cards"],
-      label: (t) => {
+      meta: (t) => {
         // Built-in guides plus uploads that passed review (fetched once per visit)
         const n = window.OpenPH.getAllResources().length + (backendCount || 0);
-        return { num: n, unit: t("份资料", n === 1 ? "resource" : "resources") };
+        return t(`${n} 份`, `${n} ${n === 1 ? "item" : "items"}`);
       }
     },
     {
-      id: "sec-clubs",
+      id: "clubs",
       href: "clubs.html",
+      icon: ICON.people,
       zh: "社团", en: "Clubs",
-      color: "var(--bk-yellow)",
-      soon: true,
       desc: ["社团介绍和招新信息，正在整理", "Club profiles and recruiting info, being collected"],
-      label: (t) => ({ num: "", unit: t("即将上架", "Coming soon") })
+      meta: (t) => t("整理中", "Soon")
     },
     {
-      id: "sec-tools",
+      id: "tools",
       href: "tools.html",
+      icon: ICON.grid,
       zh: "工具", en: "Tools",
-      color: "var(--bk-teal)",
-      desc: ["算分、DDL 看板、错题本，打开就能用", "Grade planner, deadline board, mistake log"],
-      label: (t) => {
-        const live = window.OPENPH_DATA.tools.filter((x) => x.live).length;
-        return { num: live, unit: t("件可用", "live") };
+      desc: ["算分、DDL 看板、错题本", "Grades, deadlines, mistake log"],
+      meta: (t) => {
+        const n = window.OPENPH_DATA.tools.filter((x) => x.live).length;
+        return t(`${n} 个能用`, `${n} live`);
       }
     },
     {
-      id: "sec-board",
+      id: "board",
       href: "board.html",
+      icon: ICON.speech,
       zh: "意见", en: "Feedback",
-      color: "var(--bk-coral)",
-      desc: ["说出校园里不方便的事，给别人的想法投票", "Name what's inconvenient on campus, vote on ideas"],
-      label: (t) => {
+      desc: ["说出不方便的事，给想法投票", "Say what's inconvenient, vote on ideas"],
+      meta: (t) => {
         const n = window.OpenPH.getAllWishes().length;
-        return { num: n, unit: t("条意见", n === 1 ? "post" : "posts") };
+        return n ? t(`${n} 条`, `${n} ${n === 1 ? "post" : "posts"}`) : t("说一句", "Say it");
       }
     }
   ];
 
+  const TOOL_ICON = {
+    "gpa-planner": ICON.calculator,
+    "final-target": ICON.target,
+    "ap-estimator": ICON.chart,
+    "ddl-board": ICON.calendar,
+    "mistake-log": ICON.pencil
+  };
+
   let backendCount = null;
 
-  /* ---------- Christmas tree entry: shown 1 Dec – 1 Jan (Asia/Shanghai), same window as the tree board ----------
+  /* ---------- Christmas card: shown 1 Dec – 1 Jan (Asia/Shanghai), same window as the tree board ----------
      ?season=xmas | newyear | off previews or hides it. */
   function season() {
     const force = new URLSearchParams(window.location.search).get("season");
@@ -68,7 +94,7 @@
     return "";
   }
 
-  // A small inked tree, same line weight and palette as tree.html
+  // A small tree in the same style as tree.html
   const MINI_TREE = `<svg viewBox="0 -4 60 80" aria-hidden="true">
     <path d="M10 70 L50 70 L47 76 L13 76 Z" fill="var(--xm-pot)" stroke="var(--xm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
     <rect x="25.5" y="62" width="9" height="8" fill="var(--xm-trunk)" stroke="var(--xm-ink)" stroke-width="1.6"/>
@@ -83,382 +109,151 @@
     <path class="mini-star" d="M30 -2.5 L31.9 1.6 L36.4 2.1 L33 5.1 L34 9.6 L30 7.3 L26 9.6 L27 5.1 L23.6 2.1 L28.1 1.6 Z" fill="var(--xm-gold)" stroke="var(--xm-ink)" stroke-width="1.2" stroke-linejoin="round"/>
   </svg>`;
 
-  // Postage stamp with a perforated (scalloped) edge, built once
-  const STAMP = (function () {
-    const w = 52, h = 62, r = 2.3, step = 6.5;
-    const edge = (x0, y0, x1, y1) => {
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      const n = Math.round(len / step);
-      const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
-      let d = "";
-      for (let i = 1; i < n; i++) {
-        const cx = x0 + (x1 - x0) * i / n, cy = y0 + (y1 - y0) * i / n;
-        d += `L${(cx - ux * r).toFixed(2)} ${(cy - uy * r).toFixed(2)} A${r} ${r} 0 0 0 ${(cx + ux * r).toFixed(2)} ${(cy + uy * r).toFixed(2)} `;
-      }
-      return d + `L${x1} ${y1} `;
-    };
-    const d = "M0 0 " + edge(0, 0, w, 0) + edge(w, 0, w, h) + edge(w, h, 0, h) + edge(0, h, 0, 0) + "Z";
-    return `<svg class="season-stamp" viewBox="-1 -1 ${w + 2} ${h + 2}" aria-hidden="true">
-      <path d="${d}" class="stamp-paper"/>
-      <rect x="5" y="5" width="${w - 10}" height="${h - 10}" class="stamp-field"/>
-      <path d="M26 15 L36 33 H16 Z" class="stamp-tree"/>
-      <path d="M26 24 L39 43 H13 Z" class="stamp-tree"/>
-      <rect x="23.5" y="43" width="5" height="4" class="stamp-trunk"/>
-      <path d="M26 9.5 L27.3 12.3 L30.3 12.6 L28 14.6 L28.7 17.6 L26 16 L23.3 17.6 L24 14.6 L21.7 12.6 L24.7 12.3 Z" class="stamp-star"/>
-      <circle cx="22" cy="30" r="1.6" class="stamp-ball b1"/><circle cx="30" cy="37" r="1.6" class="stamp-ball b2"/><circle cx="27.5" cy="26" r="1.3" class="stamp-ball b3"/>
-      <text x="26" y="${h - 8}" class="stamp-text">OpenPH</text>
-    </svg>`;
-  })();
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const POSTMARK = `<svg class="season-postmark" viewBox="0 0 96 56" aria-hidden="true">
-      <path d="M0 18 q6 -4 12 0 t12 0 t12 0 M0 28 q6 -4 12 0 t12 0 t12 0 M0 38 q6 -4 12 0 t12 0 t12 0"/>
-      <circle cx="68" cy="28" r="22"/><circle cx="68" cy="28" r="17.5"/>
-      <text x="68" y="25.5">PH</text><text x="68" y="35" class="pm-date">12 · 25</text>
-    </svg>`;
+  function setHTML(id, html) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  function sectionHead(title, lead, href, more) {
+    return `
+      <div class="sec-head">
+        <div class="sec-group"><h2 class="sec-title">${esc(title)}</h2><p class="sec-lead">${esc(lead)}</p></div>
+        <a class="more-link" href="${href}">${esc(more)}</a>
+      </div>`;
+  }
 
   function renderSeason() {
     const s = season();
-    const title = document.querySelector(".home-title-en");
-    const hero = document.querySelector(".home-hero");
-    if (!title || !hero) return;
-    const tree = title.querySelector(".home-tree");
-    const card = document.querySelector(".season-card");
-    if (!s) { if (tree) tree.remove(); if (card) card.remove(); return; }
+    if (!s) return setHTML("home-season", "");
     const t = window.OpenPH.t;
-    if (!tree) title.insertAdjacentHTML("beforeend", `<a class="home-tree" href="mytree.html">${MINI_TREE}</a>`);
-    title.querySelector(".home-tree").setAttribute("aria-label", t("种一棵自己的圣诞树", "Plant your own Christmas tree"));
     const xmas = s === "xmas";
-    const html = `
-      <div class="season-paper">
-        ${STAMP}${POSTMARK}
-        <div class="season-greet">
-          <p class="season-hi">${xmas ? t("圣诞快乐", "Merry Christmas") : t("新年快乐", "Happy New Year")}</p>
-          <p class="season-to">${t(`${xmas ? "Merry Christmas" : "Happy New Year"} <span class="season-sep">·</span> `, "")}<span class="season-msg">${t("寄给你和你的朋友们", "to you and your friends")}</span></p>
+    setHTML("home-season", `
+      <div class="season-card">
+        ${MINI_TREE}
+        <div class="season-text">
+          <b>${xmas ? t("圣诞快乐，种一棵自己的树", "Merry Christmas. Plant your own tree") : t("新年快乐，种一棵自己的树", "Happy New Year. Plant your own tree")}</b>
+          <span>${xmas
+            ? t("朋友扫码给你留言，不用登录，12 月 25 日拆开", "Friends scan to leave you notes, no sign-in. Opens on 25 December")
+            : t("朋友扫码给你留言，不用登录，开放到 1 月 1 日", "Friends scan to leave you notes, no sign-in. Open until 1 January")}</span>
         </div>
-        <div class="season-body">
         <div class="season-actions">
-          <a class="season-plant" href="mytree.html">${t("种一棵自己的树", "Plant your own tree")}<span aria-hidden="true">→</span></a>
-          <a class="season-public" href="tree.html">${t("去大家的树上挂一句", "Hang a note on everyone's tree")}</a>
+          <a class="btn btn-primary" href="mytree.html">${t("种一棵树", "Plant a tree")}</a>
+          <a class="btn btn-secondary" href="tree.html">${t("去大家的树", "Everyone's tree")}</a>
         </div>
-        <p class="season-sub">${xmas
-          ? t("朋友扫码给你留言，不用登录，12 月 25 日拆开", "Friends scan to leave you notes, no sign-in. Opens on 25 December")
-          : t("朋友扫码给你留言，不用登录，开放到 1 月 1 日", "Friends scan to leave you notes, no sign-in. Open until 1 January")}</p>
-        </div>
-      </div>`;
-    if (card) card.innerHTML = html;
-    else hero.insertAdjacentHTML("afterend", `<div class="season-card">${html}</div>`);
+      </div>`);
   }
 
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  function renderBooks() {
-    const grid = document.getElementById("section-books");
-    if (!grid) return;
+  function renderEntries() {
     const t = window.OpenPH.t;
     const clubsOn = (window.OPENPH_CONFIG || {}).clubsEnabled;
-
-    grid.innerHTML = SECTIONS.filter((s) => clubsOn || s.id !== "sec-clubs").map((s, i) => {
-      const l = s.label(t);
-      return `
-      <a class="cover ${s.soon ? "is-soon" : ""}" data-sec="${s.id}" href="${s.href}" style="--cv:${s.color};--i:${i}">
-        <span class="cover-en">${esc(s.en)}</span>
-        <span class="cover-name">${esc(t(s.zh, s.en))}</span>
-        <span class="cover-desc">${esc(t(s.desc[0], s.desc[1]))}</span>
-        <span class="cover-foot">
-          <span class="cover-label">${l.num !== "" ? `<b>${l.num}</b> ` : ""}${esc(l.unit)}</span>
-          <span class="cover-open">${t("翻开", "Open")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    setHTML("home-entries", SECTIONS.filter((s) => clubsOn || s.id !== "clubs").map((s) => `
+      <a class="entry" href="${s.href}">
+        <span class="entry-top">${s.icon}<span class="entry-meta" data-entry-meta="${s.id}">${esc(s.meta(t))}</span></span>
+        <span>
+          <span class="entry-name">${esc(t(s.zh, s.en))}</span>
+          <span class="entry-desc">${esc(t(s.desc[0], s.desc[1]))}</span>
         </span>
-        ${s.soon ? `<span class="cover-ribbon" aria-hidden="true"></span>` : ""}
-      </a>`;
-    }).join("");
+      </a>`).join(""));
+  }
+
+  // Today's date and how many deadlines are ahead
+  function renderToday() {
+    const el = document.getElementById("home-today");
+    if (!el) return;
+    const t = window.OpenPH.t;
+    const P = window.OpenPHPlanner;
+    const n = P ? P.upcoming().length : 0;
+    const now = new Date();
+    const date = now.toLocaleDateString(t("zh-CN", "en-US"), { month: t("long", "short"), day: "numeric", weekday: "short" });
+    const due = n ? t(`还有 ${n} 个 DDL`, `${n} ${n === 1 ? "deadline" : "deadlines"} ahead`) : t("没有待办的 DDL", "No deadlines ahead");
+    el.innerHTML = `<span class="dot" aria-hidden="true"></span><span>${esc(date)} · ${due}</span>`;
+    el.hidden = false;
   }
 
   // Next few deadlines (shared + this visitor's own), linking to the DDL board
   function renderDeadlines() {
-    const el = document.getElementById("home-ddl");
-    if (!el) return;
     const P = window.OpenPHPlanner;
-    const t = window.OpenPH.t;
-    const board = "tools.html?tool=ddl#workbench";
-    const head = `<div class="desk-head"><h2>${t("接下来的 DDL", "Coming up")}</h2><a href="${board}">${t("DDL 看板", "Deadline board")} →</a></div>`;
+    const { t, state } = window.OpenPH;
+    const head = sectionHead(t("快到期的 DDL", "Coming up"), t("作业和考试，按日期排好", "Assignments and exams, by date"), DDL_BOARD, t("打开 DDL 看板", "Open the board"));
     const up = P ? P.upcoming(3) : [];
     if (!up.length) {
-      el.innerHTML = head + `
-        <a class="desk-empty" href="${board}">
-          <span>${t("还没有记下的作业和考试。", "Nothing due yet.")}</span>
-          <span class="desk-empty-cta">${t("记一条，倒计时会出现在这里 →", "Add one and the countdown shows up here →")}</span>
-        </a>`;
+      setHTML("home-due", head + `
+        <div class="due-grid">
+          <a class="due-card due-empty" href="${DDL_BOARD}">
+            <span class="due-date">${ICON.plus}</span>
+            <span class="due-body">
+              <span class="due-title">${t("记下第一个 DDL", "Add your first deadline")}</span>
+              <span class="due-meta">${t("写上名字和日期，这里就会开始倒计时。只存在你自己的浏览器里。", "Give it a name and a date and the countdown starts here. It stays in your own browser.")}</span>
+            </span>
+          </a>
+        </div>`);
       return;
     }
-    const lang = window.OpenPH.state.lang;
-    el.innerHTML = head + `
-      <ul class="ddl-list">${up.map((d) => {
+    setHTML("home-due", head + `
+      <div class="due-grid">${up.map((d) => {
         const days = P.daysUntil(d.date);
-        // Title first so it survives truncation on phones; course and date go on a smaller second line
-        const name = P.itemTitle(d, lang);
-        const meta = [d.date.slice(5).replace("-", "/") + (d.time ? ` ${d.time}` : ""), d.course ? P.courseName(d.course) : ""].filter(Boolean).join(" · ");
-        return `<li class="is-${P.urgency(days)}"><a href="${board}">
-          <span class="ddl-days"><b>${days === 0 ? t("今天", "Today") : days}</b>${days === 0 ? "" : `<span>${t("天", days === 1 ? "day" : "days")}</span>`}</span>
-          <span class="ddl-name">${P.esc(name)}<small class="ddl-meta">${P.esc(meta)}</small></span>
-        </a></li>`;
-      }).join("")}</ul>`;
+        const [y, m, day] = d.date.split("-").map(Number);
+        const weekday = new Date(y, m - 1, day).toLocaleDateString(t("zh-CN", "en-US"), { weekday: "short" });
+        const meta = [d.course ? P.courseName(d.course) : "", d.time || ""].filter(Boolean).join(" · ");
+        const left = days === 0 ? t("就是今天", "Today") : days === 1 ? t("明天", "Tomorrow") : t(`还有 ${days} 天`, `${days} days left`);
+        return `
+        <a class="due-card is-${P.urgency(days)}" href="${DDL_BOARD}">
+          <span class="due-date"><b>${m}/${day}</b><span>${esc(weekday)}</span></span>
+          <span class="due-body">
+            <span class="due-title">${esc(P.itemTitle(d, state.lang))}</span>
+            ${meta ? `<span class="due-meta">${esc(meta)}</span>` : ""}
+            <span class="due-left">${left}</span>
+          </span>
+        </a>`;
+      }).join("")}</div>`);
   }
 
-  // Live tools that open straight into their workbench tab
+  // Live tools open straight into their workbench tab
   function renderTools() {
-    const el = document.getElementById("home-tools");
-    if (!el) return;
-    const t = window.OpenPH.t;
-    const lang = window.OpenPH.state.lang;
-    const tools = window.OPENPH_DATA.tools.filter((x) => x.live && (x.workbenchTab || (x.href && x.href !== "study.html")));
-    el.innerHTML = `
-      <div class="desk-head"><h2>${t("直接打开", "Open a tool")}</h2><a href="tools.html">${t("全部工具", "All tools")} →</a></div>
-      <ul class="tool-list">${tools.map((x) => {
-        const href = x.workbenchTab ? `tools.html?tool=${x.workbenchTab}#workbench` : x.href;
-        const c = window.OpenPH.coverRecipe(x.id);
-        return `<li><a href="${href}">
-          <span class="tool-tab" style="--tab:${c.c1};--tab2:${c.c2}" aria-hidden="true"></span>
-          <span class="tool-name">${esc((x[lang] || x.zh).name)}</span>
-          <svg class="tool-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a></li>`;
-      }).join("")}</ul>`;
-  }
-
-  /* ---------- Opening a book
-     1. The rest of the home page fades away and the section starts loading behind the scenes.
-     2. The cover swings open into a two-page spread; the section's own heading appears printed on the
-        right page, placed so that when the spread has zoomed to fill the screen it sits exactly on
-        the real heading.
-     3. The paper fades, the heading stays put, and the rest of the section rises in around it.
-     Only transform and opacity animate (compositor-only, so it stays smooth while the page swaps).
-     Plain left clicks only; reduced motion skips it. ---------- */
-  const OPEN_MS = 820;
-  let opening = false;
-
-  const wait = (ms) => new Promise((res) => setTimeout(res, ms));
-
-  // An exact copy of the real heading: every computed property, then only its box is moved into place
-  function headingGhost(h1, H) {
-    const ghost = h1.cloneNode(true);
-    const copy = (from, to) => {
-      const cs = getComputedStyle(from);
-      for (let i = 0; i < cs.length; i++) to.style.setProperty(cs[i], cs.getPropertyValue(cs[i]));
-      [...from.children].forEach((c, i) => to.children[i] && copy(c, to.children[i]));
-    };
-    copy(h1, ghost);
-    ghost.removeAttribute("id");
-    ghost.className = "bk-ghost";
-    Object.assign(ghost.style, {
-      position: "absolute", left: `${H.left}px`, top: `${H.top}px`, right: "auto", bottom: "auto",
-      width: `${H.width}px`, height: `${H.height}px`, margin: "0", whiteSpace: "nowrap",
-      transform: "none", opacity: "1", animation: "none", transition: "none", visibility: "visible"
+    const { t, state } = window.OpenPH;
+    const cards = window.OPENPH_DATA.tools.filter((x) => x.live && x.workbenchTab).map((x) => {
+      const copy = x[state.lang] || x.zh;
+      return { href: `tools.html?tool=${x.workbenchTab}#workbench`, icon: TOOL_ICON[x.id] || ICON.grid, style: window.OpenPH.coverStyle(x.id), name: copy.name, desc: copy.desc };
     });
-    return ghost;
-  }
-
-  /* The first screen of the new page as a printed sketch, in viewport coordinates: boxes, borders and
-     colour blocks as they are, every line of text as a bar in its own colour. The heading is left out
-     (it is printed for real by headingGhost). */
-  function sketchPage(skip) {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const frag = document.createDocumentFragment();
-    const range = document.createRange();
-    const canvas = getComputedStyle(document.body).backgroundColor;
-    let count = 0;
-    const clear = (c) => !c || c === "transparent" || /^rgba\(.*,\s*0\)$/.test(c);
-    const visible = (b) => b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < vh && b.right > 0 && b.left < vw;
-    const put = (b, css) => {
-      if (count++ > 900) return;
-      const d = document.createElement("div");
-      d.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;${css}`;
-      frag.appendChild(d);
-    };
-    const side = (cs, k) => {
-      const wd = parseFloat(cs[`border${k}Width`]);
-      return wd > 0 && cs[`border${k}Style`] !== "none" && !clear(cs[`border${k}Color`])
-        ? `border-${k.toLowerCase()}:${wd}px ${cs[`border${k}Style`]} ${cs[`border${k}Color`]};` : "";
-    };
-    const walk = (el) => {
-      if (count > 900 || el === skip || el.classList?.contains("bk-open")) return;
-      const cs = getComputedStyle(el);
-      if (cs.display === "none" || cs.visibility === "hidden") return;
-      // main and the footer are only hidden for the duration of the animation
-      if (+cs.opacity < 0.05 && el.tagName !== "MAIN" && !el.classList.contains("site-footer")) return;
-      const b = el.getBoundingClientRect();
-      if (b.top >= vh) return;
-      if (visible(b) && el !== document.body) {
-        const tag = el.tagName;
-        if (tag === "IMG" || tag === "svg" || tag === "CANVAS" || tag === "VIDEO" || tag === "IFRAME") {
-          put(b, `background:${cs.color};opacity:0.16;border-radius:${cs.borderRadius};`);
-          return;
-        }
-        const borders = side(cs, "Top") + side(cs, "Right") + side(cs, "Bottom") + side(cs, "Left");
-        const bg = clear(cs.backgroundColor) || cs.backgroundColor === canvas ? "" : `background-color:${cs.backgroundColor};`;
-        const img = /gradient/.test(cs.backgroundImage) ? `background-image:${cs.backgroundImage};` : "";
-        const shadow = cs.boxShadow !== "none" ? `box-shadow:${cs.boxShadow};` : "";
-        if (borders || bg || img || shadow) put(b, `${borders}${bg}${img}${shadow}border-radius:${cs.borderRadius};`);
-      }
-      for (const node of el.childNodes) {
-        if (node.nodeType === 1) walk(node);
-        else if (node.nodeType === 3 && node.data.trim()) {
-          range.selectNodeContents(node);
-          for (const line of range.getClientRects()) {
-            if (!visible(line)) continue;
-            const t = Math.min(Math.max(line.height * 0.46, 3), 22);
-            put({ left: line.left, top: line.top + (line.height - t) / 2, width: line.width, height: t },
-              `background:${cs.color};opacity:0.28;border-radius:2px;`);
-          }
-        }
-      }
-    };
-    walk(document.body);
-    return frag;
-  }
-
-  // Bring the section in where the sketch was: each block fades in place, one after another.
-  // The heading is never faded: it takes over from the printed one in a single frame.
-  function revealSection(main, h1) {
-    const vh = window.innerHeight;
-    const ease = "cubic-bezier(0.33, 0, 0.2, 1)";
-    const fadeIn = (el, delay) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay, easing: ease, fill: "backwards" });
-    // Fade everything in el except the heading and the elements that contain it
-    const fadeAround = (el, delay) => {
-      for (const c of el.children) {
-        if (c === h1) continue;
-        if (c.contains(h1)) fadeAround(c, delay); else fadeIn(c, delay);
-      }
-    };
-    const blocks = [...main.querySelectorAll(".wrap > *")]
-      .filter((el, _, all) => !all.some((o) => o !== el && o.contains(el)))
-      .filter((el) => { const b = el.getBoundingClientRect(); return b.height > 0 && b.top < vh; });
-    blocks.forEach((el, i) => {
-      const delay = 60 + i * 60;
-      if (h1 && el.contains(h1)) fadeAround(el, delay); else fadeIn(el, delay);
+    cards.push({
+      href: "games.html", icon: ICON.gamepad, style: "--cover:var(--pastel-pink)",
+      name: t("课间小憩", "Break room"),
+      desc: t("2048、扫雷、五子棋、国际象棋，课间玩一局", "2048, Minesweeper, Gomoku and chess for the ten minutes between classes")
     });
-    return 60 + blocks.length * 60 + 420;
+    setHTML("home-tools", sectionHead(t("好用的小工具", "Handy tools"), t("点开就能用，不用登录", "Open and use, no sign-in"), "tools.html", t("看全部工具", "All tools")) + `
+      <div class="tool-cards">${cards.map((c) => `
+        <a class="tool-card" href="${c.href}" style="${c.style}">
+          <span class="tool-card-top">${c.icon}${ICON.out}</span>
+          <span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p></span>
+        </a>`).join("")}</div>`);
   }
 
-  function openBook(cover, href) {
-    opening = true;
-    const t0 = performance.now();
-    const html = document.documentElement;
-    const r = cover.getBoundingClientRect();
-    const w = r.width, h = r.height;
-    const vw = window.innerWidth, vh = window.innerHeight;
-
-    // The spread: left page = inside of the cover once it has swung over, right page = first page
-    const root = document.createElement("div");
-    root.className = "bk-open";
-    root.style.cssText = `top:${r.top}px;left:${r.left - w}px;width:${2 * w}px;height:${h}px;--cv:${cover.style.getPropertyValue("--cv")}`;
-    root.setAttribute("aria-hidden", "true");
-    root.innerHTML = `<div class="bk-spread"><div class="bk-right"><div class="bk-paper"></div></div>
-      <div class="bk-cover"><div class="bk-back"><div class="bk-paper"></div></div></div>
-      <div class="bk-fill"></div></div>`;
-    const leaf = root.querySelector(".bk-cover");
-    const front = cover.cloneNode(true);
-    front.removeAttribute("href");
-    front.removeAttribute("style");
-    front.className = `${cover.className} bk-front`;
-    leaf.prepend(front);
-    document.body.appendChild(root);
-    cover.style.visibility = "hidden";
-    html.classList.add("bk-holding");
-
-    // Zoom target: the whole spread on landscape screens, just the right page on portrait ones.
-    // Uniform scale ("cover" fit), so nothing stretches.
-    const landscape = vw >= vh;
-    const ox = landscape ? w : 1.5 * w, oy = h / 2;
-    const s = Math.max(vw / (landscape ? 2 * w : w), vh / h) * 1.1;
-    const dx = vw / 2 - (r.left - w + ox), dy = vh / 2 - (r.top + oy);
-    root.style.transformOrigin = `${ox}px ${oy}px`;
-
-    const opts = { duration: OPEN_MS, fill: "forwards" };
-    leaf.animate([
-      { transform: "rotateY(0deg)", easing: "cubic-bezier(0.45, 0.05, 0.2, 1)" },
-      { transform: "rotateY(-180deg)", offset: 0.5 },
-      { transform: "rotateY(-180deg)" }
-    ], opts);
-    const zoomed = root.animate([
-      { transform: "translate(0px, 0px) scale(1)" },
-      { transform: "translate(0px, -6px) scale(1.015)", offset: 0.34, easing: "cubic-bezier(0.65, 0, 0.15, 1)" },
-      { transform: `translate(${dx}px, ${dy}px) scale(${s})` }
-    ], opts).finished;
-    root.querySelector(".bk-fill").animate([
-      { opacity: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 }
-    ], { ...opts, easing: "ease-in" });
-
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      root.remove();
-      html.classList.remove("bk-holding");
-      opening = false;
-    };
-    // Never leave the overlay covering the page, whatever happens to the animations or the network
-    setTimeout(finish, OPEN_MS + 4500);
-
-    // Load the section straight away; it stays hidden (bk-holding) until the reveal
-    const loaded = window.OpenPH.navigateTo(href, true).then(() => {
-      // navigateTo scrolls to the top smoothly; jump there now so the page is measured where it ends up
-      window.scrollTo({ top: 0, behavior: "instant" });
-      const h1 = document.querySelector("main .page-head h1");
-      const H = h1 && h1.getBoundingClientRect();
-      // Two layers covering the viewport, placed by the inverse of the final zoom so that their contents
-      // land exactly on the real page: the sketch (fades into the page) and the heading (stays until the end)
-      const qx = ox + (-(r.left - w + ox) - dx) / s;
-      const qy = oy + (-(r.top + oy) - dy) / s;
-      const layer = (cls) => {
-        const el = document.createElement("div");
-        el.className = `bk-print ${cls}`;
-        el.style.cssText = `left:${qx}px;top:${qy}px;width:${vw}px;height:${vh}px;transform:scale(${1 / s})`;
-        root.appendChild(el);
-        return el;
-      };
-      const sketch = layer("bk-sketch");
-      sketch.appendChild(sketchPage(h1));
-      const ink = layer("bk-ink");
-      if (H && H.bottom > 0 && H.top < vh) ink.appendChild(headingGhost(h1, H));
-      // Print them once the cover has swung clear of the right page
-      const delay = Math.max(0, 360 - (performance.now() - t0));
-      const show = (el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, easing: "ease-out", fill: "both" }).finished;
-      return Promise.all([show(sketch), show(ink)]).then(() => ({ h1, sketch, ink }));
-    });
-
-    Promise.all([zoomed, loaded]).then(async ([, { h1, sketch, ink }]) => {
-      if (done) return;
-      const main = document.querySelector("main");
-      const footer = document.querySelector(".site-footer");
-      main.classList.remove("page-entering", "page-leaving");
-      // One frame swap: the page appears at full opacity (no transition), the paper (now exactly the page
-      // colour) and the printed heading go, and the real heading is already in the same spot
-      [main, footer].forEach((el) => el && (el.style.transition = "none"));
-      html.classList.remove("bk-holding");
-      const revealMs = revealSection(main, h1);
-      root.querySelector(".bk-spread").remove();
-      ink.remove();
-      requestAnimationFrame(() => requestAnimationFrame(() => [main, footer].forEach((el) => el && (el.style.transition = ""))));
-      // The sketch dissolves into the real text underneath it
-      const ms = Math.min(revealMs, 700);
-      await Promise.all([
-        sketch.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).finished,
-        wait(ms)
-      ]);
-      finish();
-    }).catch(finish);
-  }
-
-  function bindBooks() {
-    const grid = document.getElementById("section-books");
-    if (!grid || grid.dataset.bound) return;
-    grid.dataset.bound = "1";
-    grid.addEventListener("click", (e) => {
-      const cover = e.target.closest(".cover");
-      if (!cover || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      e.preventDefault();
-      if (!opening) openBook(cover, cover.href);
-    });
+  // The notice board: post one, then the ideas with the most votes
+  function renderNotice() {
+    const { t, state, getAllWishes } = window.OpenPH;
+    const votes = (w) => (w.verifiedVotes || 0) + (w.anonVotes || 0);
+    const top = [...getAllWishes()].sort((a, b) => votes(b) - votes(a)).slice(0, 2).map((w) => ({
+      icon: ICON.up, title: (w[state.lang] || w.zh).title, note: t(`${votes(w)} 票`, `${votes(w)} ${votes(w) === 1 ? "vote" : "votes"}`)
+    }));
+    const fallback = [
+      { icon: ICON.up, title: t("给别人的想法投票", "Vote on someone's idea"), note: t("票多的先做", "Most votes go first") },
+      { icon: ICON.speech, title: t("看看处理到哪一步", "See where things stand"), note: t("每条都写着进度", "Every post shows its progress") }
+    ];
+    const items = [
+      { icon: ICON.plus, title: t("提一条意见", "Post an idea"), note: t("哪里不方便，直接说", "Say what's inconvenient"), pink: true },
+      ...top, ...fallback.slice(top.length)
+    ];
+    setHTML("home-notice", sectionHead(t("意见箱", "Feedback box"), t("写下来，让大家投票", "Write it down and let people vote"), "board.html", t("看全部意见", "All feedback")) + `
+      <div class="notice-strip">
+        <a class="notice-board" href="board.html"><p>${t("哪里不方便？<br>写下来，贴在这里", "Something annoying?<br>Pin it here")}</p></a>
+        <div class="notice-list">${items.map((i) => `
+          <a class="notice-item" href="board.html">
+            <span class="notice-icon ${i.pink ? "is-pink" : ""}">${i.icon}</span>
+            <span><b>${esc(i.title)}</b><small>${esc(i.note)}</small></span>
+          </a>`).join("")}</div>
+      </div>`);
   }
 
   function bindSearch() {
@@ -473,24 +268,16 @@
   }
 
   function initHome() {
-    if (!document.getElementById("section-books")) return;
-    const render = () => { renderSeason(); renderBooks(); renderDeadlines(); renderTools(); };
+    if (!document.getElementById("home-entries")) return;
+    const render = () => { renderToday(); renderEntries(); renderSeason(); renderDeadlines(); renderTools(); renderNotice(); };
     window.OpenPH.setActiveRender(render);
     render();
     bindSearch();
-    bindBooks();
-    // Books rise in once per visit, not on every re-render (language switch etc.)
-    const grid = document.getElementById("section-books");
-    grid.classList.add("is-rising");
-    setTimeout(() => grid.classList.remove("is-rising"), 1200);
     if (window.OpenPHApi && backendCount === null) {
       window.OpenPHApi.approvedCount().then((n) => {
         backendCount = n;
-        const label = document.querySelector('[data-sec="sec-study"] .cover-label');
-        if (!label) return;
-        const sec = SECTIONS.find((x) => x.id === "sec-study");
-        const l = sec.label(window.OpenPH.t);
-        label.innerHTML = `<b>${l.num}</b> ${esc(l.unit)}`;
+        const meta = document.querySelector('[data-entry-meta="study"]');
+        if (meta) meta.textContent = SECTIONS[0].meta(window.OpenPH.t);
       }).catch(() => {});
     }
   }

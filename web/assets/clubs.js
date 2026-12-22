@@ -19,10 +19,8 @@
     document.getElementById("club-result-count").textContent = t("共 0 个社团", "0 clubs");
     list.innerHTML = `
       <div class="lib-empty club-empty">
-        <div class="club-empty-cover book-cover" style="${window.OpenPH.coverStyle("sec-clubs")}">
-          <span class="book-ribbon">${t("即将上架", "SOON")}</span>
-        </div>
-        <h2 class="club-empty-title">${t("社团目录即将上架", "The club directory is coming soon")}</h2>
+        <img class="club-empty-art" src="assets/img/mascot.webp" width="120" height="120" alt="">
+        <h2 class="club-empty-title">${t("社团目录正在整理", "The club directory is coming soon")}</h2>
         <button type="button" class="tool-pill nudge-btn ${wanted ? "nudged" : ""}" id="club-want-btn" aria-pressed="${wanted}">
           ${t("想要", "Want")} ▲ ${count}
         </button>
