@@ -1206,6 +1206,161 @@ await test("国际象棋：游客免登录建房、学者将杀、悔棋、提�
   eq(dr.status, "finished"); eq(dr.winner, "draw"); eq(dr.win_reason, "agreement")
 })
 
+// ---------- 监控指标（Prometheus / Grafana） ----------
+section("监控指标（/api/openph/metrics 鉴权 / API 计数与延迟直方图 / 主机指标解析）")
+const METRICS_TOKEN = process.env.METRICS_TOKEN || ""
+const fetchMetrics = (token) => {
+  const headers = token !== undefined ? { Authorization: `Bearer ${token}` } : {}
+  return fetch(`${PB_URL}/api/openph/metrics`, { headers })
+}
+const metricVal = (text, name, labelsObj) => {
+  const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  if (!labelsObj) {
+    const m = text.match(new RegExp(`^${esc(name)}\\s+([0-9eE.+\\-]+)$`, "m"))
+    return m ? Number(m[1]) : 0
+  }
+  const pairs = Object.entries(labelsObj).map(([k, v]) => `${k}="${v}"`).join(",")
+  const m = text.match(new RegExp(`^${esc(name)}\\{${esc(pairs)}\\}\\s+([0-9eE.+\\-]+)$`, "m"))
+  return m ? Number(m[1]) : 0
+}
+
+await test("未带令牌或错误令牌访问 /api/openph/metrics 返回 401，带正确令牌返回 200", async () => {
+  assert(METRICS_TOKEN.length > 0, "测试环境未设置 METRICS_TOKEN")
+  const noAuth = await fetchMetrics(undefined)
+  eq(noAuth.status, 401, "无令牌应 401")
+  assert(/Bearer/i.test(noAuth.headers.get("www-authenticate") || ""), "应返回 WWW-Authenticate: Bearer")
+
+  const badAuth = await fetchMetrics("wrong-token")
+  eq(badAuth.status, 401, "错误令牌应 401")
+
+  const ok = await fetchMetrics(METRICS_TOKEN)
+  eq(ok.status, 200, "正确令牌应 200")
+  assert((ok.headers.get("content-type") || "").includes("text/plain"), "应为 Prometheus 文本格式")
+  eq(ok.headers.get("cache-control"), "no-store")
+})
+
+await test("准确记录 API 调用次数、状态码、路由归一化与延迟直方图，且不把抓取自身计入业务请求", async () => {
+  const before = await (await fetchMetrics(METRICS_TOKEN)).text()
+  const cHealth0 = metricVal(before, "openph_api_requests_total", { method: "GET", route: "/api/health", status: "200" })
+  const cStats403_0 = metricVal(before, "openph_api_requests_total", { method: "GET", route: "/api/openph/stats", status: "403" })
+  const cEvent204_0 = metricVal(before, "openph_api_requests_total", { method: "POST", route: "/api/openph/e", status: "204" })
+  const cEvent400_0 = metricVal(before, "openph_api_requests_total", { method: "POST", route: "/api/openph/e", status: "400" })
+  const cUnmatched0 = metricVal(before, "openph_api_requests_total", { method: "GET", route: "/api/__unmatched__", status: "404" })
+
+  // 发起各类已知状态的 API 请求
+  eq((await fetch(`${PB_URL}/api/health`)).status, 200)
+  eq((await fetch(`${PB_URL}/api/openph/stats`)).status, 403)
+  eq(
+    (await fetch(`${PB_URL}/api/openph/e`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+      body: JSON.stringify({ k: "page:metrics", v: "f".repeat(32) }),
+    })).status,
+    204
+  )
+  eq(
+    (await fetch(`${PB_URL}/api/openph/e`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+      body: "{bad-json",
+    })).status,
+    400
+  )
+  eq((await fetch(`${PB_URL}/api/no-such-route-probe-99999`)).status, 404)
+
+  const after = await (await fetchMetrics(METRICS_TOKEN)).text()
+  eq(metricVal(after, "openph_api_requests_total", { method: "GET", route: "/api/health", status: "200" }), cHealth0 + 1, "GET /api/health 200 +1")
+  eq(metricVal(after, "openph_api_requests_total", { method: "GET", route: "/api/openph/stats", status: "403" }), cStats403_0 + 1, "GET /api/openph/stats 403 +1")
+  eq(metricVal(after, "openph_api_requests_total", { method: "POST", route: "/api/openph/e", status: "204" }), cEvent204_0 + 1, "POST /api/openph/e 204 +1")
+  eq(metricVal(after, "openph_api_requests_total", { method: "POST", route: "/api/openph/e", status: "400" }), cEvent400_0 + 1, "POST /api/openph/e 400 +1")
+  eq(metricVal(after, "openph_api_requests_total", { method: "GET", route: "/api/__unmatched__", status: "404" }), cUnmatched0 + 1, "未匹配路径归入 /api/__unmatched__")
+
+  assert(!after.includes("no-such-route-probe-99999"), "原始未知路径不应直接进入指标标签（防基数爆炸）")
+  assert(!after.includes('route="/api/openph/metrics"'), "/api/openph/metrics 抓取自身不应计入业务 API 调用次数")
+  eq(metricVal(after, "openph_api_in_flight_requests"), 0, "空闲时处理中请求应归零")
+
+  // 校验直方图累计桶单调递增且 +Inf == count
+  const buckets = ["0.005", "0.01", "0.025", "0.05", "0.1", "0.25", "0.5", "1", "2.5", "5", "10", "+Inf"]
+  let prev = 0
+  for (const le of buckets) {
+    const v = metricVal(after, "openph_api_request_duration_seconds_bucket", { method: "GET", route: "/api/health", le })
+    assert(v >= prev, `直方图桶 le=${le} 应单调不减 (${v} < ${prev})`)
+    prev = v
+  }
+  const hCount = metricVal(after, "openph_api_request_duration_seconds_count", { method: "GET", route: "/api/health" })
+  const hSum = metricVal(after, "openph_api_request_duration_seconds_sum", { method: "GET", route: "/api/health" })
+  eq(prev, hCount, "+Inf 桶应等于 _count")
+  assert(hCount >= 1 && hSum >= 0, "直方图计数与总耗时合法")
+
+  // Linux 环境下应自动带出真实的 /proc 主机 CPU 与内存指标
+  if (process.platform === "linux") {
+    eq(metricVal(after, "openph_host_metrics_available"), 1, "Linux 下应启用 /proc 主机指标")
+    assert(metricVal(after, "openph_host_memory_total_bytes") > 0, "应报出总内存")
+    assert(metricVal(after, "openph_process_resident_memory_bytes") > 0, "应报出 PocketBase VmRSS")
+  }
+})
+
+await test("Linux /proc 解析、路由归一化与 Prometheus 输出格式校验", async () => {
+  const fs = await import("node:fs")
+  const vm = await import("node:vm")
+  const path = await import("node:path")
+  const { fileURLToPath } = await import("node:url")
+  const metricsPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../pb_hooks/metrics.js")
+  const mod = { exports: {} }
+  vm.runInNewContext(fs.readFileSync(metricsPath, "utf8"), { module: mod, exports: mod.exports }, { filename: metricsPath })
+  const M = mod.exports
+
+  // 路由归一化：已知集合保留名称，未知集合与未匹配路径折叠防基数爆炸
+  eq(M.normalizeRoute("GET /api/collections/{collection}/records/{id}", "/api/collections/materials/records/abc123"), "/api/collections/materials/records/{id}")
+  eq(M.normalizeRoute("GET /api/collections/{collection}/records", "/api/collections/evil_probe_99/records"), "/api/collections/{collection}/records")
+  eq(M.normalizeRoute("GET /api/health{$}", "/api/health"), "/api/health")
+  eq(M.normalizeRoute("", "/api/wp-admin"), "/api/__unmatched__")
+  eq(M.normalizeMethod("PROPFIND"), "OTHER")
+
+  // 解析 Ubuntu ECS /proc 样本
+  const cpu = M.parseProcStat("cpu  1000 50 500 8000 100 10 40 300 0 0\ncpu0 500 25 250 4000 50 5 20 150 0 0\ncpu1 500 25 250 4000 50 5 20 150 0 0\n")
+  eq(cpu.cores, 2)
+  eq(cpu.modes.user, 10)
+  eq(cpu.modes.idle, 80)
+  eq(cpu.modes.steal, 3)
+
+  const mem = M.parseProcMeminfo("MemTotal:         911360 kB\nMemFree:          100000 kB\nMemAvailable:     364544 kB\nBuffers:           30000 kB\nCached:           200000 kB\nSwapTotal:        524288 kB\nSwapFree:         500000 kB\n")
+  eq(mem.total, 911360 * 1024)
+  eq(mem.available, 364544 * 1024)
+  eq(mem.used, (911360 - 364544) * 1024)
+  assert(Math.abs(mem.usedRatio - 0.6) < 1e-6, "内存使用率应为 60%")
+  eq(mem.swapUsed, 24288 * 1024)
+
+  const load = M.parseProcLoadavg("0.42 0.35 0.28 1/120 4321\n")
+  eq(load.load1, 0.42); eq(load.load5, 0.35); eq(load.load15, 0.28)
+
+  const proc = M.parseProcSelfStatus("Name:\tpocketbase\nVmSize:\t  812340 kB\nVmRSS:\t   46080 kB\nThreads:\t11\n")
+  eq(proc.rss, 46080 * 1024); eq(proc.threads, 11)
+
+  // 用模拟 store + Linux 主机样本渲染完整 Prometheus 文本，验证所有指标均可正常输出
+  const memStoreData = {
+    "openph_m:start": 1700000000,
+    "openph_m:inflight": 2,
+    "openph_m:rt_active": 3,
+    "openph_m:rt_total": 10,
+    "openph_m:req|GET|/api/health|200": 5,
+    "openph_m:dur_sum|GET|/api/health": 0.05,
+    "openph_m:dur_cnt|GET|/api/health": 5,
+    "openph_m:dur_b|GET|/api/health|1": 5,
+  }
+  const fakeStore = {
+    getOrSet: (k, fn) => (k in memStoreData ? memStoreData[k] : (memStoreData[k] = fn())),
+    getAll: () => ({ ...memStoreData }),
+  }
+  const text = M.renderPrometheus(fakeStore, { available: true, cpu, mem, load, proc }, 1700000120)
+  eq(metricVal(text, "openph_host_metrics_available"), 1)
+  eq(metricVal(text, "openph_host_cpu_seconds_total", { mode: "steal" }), 3)
+  eq(metricVal(text, "openph_host_memory_used_ratio"), 0.6)
+  eq(metricVal(text, "openph_process_resident_memory_bytes"), 46080 * 1024)
+  eq(metricVal(text, "openph_process_uptime_seconds"), 120)
+  eq(metricVal(text, "openph_realtime_connections"), 3)
+})
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (共 ${results.length} 项)`)

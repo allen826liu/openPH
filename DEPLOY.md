@@ -97,6 +97,11 @@ ssh -N -L 8090:127.0.0.1:8090 -i ~/.ssh/openph_cn openph-deploy@47.76.156.205
 - 不计入统计的情况：爬虫 / 无头浏览器 / 自动化浏览器（前端看 `navigator.webdriver` 和 User-Agent，后端再按 User-Agent 挡一次，两边的正则要一致）；页面浏览要停留 3 秒或者有操作才记。**团队成员测试前先把自己的浏览器标记掉**：审核员在统计页点「这个浏览器不计入统计」，其他人在任意页面地址后加 `?nostats=1` 打开一次（`?nostats=0` 恢复）。每个浏览器、每台设备都要各标一次。
 - 加新功能的统计：给区域加 `data-track-use="tool:xxx"`（第一次操作记一次），或给按钮加 `data-track="tool:xxx.copy"`（每点一次记一次）；事件名前缀只能是 page / tool / study / res / search / auth / upload / board / material，名字只用小写字母、数字和 `. _ -`。再在 `web/assets/stats.js` 的 `LABELS` 里加中文名。
 
+### 服务与主机监控（Grafana）
+
+- 后端钩子 `backend/pb_hooks/metrics.pb.js` 提供 Prometheus 指标接口 `GET /api/openph/metrics`（API 调用次数、响应延迟直方图、Linux 主机 CPU / 内存与 PocketBase 进程内存），需在 `~/openph-backend/.env` 中配置 `OPENPH_METRICS_TOKEN` 后生效（未配置时返回 404，不影响线上行为）。
+- 完整 Grafana 面板 JSON、Docker Compose 配置与 890 MB 共享 ECS 用的轻量 `vmagent` 推送方案见 [`monitoring/README.md`](monitoring/README.md)。
+
 ## 改 Caddy 配置
 
 直接改 [`deploy/openph.caddy`](deploy/openph.caddy)，然后走 PR 合并。服务器上的 `openph-caddy-apply` 会：

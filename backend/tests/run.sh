@@ -38,6 +38,7 @@ export OPENPH_APP_URL="http://127.0.0.1:$PB_PORT"
 export OPENPH_RATE_LIMIT=off   # 测试里同一个 IP 会注册很多账号，关掉按 IP 的限流
 export OPENPH_TREE_OPEN=on   # 圣诞树留言板测试时强制开放
 export OPENPH_PRIVATE_QUOTA_MB=1   # 私密空间限额测试用小一点
+export OPENPH_METRICS_TOKEN="openph-smoke-metrics-token"   # 测试 /api/openph/metrics 鉴权与输出
 
 # 必须先建 superuser 再 serve：空数据目录直接 serve 会在浏览器里弹出安装页
 SU_EMAIL="test-admin@openph.test"
@@ -60,6 +61,7 @@ if [ "$ok" != 1 ]; then
 fi
 
 PB_URL="http://127.0.0.1:$PB_PORT" MAILPIT_URL="http://127.0.0.1:$MAIL_PORT" \
+METRICS_TOKEN="$OPENPH_METRICS_TOKEN" \
 SU_EMAIL="$SU_EMAIL" SU_PASS="$SU_PASS" node tests/smoke.mjs
 code=$?
 if [ "$code" != 0 ]; then

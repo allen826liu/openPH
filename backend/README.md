@@ -136,6 +136,7 @@ const auth = await pb.collection("users").authWithOTP(otpId, code) // 2. 登录�
 | `OPENPH_SMTP_SENDER` | `no-reply@openph.local` | 发件地址 |
 | `OPENPH_APP_URL` | `http://127.0.0.1:8090` | 对外网址 |
 | `OPENPH_RATE_LIMIT` | `on` | `off` 关闭内置限流（仅测试用） |
+| `OPENPH_METRICS_TOKEN` | 空（关闭） | 设置后启用 `GET /api/openph/metrics`（Prometheus 指标，需 `Authorization: Bearer <token>`），供 Grafana 监控面板采集；详见 `../monitoring/README.md` |
 
 dev.sh 还会读 `config.json`（见 `config.example.json`），同名环境变量优先。SMTP/appURL/限流开关每次启动同步进数据库。
 
