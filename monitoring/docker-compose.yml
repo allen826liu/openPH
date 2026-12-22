@@ -1,0 +1,61 @@
+# OpenPH 本地 / 独立主机监控栈（Prometheus + Grafana，自动加载监控面板）
+# 注意：不要直接部署在 890 MB 共享 ECS 上；线上长期监控建议用 Grafana Cloud Free + monitoring/ecs/vmagent-run.sh。
+# 用法：
+#   cd monitoring
+#   cp .env.example .env   # 填入 OPENPH_METRICS_TOKEN 与采集目标
+#   docker compose up -d
+#   打开 http://localhost:3000
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    environment:
+      OPENPH_METRICS_SCHEME: ${OPENPH_METRICS_SCHEME:-http}
+      OPENPH_METRICS_TARGET: ${OPENPH_METRICS_TARGET:-host.docker.internal:8090}
+      OPENPH_METRICS_INSTANCE: ${OPENPH_METRICS_INSTANCE:-openph-local}
+      OPENPH_SCRAPE_INTERVAL: ${OPENPH_SCRAPE_INTERVAL:-15s}
+      OPENPH_METRICS_TOKEN: ${OPENPH_METRICS_TOKEN:?Please set OPENPH_METRICS_TOKEN in monitoring/.env}
+    volumes:
+      - ./prometheus/prometheus.yml.tmpl:/etc/prometheus/prometheus.yml.tmpl:ro
+      - prometheus_data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        printf '%s' "$$OPENPH_METRICS_TOKEN" > /tmp/metrics.token
+        sed \
+          -e "s|__SCHEME__|$$OPENPH_METRICS_SCHEME|g" \
+          -e "s|__TARGET__|$$OPENPH_METRICS_TARGET|g" \
+          -e "s|__INSTANCE__|$$OPENPH_METRICS_INSTANCE|g" \
+          -e "s|__SCRAPE_INTERVAL__|$$OPENPH_SCRAPE_INTERVAL|g" \
+          /etc/prometheus/prometheus.yml.tmpl > /tmp/prometheus.yml
+        exec /bin/prometheus \
+          --config.file=/tmp/prometheus.yml \
+          --storage.tsdb.path=/prometheus \
+          --storage.tsdb.retention.time=30d \
+          --web.listen-address=:9090
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-openph-monitor-change-me}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/openph-overview.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+
+volumes:
+  prometheus_data:
+  grafana_data:

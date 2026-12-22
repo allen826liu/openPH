@@ -33,5 +33,8 @@
   },
 
   "rateLimit": "on",
-  "_rateLimit说明": "on / off，对应 OPENPH_RATE_LIMIT。off 会关闭内置按 IP 限流（只建议测试用）。"
+  "_rateLimit说明": "on / off，对应 OPENPH_RATE_LIMIT。off 会关闭内置按 IP 限流（只建议测试用）。",
+
+  "metricsToken": "",
+  "_metricsToken说明": "可选，对应 OPENPH_METRICS_TOKEN。设置后启用 GET /api/openph/metrics（Prometheus 指标，需 Authorization: Bearer <token>）；留空则该接口返回 404。"
 }

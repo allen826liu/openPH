@@ -8,3 +8,6 @@ backend/config.json
 
 # CI 部署时临时复制进来的后端代码
 deploy/backend/
+
+# 监控栈本地环境变量（含令牌和密码）
+monitoring/.env

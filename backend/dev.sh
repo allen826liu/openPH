@@ -41,10 +41,11 @@ eval "$(node -e '
     DEF_OPENPH_SMTP_PASS: (c.smtp || {}).pass || "",
     DEF_OPENPH_SMTP_SENDER: (c.smtp || {}).sender || "no-reply@openph.local",
     DEF_OPENPH_RATE_LIMIT: c.rateLimit || "on",
+    DEF_OPENPH_METRICS_TOKEN: c.metricsToken || "",
   }
   for (const [k, v] of Object.entries(out)) console.log(k + "=" + q(v))
 ')"
-for v in OPENPH_APP_URL OPENPH_CAMPUS_DOMAINS OPENPH_SMTP_HOST OPENPH_SMTP_PORT OPENPH_SMTP_USER OPENPH_SMTP_PASS OPENPH_SMTP_SENDER OPENPH_RATE_LIMIT; do
+for v in OPENPH_APP_URL OPENPH_CAMPUS_DOMAINS OPENPH_SMTP_HOST OPENPH_SMTP_PORT OPENPH_SMTP_USER OPENPH_SMTP_PASS OPENPH_SMTP_SENDER OPENPH_RATE_LIMIT OPENPH_METRICS_TOKEN; do
   d="DEF_$v"
   if [ -z "${!v+x}" ]; then export "$v=${!d}"; fi
 done
