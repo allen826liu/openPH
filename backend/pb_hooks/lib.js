@@ -82,17 +82,11 @@ module.exports = {
     return { used: row.used, count: row.count }
   },
 
-  // 圣诞树留言板
+  // 圣诞树留言板（活动已下架，默认关闭写入；仅保留 OPENPH_TREE_OPEN=on 环境变量覆盖）
   TREE_MAX_LEN: 80,
   TREE_MAX_PER_DAY: 3,
-  // 开放：12 月 1 日 – 1 月 1 日（上海时间）。OPENPH_TREE_OPEN=on|off 可强制（测试 / 临时关）
   treeOpen() {
-    const force = String($os.getenv("OPENPH_TREE_OPEN") || "").toLowerCase()
-    if (force === "on") return true
-    if (force === "off") return false
-    const d = new Date(Date.now() + 8 * 3600 * 1000)
-    const m = d.getUTCMonth() + 1
-    return m === 12 || (m === 1 && d.getUTCDate() === 1)
+    return String($os.getenv("OPENPH_TREE_OPEN") || "").toLowerCase() === "on"
   },
 
   // 个人圣诞树：12 月 25 日（上海时间）拆开。12 月 1–24 日只能看到有几个彩球。

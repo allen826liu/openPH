@@ -583,77 +583,9 @@ await test("超出私密空间被拒（测试环境限额 1 MB）", async () => 
   await M(h.pb).create(linkForm({ title: "hana 公开" }))
 })
 
-section("圣诞树留言板")
+section("圣诞树已下架（关闭写入接口）")
 const T = (pb) => pb.collection("tree_notes")
-await test("未登录不能留言", async () => {
-  await fails(T(newClient()).create({ text: "hi", color: "red" }), [400, 401, 403])
-})
-await test("登录后留言直接上树，服务端写显示名，不返回 author", async () => {
-  await alice.pb.collection("users").update(alice.user.id, { name: "Alice" })
-  const n = await T(alice.pb).create({ text: "  圣诞快乐\n大家  ", color: "gold", status: "removed", author: bob.user.id, display_name: "冒充" })
-  eq(n.text, "圣诞快乐 大家")
-  eq(n.status, "visible")
-  eq(n.display_name, "Alice")
-  assert(!("author" in n), "不应该返回 author")
-  state.note = n
-  const pub = await T(newClient()).getOne(n.id)
-  assert(!("author" in pub) && !("removed_by" in pub), "公开读取不应该有 author / removed_by")
-})
-await test("匿名留言不显示名字，也不能按 author 反查", async () => {
-  const n = await T(alice.pb).create({ text: "匿名的祝福", color: "blue", anonymous: true })
-  eq(n.display_name, "")
-  state.anonNote = n
-  let total = 0
-  try {
-    total = (await T(newClient()).getList(1, 50, { filter: `author = "${alice.user.id}"` })).totalItems
-  } catch (err) {
-    if (!(err instanceof ClientResponseError)) throw err
-  }
-  eq(total, 0, "按 author 过滤不应该查到")
-})
-await test("内容校验：空的、超过 80 字、颜色不对都拒绝", async () => {
-  await fails(T(bob.pb).create({ text: "   ", color: "red" }), 400)
-  await fails(T(bob.pb).create({ text: "字".repeat(81), color: "red" }), 400)
-  await fails(T(bob.pb).create({ text: "ok", color: "purple" }), 400)
-})
-await test("每天最多 3 条", async () => {
-  const k = await login(mail("kim"))
-  for (let i = 0; i < 3; i++) await T(k.pb).create({ text: `第${i + 1}句`, color: "red" })
-  const err = await fails(T(k.pb).create({ text: "第4句", color: "red" }), 429)
-  assert(/明天/.test(err.message), err.message)
-})
-await test("/tree/mine 只返回本人的留言 id", async () => {
-  const r = await fetch(`${PB_URL}/api/openph/tree/mine`, { headers: { Authorization: alice.pb.authStore.token } })
-  const j = await r.json()
-  assert(j.ids.includes(state.note.id) && j.ids.includes(state.anonNote.id), "缺少自己的留言")
-  const rb = await (await fetch(`${PB_URL}/api/openph/tree/mine`, { headers: { Authorization: bob.pb.authStore.token } })).json()
-  assert(!rb.ids.includes(state.note.id), "bob 不该看到 alice 的")
-  eq((await fetch(`${PB_URL}/api/openph/tree/mine`)).status, 401)
-  eq((await (await fetch(`${PB_URL}/api/openph/tree/status`)).json()).open, true)
-})
-await test("别人不能删、不能改；作者可以删自己的", async () => {
-  await fails(T(bob.pb).delete(state.anonNote.id), 404)
-  await fails(T(bob.pb).update(state.anonNote.id, { status: "removed" }), [403, 404])
-  await T(alice.pb).delete(state.anonNote.id)
-  await fails(T(newClient()).getOne(state.anonNote.id), 404)
-})
-await test("moderator 可以撤下（别人看不到）和恢复，但不能改内容", async () => {
-  const u = await T(mod.pb).update(state.note.id, { status: "removed" })
-  eq(u.status, "removed")
-  await fails(T(newClient()).getOne(state.note.id), 404)
-  eq((await T(mod.pb).getOne(state.note.id)).status, "removed")
-  await fails(T(mod.pb).update(state.note.id, { text: "改掉" }), 403)
-  await T(mod.pb).update(state.note.id, { status: "visible" })
-  eq((await T(newClient()).getOne(state.note.id)).status, "visible")
-})
-
-section("个人圣诞树")
 const MT = (pb) => pb.collection("my_trees")
-const kvSet = async (key, value) => {
-  const ex = await admin.collection("openph_kv").getList(1, 1, { filter: `key = "${key}"` })
-  if (ex.items.length) await admin.collection("openph_kv").update(ex.items[0].id, { value })
-  else await admin.collection("openph_kv").create({ key, value })
-}
 const api = async (pb, method, path, body) => {
   const r = await fetch(`${PB_URL}${path}`, {
     method, headers: { "Content-Type": "application/json", ...(pb && pb.authStore.token ? { Authorization: pb.authStore.token } : {}) },
@@ -662,157 +594,22 @@ const api = async (pb, method, path, body) => {
   const text = await r.text()
   return { status: r.status, json: text ? JSON.parse(text) : null }
 }
-await test("登录后能种一棵树，链接码由服务端生成，一人只能一棵", async () => {
-  await fails(MT(newClient()).create({ title: "x" }), [400, 401, 403])
-  const t = await MT(bob.pb).create({ title: "Bob 的树", slug: "hacked1234", owner: alice.user.id })
-  assert(/^[a-z0-9]{10}$/.test(t.slug) && t.slug !== "hacked1234", `slug 不对：${t.slug}`)
-  assert(!("owner" in t), "不应该返回 owner")
-  eq(t.accepting, true)
-  state.tree = t
-  await fails(MT(bob.pb).create({ title: "第二棵" }), 400)
-  await fails(MT(bob.pb).update(t.id, { slug: "zzzzzzzzzz" }), 403)
-  eq((await MT(alice.pb).getList(1, 10)).totalItems, 0, "别人列不出 bob 的树")
+await test("公共圣诞树状态为关闭，留言写入被拒绝", async () => {
+  eq((await (await fetch(`${PB_URL}/api/openph/tree/status`)).json()).open, false)
+  await fails(T(newClient()).create({ text: "hi", color: "red" }), [400, 401, 403])
+  await fails(T(alice.pb).create({ text: "圣诞快乐", color: "gold" }), 403)
 })
-await test("不登录凭链接能看到树名和彩球数，看不到内容", async () => {
-  const r = await api(null, "GET", `/api/openph/trees/${state.tree.slug}`)
-  eq(r.status, 200)
-  eq(r.json.title, "Bob 的树")
-  eq(r.json.mine, false)
-  eq(r.json.balls.length, 0)
-  eq((await api(null, "GET", "/api/openph/trees/nosuchtree1")).status, 404)
-  eq((await api(bob.pb, "GET", `/api/openph/trees/${state.tree.slug}`)).json.mine, true)
-})
-await test("不登录也能留言；内容、署名、颜色校验", async () => {
-  const p = `/api/openph/trees/${state.tree.slug}/letters`
-  const ok = await api(null, "POST", p, { text: "  Bob 圣诞快乐\n", from_name: "同桌", color: "gold" })
-  eq(ok.status, 200)
-  state.letter = ok.json.id
-  eq((await api(null, "POST", p, { text: " ", color: "red" })).status, 400)
-  eq((await api(null, "POST", p, { text: "字".repeat(101), color: "red" })).status, 400)
-  eq((await api(null, "POST", p, { text: "hi", color: "purple" })).status, 400)
-  eq((await api(null, "POST", p, { text: "hi", from_name: "名".repeat(21), color: "red" })).status, 400)
-  const balls = (await api(null, "GET", `/api/openph/trees/${state.tree.slug}`)).json.balls
-  eq(balls.length, 1)
-  assert(!("text" in balls[0]), "彩球不应该带内容")
-})
-await test("同一个人一天给同一棵树最多 3 句", async () => {
-  const p = `/api/openph/trees/${state.tree.slug}/letters`
-  eq((await api(null, "POST", p, { text: "第二句", color: "red" })).status, 200)
-  eq((await api(null, "POST", p, { text: "第三句", color: "blue" })).status, 200)
-  const r = await api(null, "POST", p, { text: "第四句", color: "red" })
-  eq(r.status, 429)
-  assert(/明天/.test(r.json.message), r.json.message)
-})
-await test("留言集合不能直接读写：别人、未登录、主人都不行", async () => {
-  await fails(newClient().collection("tree_letters").getOne(state.letter), [403, 404])
-  await fails(bob.pb.collection("tree_letters").getOne(state.letter), [403, 404])
-  eq((await bob.pb.collection("tree_letters").getList(1, 10)).totalItems, 0)
-  await fails(newClient().collection("tree_letters").create({ tree: state.tree.id, text: "直接写", color: "red", status: "visible" }), [400, 403])
-})
-await test("25 日前主人只看到彩球数，看不到内容，也不能举报", async () => {
-  await kvSet("tree_reveal", "off")
-  const r = await api(bob.pb, "GET", "/api/openph/mytree")
-  eq(r.json.revealed, false)
-  eq(r.json.letters.length, 3)
-  assert(r.json.letters.every((x) => !("text" in x)), "拆开前不该有内容")
-  eq((await api(bob.pb, "POST", `/api/openph/mytree/letters/${state.letter}/report`)).status, 400)
-  eq((await api(alice.pb, "GET", "/api/openph/mytree")).json.tree, null)
-  eq((await api(null, "GET", "/api/openph/mytree")).status, 401)
-})
-await test("拆开后主人能看到内容；别人删不了、举报不了", async () => {
-  await kvSet("tree_reveal", "on")
-  const r = await api(bob.pb, "GET", "/api/openph/mytree")
-  eq(r.json.revealed, true)
-  const l = r.json.letters.find((x) => x.id === state.letter)
-  eq(l.text, "Bob 圣诞快乐")
-  eq(l.from_name, "同桌")
-  assert(!("sender_key" in l), "不该返回发信指纹")
-  eq((await api(alice.pb, "DELETE", `/api/openph/mytree/letters/${state.letter}`)).status, 404)
-  eq((await api(alice.pb, "POST", `/api/openph/mytree/letters/${state.letter}/report`)).status, 404)
-})
-await test("举报后审核员能看到并撤下，撤下后主人那边消失", async () => {
-  eq((await mod.pb.collection("tree_letters").getList(1, 10, { filter: `id = "${state.letter}"` })).totalItems, 0, "没举报前审核员看不到")
-  eq((await api(bob.pb, "POST", `/api/openph/mytree/letters/${state.letter}/report`)).status, 200)
-  const seen = await mod.pb.collection("tree_letters").getOne(state.letter)
-  eq(seen.text, "Bob 圣诞快乐")
-  assert(!("sender_key" in seen), "审核员也看不到指纹")
-  await fails(mod.pb.collection("tree_letters").update(state.letter, { text: "改" }), 403)
-  await mod.pb.collection("tree_letters").update(state.letter, { status: "removed" })
-  const r = await api(bob.pb, "GET", "/api/openph/mytree")
-  assert(!r.json.letters.some((x) => x.id === state.letter), "撤下后主人不该再看到")
-})
-await test("主人可以删留言、关掉收留言", async () => {
-  const r = await api(bob.pb, "GET", "/api/openph/mytree")
-  const id = r.json.letters[0].id
-  eq((await api(bob.pb, "DELETE", `/api/openph/mytree/letters/${id}`)).status, 204)
-  await MT(bob.pb).update(state.tree.id, { accepting: false })
-  const p = await api(null, "POST", `/api/openph/trees/${state.tree.slug}/letters`, { text: "还能挂吗", color: "red" })
-  eq(p.status, 403)
-  await MT(bob.pb).update(state.tree.id, { accepting: true })
-  await kvSet("tree_reveal", "")
-})
-
-// 不登录种树：钥匙只在浏览器里，请求头 X-Tree-Key 带上
-const kapi = async (key, method, path, body, pb) => {
-  const r = await fetch(`${PB_URL}${path}`, {
-    method,
-    headers: { "Content-Type": "application/json", ...(key ? { "X-Tree-Key": key } : {}), ...(pb && pb.authStore.token ? { Authorization: pb.authStore.token } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  const text = await r.text()
-  return { status: r.status, json: text ? JSON.parse(text) : null }
-}
-await test("不登录也能种树：拿到本机钥匙，凭钥匙看自己的树", async () => {
-  const r = await kapi(null, "POST", "/api/openph/mytree", { title: "  本机的 树 " })
-  eq(r.status, 200, JSON.stringify(r.json))
-  assert(/^[A-Za-z0-9]{40}$/.test(r.json.key), "钥匙格式不对")
-  eq(r.json.tree.title, "本机的 树")
-  eq(r.json.tree.local, true)
-  state.anon = { key: r.json.key, slug: r.json.tree.slug, id: r.json.tree.id }
-  const raw = await admin.collection("my_trees").getOne(state.anon.id)
-  eq(raw.owner, "")
-  assert(raw.owner_key && raw.owner_key !== state.anon.key, "库里只能存钥匙的哈希")
-  const mine = await kapi(state.anon.key, "GET", "/api/openph/mytree")
-  eq(mine.json.tree.slug, state.anon.slug)
-  eq(mine.json.tree.local, true)
-  eq((await kapi(null, "GET", "/api/openph/mytree")).status, 401)
-  eq((await kapi("x".repeat(40), "GET", "/api/openph/mytree")).json.tree, null, "别的钥匙看不到")
-  eq((await kapi(state.anon.key, "GET", `/api/openph/trees/${state.anon.slug}`)).json.mine, true)
-  eq((await kapi(null, "GET", `/api/openph/trees/${state.anon.slug}`)).json.mine, false)
-  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree", { title: "再种一棵" })).status, 400, "一把钥匙只能一棵")
-})
-await test("不登录的树：集合接口读不到，钥匙能管留言、开关收留言", async () => {
-  eq((await newClient().collection("my_trees").getList(1, 50)).items.filter((x) => x.id === state.anon.id).length, 0)
-  eq((await MT(alice.pb).getList(1, 50)).items.filter((x) => x.id === state.anon.id).length, 0)
-  await fails(MT(alice.pb).update(state.anon.id, { accepting: false }), [403, 404])
-  const h = await kapi(null, "POST", `/api/openph/trees/${state.anon.slug}/letters`, { text: "给本机的树", color: "blue" })
-  eq(h.status, 200)
-  eq((await kapi("y".repeat(40), "DELETE", `/api/openph/mytree/letters/${h.json.id}`)).status, 401, "别的钥匙删不了")
-  eq((await kapi(null, "DELETE", `/api/openph/mytree/letters/${h.json.id}`, null, alice.pb)).status, 404, "别的账号删不了")
-  eq((await kapi(state.anon.key, "PATCH", "/api/openph/mytree", { accepting: false })).json.accepting, false)
-  eq((await kapi(null, "POST", `/api/openph/trees/${state.anon.slug}/letters`, { text: "还能挂吗", color: "red" })).status, 403)
-  eq((await kapi(state.anon.key, "PATCH", "/api/openph/mytree", { accepting: true })).json.accepting, true)
-  eq((await kapi(state.anon.key, "DELETE", `/api/openph/mytree/letters/${h.json.id}`)).status, 204)
-})
-await test("登录后把本机的树认领到账号；账号已经有树就不动", async () => {
-  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim", null, bob.pb)).json.reason, "has_tree")
-  const carl = await login(`carl-${Date.now()}@gmail.test`)
-  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim")).status, 401, "不登录不能认领")
-  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim", null, carl.pb)).json.claimed, true)
-  const raw = await admin.collection("my_trees").getOne(state.anon.id)
-  eq(raw.owner, carl.user.id)
-  eq(raw.owner_key, "", "认领后钥匙作废")
-  eq((await kapi(state.anon.key, "GET", "/api/openph/mytree")).json.tree, null, "旧钥匙看不到了")
-  const mine = await kapi(null, "GET", "/api/openph/mytree", null, carl.pb)
-  eq(mine.json.tree.slug, state.anon.slug)
-  eq(mine.json.tree.local, false)
-  eq((await kapi(state.anon.key, "POST", "/api/openph/mytree/claim", null, carl.pb)).json.reason, "gone")
-})
-await test("不登录种树：同一网络每天有上限", async () => {
-  let last = 0
-  for (let i = 0; i < 32 && last !== 429; i++) last = (await kapi(null, "POST", "/api/openph/mytree", {})).status
-  eq(last, 429)
-  eq((await kapi(null, "POST", "/api/openph/mytree", { title: "登录的" }, (await login(`dan-${Date.now()}@gmail.test`)).pb)).status, 200, "登录了不受这个上限")
+await test("个人圣诞树种树、改树、认领与挂留言全部关闭（403）", async () => {
+  // 用 superuser 造一棵历史树与一条历史留言，验证历史数据统计正常且新写入被拒
+  const oldTree = await admin.collection("my_trees").create({ owner: bob.user.id, slug: "oldtree123", title: "历史树", accepting: true })
+  await admin.collection("tree_letters").create({ tree: oldTree.id, text: "历史留言", from_name: "同桌", color: "gold", status: "visible" })
+  await fails(MT(alice.pb).create({ title: "新树" }), 403)
+  await fails(MT(bob.pb).update(oldTree.id, { accepting: false }), 403)
+  eq((await api(alice.pb, "POST", "/api/openph/mytree", { title: "新树" })).status, 403)
+  eq((await api(null, "POST", "/api/openph/mytree", { title: "匿名新树" })).status, 403)
+  eq((await api(bob.pb, "PATCH", "/api/openph/mytree", { accepting: false })).status, 403)
+  eq((await api(bob.pb, "POST", "/api/openph/mytree/claim")).status, 403)
+  eq((await api(null, "POST", `/api/openph/trees/${oldTree.slug}/letters`, { text: "还能挂吗", color: "red" })).status, 403)
 })
 
 section("删除账号")

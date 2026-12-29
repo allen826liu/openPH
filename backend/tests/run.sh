@@ -36,7 +36,6 @@ export OPENPH_SMTP_HOST=127.0.0.1 OPENPH_SMTP_PORT="$SMTP_PORT" OPENPH_SMTP_USER
 export OPENPH_SMTP_SENDER="no-reply@openph.test"
 export OPENPH_APP_URL="http://127.0.0.1:$PB_PORT"
 export OPENPH_RATE_LIMIT=off   # 测试里同一个 IP 会注册很多账号，关掉按 IP 的限流
-export OPENPH_TREE_OPEN=on   # 圣诞树留言板测试时强制开放
 export OPENPH_PRIVATE_QUOTA_MB=1   # 私密空间限额测试用小一点
 export OPENPH_METRICS_TOKEN="openph-smoke-metrics-token"   # 测试 /api/openph/metrics 鉴权与输出
 

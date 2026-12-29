@@ -8,7 +8,7 @@ onRecordCreateRequest((e) => {
   const lib = require(`${__hooks}/lib.js`)
   const auth = e.auth
   if (!auth || auth.collection().name !== "users") throw new UnauthorizedError("请先登录再留言。")
-  if (!lib.treeOpen()) throw new ForbiddenError("今年的圣诞树已经收起来了，留言只能看不能写。")
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
 
   const r = e.record
   const text = r.getString("text").replace(/\s+/g, " ").trim()

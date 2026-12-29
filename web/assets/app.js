@@ -988,9 +988,7 @@
     tools: ["assets/tools-ddl.js", "assets/tools-mistakes.js", "assets/tools.js"],
     clubs: "assets/clubs.js",
     study: ["assets/study-plan.js", "assets/study.js"],
-    board: "assets/board.js",
-    tree: ["assets/tree-art.js", "assets/tree.js"],
-    mytree: ["vendor/qrcode-generator@1.4.4/qrcode.js", "assets/tree-art.js", "assets/mytree.js"]
+    board: "assets/board.js"
   };
 
   /* ---------- Sliding Indicators (Nav Underline + Segmented Pills) ---------- */
