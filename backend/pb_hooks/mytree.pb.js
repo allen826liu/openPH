@@ -7,7 +7,7 @@ onRecordCreateRequest((e) => {
   const lib = require(`${__hooks}/lib.js`)
   const auth = e.auth
   if (!auth || auth.collection().name !== "users") throw new UnauthorizedError("请先登录再种树。")
-  if (!lib.treeOpen()) throw new ForbiddenError("今年的圣诞树活动已经结束了。")
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
   if ($app.countRecords("my_trees", $dbx.hashExp({ owner: auth.id })) > 0) {
     throw new BadRequestError("你已经有一棵树了。")
   }
@@ -23,6 +23,8 @@ onRecordCreateRequest((e) => {
 
 onRecordUpdateRequest((e) => {
   if (e.hasSuperuserAuth()) return e.next()
+  const lib = require(`${__hooks}/lib.js`)
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
   const r = e.record
   const o = r.original()
   for (const f of ["owner", "slug"]) {
@@ -71,13 +73,13 @@ routerAdd("GET", "/api/openph/trees/{slug}", (e) => {
 // ---------------- 公开：给某棵树留言（不用登录） ----------------
 routerAdd("POST", "/api/openph/trees/{slug}/letters", (e) => {
   const lib = require(`${__hooks}/lib.js`)
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
   let tree
   try {
     tree = $app.findFirstRecordByData("my_trees", "slug", e.request.pathValue("slug"))
   } catch (_) {
     throw new NotFoundError("没有找到这棵树，链接可能不完整。")
   }
-  if (!lib.treeOpen()) throw new ForbiddenError("今年的圣诞树活动已经结束了。")
   if (!tree.getBool("accepting")) throw new ForbiddenError("这棵树的主人暂时不收留言了。")
 
   const body = e.requestInfo().body || {}
@@ -139,7 +141,7 @@ routerAdd("GET", "/api/openph/mytree", (e) => {
 // ---------------- 种树：登录了就绑账号；没登录就生成一把本机钥匙 ----------------
 routerAdd("POST", "/api/openph/mytree", (e) => {
   const lib = require(`${__hooks}/lib.js`)
-  if (!lib.treeOpen()) throw new ForbiddenError("今年的圣诞树活动已经结束了。")
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
   const auth = e.auth
   const signedIn = !!auth && auth.collection().name === "users"
   if (lib.ownTree(e)) throw new BadRequestError("你已经有一棵树了。")
@@ -169,6 +171,7 @@ routerAdd("POST", "/api/openph/mytree", (e) => {
 // ---------------- 改树：收不收留言（登录或本机钥匙都行） ----------------
 routerAdd("PATCH", "/api/openph/mytree", (e) => {
   const lib = require(`${__hooks}/lib.js`)
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
   const tree = lib.ownTree(e)
   if (!tree) throw new UnauthorizedError("找不到你的树：请登录，或者用种树的那台设备打开。")
   const body = e.requestInfo().body || {}
@@ -180,6 +183,7 @@ routerAdd("PATCH", "/api/openph/mytree", (e) => {
 // ---------------- 登录后把本机的树认领到账号（账号已经有树就不动） ----------------
 routerAdd("POST", "/api/openph/mytree/claim", (e) => {
   const lib = require(`${__hooks}/lib.js`)
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
   const auth = e.auth
   if (!auth || auth.collection().name !== "users") throw new UnauthorizedError("请先登录。")
   const k = lib.treeKey(e)
@@ -208,6 +212,7 @@ routerAdd("DELETE", "/api/openph/mytree/letters/{id}", (e) => {
 
 routerAdd("POST", "/api/openph/mytree/letters/{id}/report", (e) => {
   const lib = require(`${__hooks}/lib.js`)
+  if (!lib.treeOpen()) throw new ForbiddenError("圣诞树功能已下架。")
   if (!lib.treeRevealed()) throw new BadRequestError("拆开之后才能举报。")
   const rec = lib.ownLetter(e)
   rec.set("reported", true)
