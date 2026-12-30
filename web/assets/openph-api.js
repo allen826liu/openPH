@@ -283,6 +283,35 @@
   const chessSubscribe = (roomId, cb) => pb.collection("chess_rooms").subscribe(roomId, cb);
   const chessUnsubscribe = (roomId) => pb.collection("chess_rooms").unsubscribe(roomId);
 
+  /* ---------- Junqi / Luzhanqi Blind (room-code multiplayer; no lobby; guest-friendly) ---------- */
+  const junqiCreate = (name) => gameFetch("/api/openph/junqi/rooms", { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const junqiGet = (code) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}`);
+  const junqiJoin = (code, name) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/join`, { method: "POST", body: JSON.stringify({ name: name || getGuestNick() }) });
+  const junqiSetup = (code, payload) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/setup`, {
+    method: "POST",
+    body: JSON.stringify(payload || {})
+  });
+  const junqiReady = (code, ready) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/ready`, {
+    method: "POST",
+    body: JSON.stringify({ ready: !!ready })
+  });
+  const junqiMove = (code, fr, fc, tr, tc) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/move`, {
+    method: "POST",
+    body: JSON.stringify({ from: [fr, fc], to: [tr, tc] })
+  });
+  const junqiDraw = (code, action) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/draw`, {
+    method: "POST",
+    body: JSON.stringify({ action })
+  });
+  const junqiResign = (code) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/resign`, { method: "POST" });
+  const junqiRematch = (code) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/rematch`, { method: "POST" });
+  const junqiChat = (code, text) => gameFetch(`/api/openph/junqi/rooms/${encodeURIComponent(code)}/chat`, {
+    method: "POST",
+    body: JSON.stringify({ text, name: getGuestNick() })
+  });
+  const junqiSubscribe = (roomId, cb) => pb.collection("junqi_rooms").subscribe(roomId, cb);
+  const junqiUnsubscribe = (roomId) => pb.collection("junqi_rooms").unsubscribe(roomId);
+
   /* ---------- Moderation (moderator accounts only; rules enforced server-side) ---------- */
   function isModerator() {
     const me = currentUser();
@@ -435,6 +464,18 @@
     chessChat,
     chessSubscribe,
     chessUnsubscribe,
+    junqiCreate,
+    junqiGet,
+    junqiJoin,
+    junqiSetup,
+    junqiReady,
+    junqiMove,
+    junqiDraw,
+    junqiResign,
+    junqiRematch,
+    junqiChat,
+    junqiSubscribe,
+    junqiUnsubscribe,
     isModerator,
     listPending,
     pendingCount,

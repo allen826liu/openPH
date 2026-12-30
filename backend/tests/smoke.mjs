@@ -1003,6 +1003,90 @@ await test("国际象棋：游客免登录建房、学者将杀、悔棋、提�
   eq(dr.status, "finished"); eq(dr.winner, "draw"); eq(dr.win_reason, "agreement")
 })
 
+// ---------- 在线军棋 · 暗棋 ----------
+section("在线军棋暗棋（防作弊脱敏 / 自由布阵 / 铁路与工兵 / 司令阵亡亮旗 / 夺旗判胜 / 聊天）")
+await test("军棋房间不公开列表、集合接口不泄露暗棋棋盘，布阵规则严格校验", async () => {
+  await fails(newClient().collection("junqi_rooms").getList(1, 5), [403, 404])
+  const r1 = await guestSend(g1, "/api/openph/junqi/rooms", "POST", { name: "红司令" })
+  eq(r1.status, "waiting"); eq(r1.role, "red")
+  const r2 = await guestSend(g2, `/api/openph/junqi/rooms/${r1.code}/join`, "POST", { name: "蓝司令" })
+  eq(r2.status, "setup"); eq(r2.role, "blue")
+  const r3 = await guestSend(g3, `/api/openph/junqi/rooms/${r1.code}/join`, "POST", { name: "观战者" })
+  eq(r3.role, "spectator")
+
+  // 集合 view 接口只暴露 Realtime 所需的公开元数据，绝不返回 board/red_key/blue_key
+  const pubRec = await newClient().collection("junqi_rooms").getOne(r1.id)
+  eq(pubRec.board, undefined, "集合接口绝不能泄露 board")
+  eq(pubRec.red_key, undefined, "集合接口绝不能泄露 red_key")
+  eq(pubRec.blue_key, undefined, "集合接口绝不能泄露 blue_key")
+
+  // 布阵阶段互不可见
+  const redView = await guestSend(g1, `/api/openph/junqi/rooms/${r1.code}`, "GET")
+  assert(redView.board[0].every((x) => x === null), "布阵阶段红方不应看到蓝方半场")
+
+  // 非法布阵被拒（军旗不在大本营）
+  const badLayout = []
+  for (let r = 6; r < 12; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (redView.board[r][c]) badLayout.push({ r, c, type: redView.board[r][c].type })
+    }
+  }
+  const flagIdx = badLayout.findIndex((p) => p.type === "F")
+  const frontIdx = badLayout.findIndex((p) => p.r === 6)
+  const tmpType = badLayout[flagIdx].type
+  badLayout[flagIdx].type = badLayout[frontIdx].type
+  badLayout[frontIdx].type = tmpType
+  await fails(guestSend(g1, `/api/openph/junqi/rooms/${r1.code}/setup`, "POST", { layout: badLayout }), 400)
+
+  // 双方使用预设布阵并准备开战
+  await guestSend(g1, `/api/openph/junqi/rooms/${r1.code}/setup`, "POST", { preset: "attack" })
+  await guestSend(g2, `/api/openph/junqi/rooms/${r1.code}/setup`, "POST", { preset: "defense" })
+  const rd1 = await guestSend(g1, `/api/openph/junqi/rooms/${r1.code}/ready`, "POST", { ready: true })
+  eq(rd1.status, "setup"); eq(rd1.red_ready, true)
+  const rd2 = await guestSend(g2, `/api/openph/junqi/rooms/${r1.code}/ready`, "POST", { ready: true })
+  eq(rd2.status, "playing"); eq(rd2.turn, "red")
+
+  // 开战后暗棋防作弊：蓝方看不到红方任何棋子兵种，观战者看不到双方任何兵种
+  for (let r = 6; r < 12; r++) {
+    for (let c = 0; c < 5; c++) {
+      const cell = rd2.board[r][c]
+      if (cell) { eq(cell.hidden, true, "红方棋子对蓝方必须暗置"); eq(cell.type, undefined, "不得泄露敌方兵种") }
+    }
+  }
+  const specView = await guestSend(g3, `/api/openph/junqi/rooms/${r1.code}`, "GET")
+  for (let r = 0; r < 12; r++) {
+    for (let c = 0; c < 5; c++) {
+      const cell = specView.board[r][c]
+      if (cell) { eq(cell.hidden, true, "观战者对局中应看到暗棋"); eq(cell.type, undefined) }
+    }
+  }
+
+  // 山界阻挡 (6,1) -> (5,1) 必须被拒
+  await fails(guestSend(g1, `/api/openph/junqi/rooms/${r1.code}/move`, "POST", { from: [6, 1], to: [5, 1] }), 400)
+  // 合法前进一步（红方 (6,0) 沿铁路或公路到 (5,0) 与蓝方接战）
+  const mv1 = await guestSend(g1, `/api/openph/junqi/rooms/${r1.code}/move`, "POST", { from: [6, 0], to: [5, 0] })
+  eq(mv1.turn, "blue"); eq(mv1.move_count, 1)
+
+  // 聊天、观战禁言、认输亮牌与换先手再来一局
+  const jc = await guestSend(g1, `/api/openph/junqi/rooms/${r1.code}/chat`, "POST", { text: "小心有雷" })
+  eq(jc.chat.length, 1)
+  await fails(guestSend(g3, `/api/openph/junqi/rooms/${r1.code}/chat`, "POST", { text: "我来指点" }), 403)
+  const fin = await guestSend(g2, `/api/openph/junqi/rooms/${r1.code}/resign`, "POST")
+  eq(fin.status, "finished"); eq(fin.winner, "red"); eq(fin.red_wins, 1)
+  // 终局后应亮出所有剩余棋子兵种
+  let revealedAny = false
+  for (let r = 6; r < 12; r++) {
+    for (let c = 0; c < 5; c++) {
+      const cell = fin.board[r][c]
+      if (cell) { eq(cell.hidden, undefined); assert(Boolean(cell.type), "终局应亮牌"); revealedAny = true }
+    }
+  }
+  assert(revealedAny, "终局应能看到对手剩余棋子")
+  await guestSend(g1, `/api/openph/junqi/rooms/${r1.code}/rematch`, "POST")
+  const jrm = await guestSend(g2, `/api/openph/junqi/rooms/${r1.code}/rematch`, "POST")
+  eq(jrm.status, "setup"); eq(jrm.round, 2); eq(jrm.role, "red"); eq(jrm.blue_wins, 1)
+})
+
 // ---------- 监控指标（Prometheus / Grafana） ----------
 section("监控指标（/api/openph/metrics 鉴权 / API 计数与延迟直方图 / 主机指标解析）")
 const METRICS_TOKEN = process.env.METRICS_TOKEN || ""

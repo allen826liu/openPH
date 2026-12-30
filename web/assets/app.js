@@ -1135,7 +1135,7 @@
     requestAnimationFrame(() => updateNavIndicator(false));
   }
 
-  const FULL_LOAD_PAGES = ["me", "upload", "review", "stats", "admins", "games", "gomoku", "connect4", "chess"];
+  const FULL_LOAD_PAGES = ["me", "upload", "review", "stats", "admins", "games", "gomoku", "connect4", "chess", "junqi"];
   function needsFullLoad(url) {
     const file = url.pathname.split("/").pop();
     return FULL_LOAD_PAGES.some((p) => file === p + ".html") || FULL_LOAD_PAGES.includes(document.body.dataset.page);

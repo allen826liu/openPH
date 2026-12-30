@@ -1,7 +1,7 @@
 /* ==========================================================================
    OpenPH — Break Room (games.html)
    Hub + solo games (2048, Minesweeper) + private Gomoku stats
-   Online multiplayer games (Gomoku, Chess, Connect Four) live on their own pages.
+   Online multiplayer games (Gomoku, Chess, Luzhanqi, Connect Four) live on their own pages.
    ========================================================================== */
 
 (function () {
@@ -75,6 +75,16 @@
                 <span class="br-card-badge live">${t("在线对战", "Online 2P")}</span>
               </div>
               <p class="br-card-desc">${t("标准 8×8 国际象棋，完整支持王车易位、吃过路兵、兵升变、悔棋、提和、聊天和观战。", "Full-rules 8×8 chess: castling, en passant, promotion, undo, draw offers, chat & spectating.")}</p>
+            </div>
+          </a>
+          <a class="br-card" href="junqi.html">
+            <span class="br-icon tone-crimson" aria-hidden="true">军</span>
+            <div class="br-card-body">
+              <div class="br-card-top">
+                <span class="br-card-name">${t("军棋 · 暗棋", "Luzhanqi (Blind)")}</span>
+                <span class="br-card-badge live">${t("在线对战", "Online 2P")}</span>
+              </div>
+              <p class="br-card-desc">${t("双人布阵暗棋，服务端防作弊脱敏。支持自由排兵与一键阵型、铁路工兵拐弯、司令阵亡亮军旗、聊天和终局亮牌复盘。", "Blind two-player Luzhanqi with server Fog of War, custom/preset layouts, Engineer rail turns, Commander-KIA flag reveal & chat.")}</p>
             </div>
           </a>
           <a class="br-card" href="connect4.html">

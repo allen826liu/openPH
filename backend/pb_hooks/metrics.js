@@ -44,6 +44,7 @@ const KNOWN_COLLECTIONS = {
   gomoku_matches: true,
   connect4_rooms: true,
   chess_rooms: true,
+  junqi_rooms: true,
   stats_daily: true,
   stats_visitors: true,
   role_log: true,

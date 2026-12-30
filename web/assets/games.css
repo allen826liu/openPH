@@ -79,6 +79,8 @@
 .br-icon.tone-signal { background: var(--signal-soft); color: var(--signal-text); }
 .br-icon.tone-indigo { background: var(--indigo-soft); color: var(--indigo); }
 .br-icon.tone-slate { background: var(--slate-soft); color: var(--slate); }
+.br-icon.tone-crimson { background: rgba(196, 54, 44, 0.12); color: #b91c1c; }
+[data-theme="dark"] .br-icon.tone-crimson { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
 
 .br-card-body {
   min-width: 0;
